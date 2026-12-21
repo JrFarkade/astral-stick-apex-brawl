@@ -1,6 +1,6 @@
 # Astral Stick: Apex Brawl — master roadmap
 
-**Review point · 2026-12-21.** Phases 1–3 have documentation and evidence. Phase 4 awaits owner review and approval. No runtime implementation is included in this phase. This order supersedes the earlier six-stage proposal.
+**Phase 4 checkpoint · 2026-12-21.** Phases 1–3 documented. Phase 4 implemented and browser-tested. See [test results and limits](CHANGELOG.md). Next is Phase 5 renderer and animation work. This order supersedes the earlier six-stage proposal.
 
 ## Review path
 
@@ -24,7 +24,7 @@
 |12 · Expansion|Approve small content batches toward 100+ original playable fighters.|Check nearest-neighbor similarity, matchup balance, load time, licensing and QA for each batch.|
 |13 · Optimization and Android|Profile target devices, choose wrapper, package runtime-only files, verify offline startup and lifecycle.|Frame-time and memory evidence, install and update checks, Back, audio focus, safe signing and owner release review.|
 
-## Proposed first implementation slice after approval
+## Phase 4 initial test plan (historical)
 
 Run the unchanged browser game first. Capture Arcade stage advance, input behavior and a high-DPR view. Make the ladder fix separately from sizing and literal search rendering. Verify new run, stage 2 through mirror, rematch, title return and an unaffected Quick Battle. Report evidence before changing timing. Keep existing bindings, combat numbers and fighter content intact in this slice.
 

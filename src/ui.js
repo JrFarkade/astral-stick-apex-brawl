@@ -27,8 +27,12 @@
   };
   const REG = window.CharacterRegistry;
 
+  let resetPointers = () => {};
   function showScreen(name) {
-    if (state.screen !== name && Engine.clearInputs) Engine.clearInputs();
+    if (state.screen !== name) {
+      resetPointers();
+      Engine.clearInputs();
+    }
     state.screen = name;
     $("screen-title").classList.toggle("hidden", name !== "title");
     $("screen-select").classList.toggle("hidden", name !== "select");
@@ -85,7 +89,10 @@
     container.innerHTML = "";
     const list = REG ? REG.filter({ query: state.rosterQuery, tag: state.rosterTag }) : DATA.FIGHTERS;
     if (list.length === 0) {
-      container.innerHTML = `<div class="roster-empty">No fighters match "${state.rosterQuery}".</div>`;
+      const empty = document.createElement("div");
+      empty.className = "roster-empty";
+      empty.textContent = `No fighters match "${state.rosterQuery}".`;
+      container.append(empty);
       return;
     }
     list.forEach((f) => {
@@ -159,7 +166,7 @@
   function refreshSelectUI() {
     const modeMeta = {
       quick: ["QUICK BATTLE", "Pick P1 & CPU rival (alternates each click)"],
-      arcade: ["ARCADE LADDER", "Defeat every champion in a 4-stage run"],
+      arcade: ["ARCADE LADDER", "Beat four rivals and your mirror in a 5-stage run"],
       versus: ["2P LOCAL VERSUS", "Shared keyboard — alternate clicks pick P1 / P2"],
       training: ["TRAINING DOJO", "Infinite HP & energy — practice combos and clashes"],
     };
@@ -216,15 +223,16 @@
     const col = p1Def.colors;
     const specs = (p1Def.specials || []).slice(0, 3);
     const spActions = ["special", "special2", "special3"];
-    const spLabels = ["RMB", "C", "SPC"];
+    const spLabels = ["RMB/R", "C", "SPC"];
     const tierColors = ["#22c55e", "#3b82f6", "#f59e0b"];
     const buttons = [
       { id: "stamina", action: "charge", keyLabel: "Q", name: "Stamina", costLabel: "HOLD", icon: ico ? ico.render("charge", col, 22) : "", color: "#eab308" },
       { id: "block", action: "block", keyLabel: "E", name: "Block", costLabel: "PARRY", icon: ico ? ico.render("block", col, 22) : "", color: "#3b82f6" },
-      { id: "hit", action: "attack", keyLabel: "LMB", name: "Normal Hit", costLabel: "0 EN", icon: ico ? ico.render("attack", col, 22) : "", color: "#cbd5e1" },
+      { id: "hit", action: "attack", keyLabel: "LMB/Z", name: "Normal Hit", costLabel: "0 EN", icon: ico ? ico.render("attack", col, 22) : "", color: "#cbd5e1" },
     ];
 
     specs.forEach((sp, i) => {
+      if (!sp) return;
       buttons.push({
         id: `atk${i + 1}`,
         action: spActions[i],
@@ -263,18 +271,19 @@
       const action = btn.dataset.action;
       const down = (e) => {
         e.preventDefault();
+        btn.setPointerCapture(e.pointerId);
         e.stopPropagation();
         AudioFX.unlock();
-        Engine.setAction(action, true, "p1");
+        Engine.setAction(action, true, "p1", e.pointerId);
       };
       const up = (e) => {
         e.preventDefault();
-        Engine.setAction(action, false, "p1");
+        Engine.setAction(action, false, "p1", e.pointerId);
       };
       btn.addEventListener("pointerdown", down);
       btn.addEventListener("pointerup", up);
       btn.addEventListener("pointercancel", up);
-      btn.addEventListener("pointerleave", up);
+      btn.addEventListener("lostpointercapture", up);
     });
   }
 
@@ -304,10 +313,10 @@
     setCost("t-cost-atk4", p1Def.ult ? p1Def.ult.cost : 80);
   }
 
-  function startSelectedMatch() {
+  function startSelectedMatch(advance = false) {
     AudioFX.unlock();
     AudioFX.uiClick();
-    if (state.mode === "arcade") {
+    if (state.mode === "arcade" && !advance) {
       // Capped 5-stage ladder (works cleanly even with 100+ fighters!)
       const others = DATA.FIGHTERS.filter((f) => f.id !== state.p1Id).map((f) => f.id);
       for (let i = others.length - 1; i > 0; i--) {
@@ -330,8 +339,9 @@
       ? `ARCADE ${state.arcadeIndex + 1}/${state.arcadeOpponents.length}`
       : state.mode.toUpperCase();
 
-    buildHeroActionBar(p1Def);
-    syncTouchIcons(p1Def);
+    if (state.mode === "training") {
+      document.querySelectorAll("[data-dummy]").forEach(b => b.classList.toggle("active", b.dataset.dummy === "idle"));
+    }
     $("clash-ui").classList.add("hidden");
     showScreen("playing");
 
@@ -357,6 +367,46 @@
     el.innerHTML = html;
   }
 
+  // Cache each resolved kit until its fighter or form changes.
+  const hudKits = new WeakMap();
+  function updateEnergy(f, prefix) {
+    let kit = hudKits.get(f);
+    if (!kit || kit.stage !== f.stage) {
+      const specials = [0, 1, 2].map(i => REG.getSpecial(f.def, i, f.stage));
+      const ult = REG.getUlt(f.def, f.stage);
+      kit = { stage: f.stage, moves: [...specials, ult] };
+      hudKits.set(f, kit);
+      $(prefix + "-energy").parentElement.querySelectorAll(".e-tick").forEach((tick, i) => {
+        const move = kit.moves[i];
+        tick.hidden = !move;
+        if (move) {
+          tick.style[prefix === "p1" ? "left" : "right"] = move.cost + "%";
+          tick.title = move.name + " (" + move.cost + ")";
+        }
+      });
+      if (prefix === "p1") {
+        const def = { ...f.def, specials, ult };
+        buildHeroActionBar(def);
+        syncTouchIcons(def);
+        kit.moves.forEach((move, i) => {
+          const btn = document.querySelector(`#touch-controls [data-role="atk${i+1}"]`);
+          btn.disabled = !move;
+          btn.title = move ? move.name : "Unavailable for this fighter";
+          if (!move) {
+            $("t-cost-atk" + (i+1)).textContent = "?";
+            $("t-cd-atk" + (i+1)).classList.add("hidden");
+            btn.classList.remove("ready", "on-cd", "pressed", "no-en");
+          }
+        });
+      }
+    }
+    const ready = kit.moves.findLastIndex((move, i) => move && f.energy >= move.cost &&
+      (i === 3 ? f.ultCooldown : f.specialCooldowns[i]) <= 0);
+    $(prefix + "-energy").classList.toggle("ready", ready === 3);
+    $(prefix + "-energy-lbl").textContent = ready < 0 ? "ENERGY" : `ATK ${ready+1} READY`;
+    return kit.moves;
+  }
+
   function updateHUD(w) {
     if (state.screen !== "playing" && state.screen !== "paused") return;
     const [p1, p2] = w.fighters;
@@ -367,9 +417,7 @@
     $("p1-hp-ghost").style.width = `${Math.max(0, p1.hpGhost / p1.maxHp) * 100}%`;
     $("p1-hp-text").textContent = `${Math.round(p1.hp)}`;
     $("p1-energy").style.width = `${(p1.energy / p1.maxEnergy) * 100}%`;
-    const p1UltCost = (p1.def.ult && p1.def.ult.cost) || 80;
-    $("p1-energy").classList.toggle("ready", p1.energy >= p1UltCost);
-    $("p1-energy-lbl").textContent = p1.energy >= p1UltCost ? "ATK 4 READY" : p1.energy >= 55 ? "ATK 3 READY" : p1.energy >= 35 ? "ATK 2 READY" : p1.energy >= 20 ? "ATK 1 READY" : "ENERGY";
+    const moves = updateEnergy(p1, "p1");
     $("p1-guard").style.width = `${(p1.guard / p1.maxGuard) * 100}%`;
     const p1Stage = p1.stage || 0;
     const p1Ev = REG ? REG.getEvolution(p1.def, p1Stage) : null;
@@ -388,10 +436,11 @@
         const act = btn.dataset.act;
         let ready = true;
         let cd = 0;
-        if (act === "atk1" && p1.def.specials[0]) { cd = p1SpCds[0] || 0; ready = p1.energy >= p1.def.specials[0].cost && cd <= 0; }
-        else if (act === "atk2" && p1.def.specials[1]) { cd = p1SpCds[1] || 0; ready = p1.energy >= p1.def.specials[1].cost && cd <= 0; }
-        else if (act === "atk3" && p1.def.specials[2]) { cd = p1SpCds[2] || 0; ready = p1.energy >= p1.def.specials[2].cost && cd <= 0; }
-        else if (act === "atk4" && p1.def.ult) { cd = p1UltCd; ready = p1.energy >= p1.def.ult.cost && cd <= 0; }
+        const i = Number(act.slice(3)) - 1;
+        if (moves[i]) {
+          cd = i === 3 ? p1UltCd : p1SpCds[i];
+          ready = p1.energy >= moves[i].cost && cd <= 0;
+        }
         btn.classList.toggle("ready", ready);
         btn.classList.toggle("on-cd", cd > 0);
         const cdEl = btn.querySelector(".act-cd");
@@ -403,12 +452,7 @@
     }
 
     // Sync mobile 7-button touch controls (exact energy + cooldown overlays)
-    const touchSpecs = [
-      ["atk1", p1.def.specials[0], p1SpCds[0] || 0],
-      ["atk2", p1.def.specials[1], p1SpCds[1] || 0],
-      ["atk3", p1.def.specials[2], p1SpCds[2] || 0],
-      ["atk4", p1.def.ult, p1UltCd],
-    ];
+    const touchSpecs = moves.map((move, i) => ["atk" + (i+1), move, i === 3 ? p1UltCd : p1SpCds[i]]);
     touchSpecs.forEach(([role, move, cd]) => {
       const btn = document.querySelector(`#touch-controls [data-role="${role}"]`);
       if (!btn || !move) return;
@@ -427,9 +471,7 @@
     $("p2-hp-ghost").style.width = `${Math.max(0, p2.hpGhost / p2.maxHp) * 100}%`;
     $("p2-hp-text").textContent = `${Math.round(p2.hp)}`;
     $("p2-energy").style.width = `${(p2.energy / p2.maxEnergy) * 100}%`;
-    const p2UltCost = (p2.def.ult && p2.def.ult.cost) || 80;
-    $("p2-energy").classList.toggle("ready", p2.energy >= p2UltCost);
-    $("p2-energy-lbl").textContent = p2.energy >= p2UltCost ? "ATK 4 READY" : p2.energy >= 55 ? "ATK 3 READY" : p2.energy >= 35 ? "ATK 2 READY" : p2.energy >= 20 ? "ATK 1 READY" : "ENERGY";
+    updateEnergy(p2, "p2");
     $("p2-guard").style.width = `${(p2.guard / p2.maxGuard) * 100}%`;
     const p2Stage = p2.stage || 0;
     const p2Ev = REG ? REG.getEvolution(p2.def, p2Stage) : null;
@@ -520,12 +562,14 @@
       Engine.startDemo();
       showScreen("title");
     });
-    $("btn-start-match").addEventListener("click", startSelectedMatch);
+    $("btn-start-match").addEventListener("click", () => startSelectedMatch());
 
     // Audio toggles
     $("btn-audio-title").addEventListener("click", () => { AudioFX.toggleMute(); updateAudioLabels(); });
     $("btn-audio-hud").addEventListener("click", () => { AudioFX.toggleMute(); updateAudioLabels(); });
     $("btn-touch-toggle").addEventListener("click", () => {
+      resetPointers();
+      Engine.clearInputs();
       state.touchOn = !state.touchOn;
       $("touch-controls").classList.toggle("hidden", !(state.screen === "playing" && state.touchOn));
       $("hero-action-bar").classList.toggle("hidden", !(state.screen === "playing" && !state.touchOn));
@@ -573,7 +617,7 @@
       if ($("btn-result-next").dataset.action === "next") {
         state.arcadeIndex += 1;
         state.p2Id = state.arcadeOpponents[state.arcadeIndex];
-        startSelectedMatch();
+        startSelectedMatch(true);
       } else {
         showScreen("playing");
         Engine.restartMatch();
@@ -614,12 +658,10 @@
 
     const controlsOpen = () => !$("screen-controls").classList.contains("hidden");
     const isEditable = (el) => !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
-    const nonRepeatCodes = new Set(["Space", "KeyF", "KeyR", "KeyC", "KeyT", "ShiftLeft", "ShiftRight"]);
-
     // Keyboard input (PC) with UI-focus guard, Space scroll prevention, and repeat protection
     window.addEventListener("keydown", (e) => {
       if (isEditable(document.activeElement) || isEditable(e.target)) return;
-      if (e.code === "Escape" && (state.screen === "playing" || state.screen === "paused")) {
+      if (e.code === "Escape" && !e.repeat && (state.screen === "playing" || state.screen === "paused")) {
         togglePause();
         return;
       }
@@ -627,7 +669,7 @@
       if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
         e.preventDefault();
       }
-      if (e.repeat && nonRepeatCodes.has(e.code)) return;
+      if (e.repeat) return;
       AudioFX.unlock();
       Engine.setInputKey(e.code, true);
     });
@@ -636,8 +678,9 @@
     });
 
     // Clear stuck keys on focus loss or tab switch
+    window.addEventListener("blur", () => resetPointers());
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && Engine.clearInputs) Engine.clearInputs();
+      if (document.hidden) { resetPointers(); Engine.clearInputs(); }
     });
 
     // Mouse Controls on active game canvas (Left = Normal Attack, Right = Punch / ATK 1)
@@ -669,13 +712,45 @@
     // Touch Controls: Virtual Joystick + 7 Circular Action Buttons (semantic data-action)
     const joy = $("touch-joystick");
     const knob = $("joy-knob");
+    let activeJoy = null;
+    const touches = new Map();
+    let horizontal = 0, up = false, down = false;
+    function endJoy(e) {
+      if (e && e.pointerId !== activeJoy) return;
+      activeJoy = null;
+      horizontal = 0;
+      up = down = false;
+      knob.style.transform = "translate(0px, 0px)";
+      Engine.setStickX(0);
+      Engine.setAction("up", false, "p1", "stick");
+      Engine.setAction("down", false, "p1", "stick");
+    }
+    resetPointers = () => {
+      endJoy();
+      touches.forEach(({btn}) => btn.classList.remove("pressed"));
+      touches.clear();
+    };
+    const pulse = action => {
+      Engine.setAction(action, true, "p1", "gesture");
+      Engine.setAction(action, false, "p1", "gesture");
+    };
     if (joy && knob) {
-      let activeJoy = null;
       const setDirs = (dx, dy) => {
-        Engine.setAction("left", dx < -0.28, "p1");
-        Engine.setAction("right", dx > 0.28, "p1");
-        Engine.setAction("up", dy < -0.36, "p1");
-        Engine.setAction("down", dy > 0.45, "p1");
+        const magnitude = Math.abs(dx);
+        horizontal = magnitude > (horizontal ? 0.16 : 0.24) ? Math.sign(dx) * (0.3 + 0.7 * magnitude) : 0;
+        Engine.setStickX(horizontal);
+        up = dy < (up ? -0.27 : -0.4);
+        down = dy > (down ? 0.32 : 0.45);
+        Engine.setAction("up", up, "p1", "stick");
+        Engine.setAction("down", down, "p1", "stick");
+        for (const t of touches.values()) {
+          if (t.btn.dataset.action !== "block" || t.used) continue;
+          if (magnitude < 0.3) t.armed = true;
+          if (t.armed && magnitude > 0.82) {
+            t.used = true;
+            pulse("dash");
+          }
+        }
       };
       const updateJoy = (clientX, clientY) => {
         const rect = joy.getBoundingClientRect();
@@ -689,14 +764,11 @@
         knob.style.transform = `translate(${dx}px, ${dy}px)`;
         setDirs(dx / maxR, dy / maxR);
       };
-      const endJoy = () => {
-        activeJoy = null;
-        knob.style.transform = "translate(0px, 0px)";
-        setDirs(0, 0);
-      };
+      joy.addEventListener("lostpointercapture", endJoy);
       joy.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         AudioFX.unlock();
+        if (activeJoy !== null) return;
         activeJoy = e.pointerId;
         joy.setPointerCapture(e.pointerId);
         updateJoy(e.clientX, e.clientY);
@@ -709,25 +781,27 @@
       joy.addEventListener("pointercancel", endJoy);
     }
 
-    // All 7 Action Buttons (STAMINA, BLOCK, HIT, ATK 1, ATK 2, ATK 3, ATK 4) bind via semantic data-action
-    document.querySelectorAll("#touch-controls [data-action]").forEach((btn) => {
+    // Keep a finger bound to its original control until release or cancellation.
+    document.querySelectorAll("#touch-controls [data-action]").forEach(btn => {
       const action = btn.dataset.action;
-      const down = (e) => {
+      btn.addEventListener("pointerdown", e => {
         e.preventDefault();
-        e.stopPropagation();
+        if (btn.disabled || state.screen !== "playing") return;
         AudioFX.unlock();
+        btn.setPointerCapture(e.pointerId);
+        touches.set(e.pointerId, { btn, startY: e.clientY, armed: !horizontal, used: false });
         btn.classList.add("pressed");
-        Engine.setAction(action, true, "p1");
+        Engine.setAction(action, true, "p1", e.pointerId);
+      });
+      const release = e => {
+        const t = touches.get(e.pointerId);
+        if (!t) return;
+        touches.delete(e.pointerId);
+        if (![...touches.values()].some(other => other.btn === btn)) btn.classList.remove("pressed");
+        Engine.setAction(action, false, "p1", e.pointerId);
+        if (action === "charge" && e.type === "pointerup" && t.startY - e.clientY > 40) pulse("overdrive");
       };
-      const up = (e) => {
-        e.preventDefault();
-        btn.classList.remove("pressed");
-        Engine.setAction(action, false, "p1");
-      };
-      btn.addEventListener("pointerdown", down);
-      btn.addEventListener("pointerup", up);
-      btn.addEventListener("pointercancel", up);
-      btn.addEventListener("pointerleave", up);
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) btn.addEventListener(type, release);
     });
   }
 

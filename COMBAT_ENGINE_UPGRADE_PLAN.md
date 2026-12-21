@@ -1,5 +1,7 @@
 # Phase 4 and 6 combat plan
 
+Phase 4 implementation is recorded in [CHANGELOG.md](CHANGELOG.md). The original design below documents the baseline and tuning proposals. Z now supplements left click. The current loop uses fixed simulation ticks and draws the latest state without interpolation. Existing melee cancels remain available. Sustained flight, per-move cancel authoring and advanced character AI profiles are still proposals.
+
 ## Phase 4 — establish a repeatable baseline
 
 1. Before edits play the existing browser build using PROJECT_CONTEXT.md. Record mode, fighters, stage, display rate, DPR, input, frame times and result. Capture current startup, travel, active duration, recovery, energy and knockback. Keep a recoverable source checkpoint.

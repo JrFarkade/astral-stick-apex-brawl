@@ -2,7 +2,7 @@
 
 This file describes inherited tooling. See [production pipeline](CHARACTER_CREATION_PIPELINE.md) for proposed extensions and [visual direction](CHARACTER_VISUAL_SYSTEM.md) for the five founder palettes.
 
-Use CHARACTER_PROMPT_TEMPLATE.md for intake and pipeline/SCHEMA.md for the v2 data contract. Its keyboard examples are stale. PROJECT_CONTEXT.md records the active mappings.
+Use CHARACTER_PROMPT_TEMPLATE.md for intake and pipeline/SCHEMA.md for the v2 data contract. PROJECT_CONTEXT.md records the active mappings.
 
 ## Existing sources
 

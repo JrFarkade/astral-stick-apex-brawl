@@ -683,6 +683,12 @@ body {
   justify-content: center;
 }
 
+.t-circ:disabled {
+  opacity: 0.35;
+  filter: grayscale(1);
+  cursor: default;
+}
+
 .t-circ.on-cd,
 .t-circ.no-en {
   opacity: 0.48;
@@ -745,6 +751,12 @@ body {
 .modal-dim {
   background: rgba(4, 7, 14, 0.72);
   backdrop-filter: blur(8px);
+}
+
+.overlay-screen > .modal-card,
+.overlay-screen > .title-content {
+  max-height: 94vh;
+  overflow-y: auto;
 }
 
 /* Title Screen */

@@ -4,7 +4,7 @@ Astral Stick: Apex Brawl is an existing local 1v1 browser fighter. Preserve the 
 
 ## Running the inherited game
 
-Run PLAY_ON_PC.bat on Windows or use `python -m http.server 8080 --bind 127.0.0.1` here. Open [the game](http://127.0.0.1:8080/) and [Fighter Studio](http://127.0.0.1:8080/studio.html). The launcher opens the browser before Python starts, so refresh if the first connection fails. Keep the server rooted here. No npm install or runtime build is required.
+Run PLAY_ON_PC.bat on Windows or use `python serve.py` (Python 3.9+) here. Open [the game](http://127.0.0.1:8080/) and [Fighter Studio](http://127.0.0.1:8080/studio.html). The launcher opens the browser after binding. Use `python serve.py --port 8081` for the alternative test port. The preview server allows game and Studio runtime files only. Update serve.py when adding external assets. No npm install or runtime build is required.
 
 ## Runtime map
 
@@ -12,20 +12,20 @@ Run PLAY_ON_PC.bat on Windows or use `python -m http.server 8080 --bind 127.0.0.
 - src/data.js defines the original four fighters, arenas, difficulties and world constants. src/icons.js supplies action icons. registry.js normalizes older definitions, resolves stages and moves, and filters the roster. fighter-schema.js adds blueprint checks. parts.js draws modular components and portraits.
 - src/characters/index.js lists packs. Explicit script tags load gami_roster.js and kuro_gale.js. The live GAME_DATA.FIGHTERS array also includes built-ins. Use IDs for selection because order can change.
 - src/audio.js provides Web Audio effects, recipe playback, mute and optional recorded cues. src/renderer.js handles poses, fighters, arena, camera projection, projectiles, beams and effects.
-- src/engine.js exposes GameEngine. It owns input states, AI, match phases, fighter state machines, damage, physics, effects and camera. requestAnimationFrame advances a variable step capped at 50 ms and calls Renderer.renderWorld. The logical stage is 1280 × 720 with ground at y=600.
+- src/engine.js exposes GameEngine. It owns input states, AI, match phases, fighter state machines, damage, physics, effects and camera. requestAnimationFrame drives a 60 Hz simulation, with up to 100 ms of catch-up, then calls Renderer.renderWorld in logical CSS pixels. The logical stage is 1280 × 720 with ground at y=600.
 - src/ui.js owns selection and ladder state, maps DOM events to actions and receives engine callbacks for HUD, banners, clashes and results. Keep ladder progression across match creation and reset it only on a new run.
 
-## Actual desktop bindings at handoff
+## Current desktop bindings
 
 | Action | P1 | P2 local |
 |---|---|---|
 | Move, jump, fast-fall | WASD | Arrows |
-| Combo | Left click | J |
+| Combo | Left click or Z | J |
 | Charge, guard, dash | Q, E, Shift | U, K, L |
 | Specials 1–3 | Right click or R, C, Space | I, Y, N |
 | Ultimate, evolve | F, T | O, P |
 
-Escape toggles pause. Touch has a joystick and seven action buttons. See CURRENT_GAME_STATUS.md for gaps.
+Escape toggles pause. Keep one joystick and seven action buttons. Hold Block and flick the centered stick horizontally to dash. Swipe up more than 40 CSS pixels from Charge and release to evolve.
 
 ## Browser regression routine
 

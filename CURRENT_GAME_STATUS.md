@@ -1,6 +1,16 @@
 # Current game status
 
-**Phase 3 review** — [Reference comparison](GAMEPLAY_COMPARISON.md) and [master roadmap](MASTER_DEVELOPMENT_ROADMAP.md) are ready. Runtime remains at the baseline below. Both players have four PC attack bindings. Four older kits lack move data. Preserve one joystick and seven touch actions.
+## Phase 4 · 2026-12-21
+
+Movement and combat changes are implemented and tested in localhost Chrome. See [the test record](CHANGELOG.md) and [updated controls](PROJECT_CONTEXT.md). Phase 5 has not begun.
+
+- Fixed short taps, combo timing, very early clash outcomes, simultaneous lethal hits, equal-HP timeouts, Arcade progression, high-DPR sizing, empty search rendering and misleading legacy move indicators.
+- Keyboard Z now supplements left click. Touch supports analog speed, guard plus a sideways stick flick for dash, and an upward Charge swipe for evolution. Keep one stick and seven buttons.
+- Legacy fighters still have only a first special and ultimate. Missing slots are disabled on touch. New moves are Phase 6 work. Studio publication validation, physical phone checks, subjective balance and Android packaging remain open.
+
+## Historical findings before Phase 4
+
+The audit below is retained for reproduction and comparison. Its bugs and test limitations describe the inherited build.
 
 **Handoff baseline · 2026-12-21 · implementation pending approval**
 

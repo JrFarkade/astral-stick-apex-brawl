@@ -27,7 +27,7 @@ This document is the canonical specification for creating 100+ original anime-in
 - `specials[]`: **3** special abilities (`slot: 1..3`) supporting types `orb | fan | boomerang | shockwave | wave | dash_strike | barrage`.
 - `ult`: 1 ultimate supporting types `beam | blink_pillar | nova | slash_storm`.
 - **Permanent 1-Joystick + 7-Button Control & Energy Standard**:
-  - `STAMINA / CHARGE` (Hold `H`), `BLOCK` (`G`), `HIT` (`F`, **0 EN**), `ATK 1` (`E`, default **20 EN / 0.6s CD**), `ATK 2` (`Q`, default **35 EN / 1.4s CD**), `ATK 3` (`C`, default **55 EN / 2.8s CD**), `ATK 4 Ultimate` (`R`, default **80 EN / 5.0s CD**).
+  - P1 uses Q for charge, E for block, left click or Z for free melee, right click or R for ATK 1, C for ATK 2, Space for ATK 3 and F for the ultimate. The modern cost defaults are 20/35/55/80 EN and cooldown defaults are 0.6/1.4/2.8/5.0 seconds. See PROJECT_CONTEXT.md for movement and touch gestures.
   - Energy costs **must strictly ascend**: `ATK 1 < ATK 2 < ATK 3 < ATK 4` (enforced by validator).
 - `animations`: `{ stance, overrides, status }`
 - `voice`: `{ status, toneNotes, lines[] }`
