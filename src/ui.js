@@ -217,7 +217,7 @@
     [f1,f2].forEach((def,i) => {
       const slot = i+1;
       const el = $("preview-p"+slot+"-moves");
-      if (!def.elastic) return;
+      if (!def.rig) return;
       const stage = i ? state.p2Stage : state.p1Stage;
       const canvas = $("canvas-preview-p"+slot);
       el.textContent = def.summary || def.role;

@@ -715,6 +715,11 @@ window.Renderer = (() => {
     const col = p.colors;
 
     if (p.kind === "wave") {
+      if (p.crossed) {
+        SwordRig.cross(ctx,Math.sign(p.vx));
+        ctx.restore();
+        return;
+      }
       // Crescent energy / wind slash wave
       const dir = Math.sign(p.vx) || 1;
       ctx.scale(dir, 1);

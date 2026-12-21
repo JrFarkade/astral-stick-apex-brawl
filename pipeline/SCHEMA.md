@@ -26,6 +26,7 @@ This document is the canonical specification for creating 100+ original anime-in
 - `combo[]`: 2–5 attacks with `{ id, name, pose, startup, active, recovery, dmg, kbX, kbY, reach, hitY, hitstop, guardDmg, energy, lunge, heavy?, icon, vfx, sfx }`
 - `specials[]`: **3** special abilities (`slot: 1..3`) supporting types `orb | fan | boomerang | shockwave | wave | dash_strike | barrage | stretch`.
 - `ult`: 1 ultimate supporting types `beam | blink_pillar | nova | slash_storm | directed_strike`.
+- For the three_blade rig, blades counts equipped swords in a move (1–3). blade_arc uses the shared contact sampler with damage per beat. The fixed simulation advances unsheathed from 0 to 1 and reverses during recovery or interruption. The left hand transfers the third sword to the jaw before drawing its own blade. Pose snapshots carry socket positions. The eclipse track uses directed_strike. See pipeline/specs/zoro and tests/zoro.cjs.
 - The local Luffy pilot adds an elastic rig flag, range, vertical tolerance, a per-beat interval for multi-hits and a cinematic track with ascending release, impact, return and end ticks. See pipeline/specs/luffy and src/techniques.js.
 - **Permanent 1-Joystick + 7-Button Control & Energy Standard**:
   - P1 uses Q for charge, E for block, left click or Z for free melee, right click or R for ATK 1, C for ATK 2, Space for ATK 3 and F for the ultimate. The modern cost defaults are 20/35/55/80 EN and cooldown defaults are 0.6/1.4/2.8/5.0 seconds. See PROJECT_CONTEXT.md for movement and touch gestures.

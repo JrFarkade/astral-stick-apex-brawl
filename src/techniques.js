@@ -36,6 +36,7 @@ window.Techniques = (() => {
 
   function render(ctx, w, h, world, draw) {
     const {actor, target, track, move, tick:t} = world.shot;
+    if (track.style === "eclipse") return SwordRig.cinematic(ctx,w,h,world,draw);
     const intro = ease(t / 9);
     const pull = ease((t - 19) / (track.release - 19));
     const drive = ease((t - track.release) / (track.impact - track.release)) * (1 - ease((t-track.return)/16));

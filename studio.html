@@ -108,7 +108,9 @@
   <script src="src/characters/gami_roster.js"></script>
   <script src="src/characters/kuro_gale.js"></script>
   <script src="src/characters/luffy.js"></script>
+  <script src="src/characters/zoro.js"></script>
   <script src="src/techniques.js"></script>
+  <script src="src/sword-rig.js"></script>
   <script src="src/rigs.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/renderer.js"></script>
@@ -313,7 +315,7 @@
           overdrive: activeStage > 0,
           flashTimer: 0,
         };
-        if (def.elastic && (activePose === "special" || activePose === "ult")) {
+        if (def.rig && (activePose === "special" || activePose === "ult")) {
           dummy.stateTime = stateTime % 1.8;
           dummy.strikeLimit = 295;
           if (activePose === "ult") dummy.shotPose = {pull: Math.min(1,dummy.stateTime*2), drive: Math.min(1,Math.max(0,(dummy.stateTime-.7)*5))};

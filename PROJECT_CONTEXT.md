@@ -17,7 +17,7 @@ Run PLAY_ON_PC.bat on Windows or use `python serve.py` (Python 3.9+) here. Open 
 
 ## Local guest pilot
 
-The game and Studio load the generated Luffy pack, techniques.js and rigs.js. The rig adapts the existing skeleton and shares the same contact timeline as the engine. Cinematics borrow the match and suspend its clocks. The pilot uses no external runtime files. Only ship guest identities after permission or replacement. See FIGHTER_BLUEPRINTS.md and tests/luffy.cjs.
+The game and Studio load the generated Luffy and Zoro packs, sword-rig.js, techniques.js and rigs.js. The rig adapts the existing skeleton and shares the same contact timeline as the engine. Cinematics borrow the match and suspend its clocks. The pilot uses no external runtime files. Only ship guest identities after permission or replacement. See FIGHTER_BLUEPRINTS.md and tests/luffy.cjs.
 
 ## Current desktop bindings
 

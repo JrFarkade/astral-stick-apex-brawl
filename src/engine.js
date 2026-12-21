@@ -599,6 +599,7 @@ window.GameEngine = (() => {
       world.projectiles.push({
         owner: f.slot,
         kind: "wave",
+        crossed: sp.pose === "split",
         x: ox,
         y: sp.ground ? GROUND_Y - 26 : oy,
         vx: (sp.speed || 760) * f.facing,
@@ -989,9 +990,10 @@ window.GameEngine = (() => {
       }
       if (!f.specialFired && f.stateTime >= sp.startup) {
         f.specialFired = true;
-        if (sp.type !== "stretch") fireSpecial(f);
+        if (sp.step) f.vx = f.facing * sp.step;
+        if (!["blade_arc","stretch"].includes(sp.type)) fireSpecial(f);
       }
-      if (f.stateTime >= sp.startup + (sp.type === "stretch" ? sp.active : 0) + sp.recovery) {
+      if (f.stateTime >= sp.startup + (["blade_arc","stretch"].includes(sp.type) ? sp.active : 0) + sp.recovery) {
         enterState(f, f.y < GROUND_Y ? "fall" : "idle");
       }
     } else if (f.state === "ult") {
@@ -1101,7 +1103,7 @@ window.GameEngine = (() => {
 
   // Test melee against both final positions, independent of player update order.
   function checkMelee(f, opp) {
-    if (f.state === "special" && f.activeSpecialDef?.type === "stretch") {
+    if (f.state === "special" && ["blade_arc","stretch"].includes(f.activeSpecialDef?.type)) {
       const m = f.activeSpecialDef;
       const sample = Techniques.sample(m, f.stateTime);
       if (sample.beat !== f.strikeBeat) f.strikeLimit = null;
@@ -1121,7 +1123,7 @@ window.GameEngine = (() => {
     if (f.state !== "attack" || f.moveHitDone) return;
     const m = f.activeMove;
     if (f.stateTime < m.startup || f.stateTime > m.startup + m.active) return;
-    if (m.pose && f.def.elastic) {
+    if (m.pose && (f.def.elastic || f.def.rig === "three_blade")) {
       const sample = Techniques.sample(m, f.stateTime);
       const dx = (opp.x - f.x) * f.facing;
       if (dx >= 0 && dx <= sample.x + 14 && Math.abs(opp.y - 68 - f.y - sample.height) <= 65) {
@@ -1457,6 +1459,7 @@ window.GameEngine = (() => {
 
     updateFighter(p1, p2, raw1, edge1, dt);
     updateFighter(p2, p1, raw2, edge2, dt);
+    for (const f of world.fighters) if (f.def.rig === "three_blade") SwordRig.advance(f, dt);
 
     // Prevent exact body overlap on the ground
     const dx = p2.x - p1.x;

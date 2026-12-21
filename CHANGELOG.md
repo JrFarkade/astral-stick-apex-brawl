@@ -1,5 +1,11 @@
 # Changelog
 
+## Guest review · Roronoa Zoro
+
+- Added the approved green sash and black bandana version from the supplied image. One right-hand blade for the normal chain and Reed Draw, two for Split Current and Millstone Spiral, three for Threefold Eclipse. Added portrait, preview, icons, synthesized effects and game-specific evolution states. No recorded voice or imported game assets.
+- Chrome on localhost port 8081 with Playwright. Run node tests/zoro.cjs for controlled-clock socket checks, damage, missed and interrupted draws (injected hitstun), both players, touch emulation, Web Audio activity and Studio. Passed. Reviewed idle and cinematic frames. The 86-tick sequence deals 258 base damage on a clean hit.
+- node tests/phase4.cjs passed with 12 fighters and node tests/luffy.cjs passed. Physical Android and owner review remain open. Keep guest work local pending rights clearance or replacement.
+
 ## Guest review · Monkey D. Luffy
 
 - Wrote [ten design sheets and forty move proposals](FIGHTER_BLUEPRINTS.md). Implemented only the owner-selected Luffy in the uploaded outfit. Confirmed Zoro's green sash and black bandana override for later. Existing ten fighters remain available.

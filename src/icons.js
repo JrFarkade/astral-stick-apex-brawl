@@ -2,6 +2,11 @@
 window.ActionIcons = (() => {
   const badge = (content) => (a,b) => `<circle cx="16" cy="16" r="14.5" fill="#220e21" stroke="${b}" stroke-width="2"/><g stroke-linecap="round" stroke-linejoin="round" stroke="${a}" stroke-width="2" fill="none">${content}</g>`;
   const PATHS = {
+    katana: badge('<path d="M7 25L22 7 26 5 24 11 11 22M6 17L15 25"/>'),
+    reed: badge('<path d="M4 23Q21 20 26 6Q26 24 4 23M6 12H15M4 16H11"/>'),
+    split: badge('<path d="M6 6Q22 13 26 26L6 6M6 26Q13 11 26 6L6 26"/>'),
+    mill: badge('<path d="M6 19A11 11 0 1 1 16 27Q5 18 14 11Q24 9 20 18L16 16"/>'),
+    eclipse: badge('<path d="M8 22A10 10 0 1 1 24 22M6 11L13 26M16 6V27M26 11L19 26"/>'),
     spring: badge('<path d="M7 24L12 18 8 13 13 8 21 8 25 14 20 21 15 20 12 25" fill="#ffd386"/><path d="M13 10v4m4-4v4m4-4v4M9 14l7 3" stroke="#431225"/>'),
     jetline: badge('<path d="M5 12h13M8 16h9M6 20h12"/><path d="M14 12l5-3 6 3 1 6-5 4-7-3Z" fill="#ffe099"/><path d="M19 13v3m3-3v3" stroke="#421326"/>'),
     winch: badge('<path d="M6 18Q9 28 21 22L25 10M9 21Q17 23 20 11"/><path d="M12 11L21 5 26 15 20 12Z" fill="#fff1b0" stroke="#ffde81"/>'),

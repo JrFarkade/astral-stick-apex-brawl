@@ -4,7 +4,7 @@
 
 ## Current owner-directed work
 
-[Ten guest blueprints](FIGHTER_BLUEPRINTS.md) and a single Luffy production trial take priority over general expansion. Wait for the owner's pilot review before moving to Zoro. Preserve the rest of the roadmap.
+[Ten guest blueprints](FIGHTER_BLUEPRINTS.md) now have two playable trials, Luffy and Zoro. Review sword readability and recovery timing on a phone and wait for owner approval before Sanji. Preserve the rest of the roadmap.
 
 ## Review path
 

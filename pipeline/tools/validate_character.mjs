@@ -20,7 +20,7 @@ const spec = JSON.parse(fs.readFileSync(absSpec, "utf8"));
 const errors = [];
 const warnings = [];
 
-const VALID_SPECIAL_TYPES = new Set(["orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage", "stretch"]);
+const VALID_SPECIAL_TYPES = new Set(["orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage", "blade_arc","stretch"]);
 const VALID_ULT_TYPES = new Set(["beam", "blink_pillar", "nova", "slash_storm", "directed_strike"]);
 const VALID_STATUS = new Set(["draft", "spec_only", "prototype", "verified"]);
 const VALID_ASSET_STATUS = new Set(["procedural", "synthesized_recipe", "spec_only", "recorded_file", "generated", "missing"]);
@@ -130,7 +130,7 @@ if (spec.ult?.type === "directed_strike") {
     errors.push("Cinematic ticks must ascend from release through impact, return and end");
 }
 for (const move of [...(Array.isArray(spec.specials) ? spec.specials : []), spec.ult]) {
-  if (!["stretch","directed_strike"].includes(move?.type)) continue;
+  if (!["blade_arc","stretch","directed_strike"].includes(move?.type)) continue;
   if (!["dmg","startup","active","recovery","reach","tolerance","cooldown"].every(k => Number.isFinite(move[k]) && move[k]>0))
     errors.push("Incomplete strike timing, geometry or damage");
   if (move.hits > 1 && (!(move.interval>0) || move.interval*(move.hits-1) >= move.active))

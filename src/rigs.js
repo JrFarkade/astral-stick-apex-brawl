@@ -17,6 +17,7 @@ window.FighterRigs = (() => {
   ];
   const paths = hatHead.map(([d]) => new Path2D(d));
   function portrait(def,stage) {
+    if (def.rig === "three_blade") return SwordRig.portrait(def,stage);
     if (def.rig !== "straw_hat") return "";
     const layers = hatHead.map(([d,fill,stroke,width]) =>
       `<path d="${d}" fill="${fill || 'none'}" stroke="${stroke}" stroke-width="${width}"/>`).join("");
@@ -25,6 +26,7 @@ window.FighterRigs = (() => {
       <g transform="rotate(-7)">${layers}</g></svg>`;
   }
   function pose(f,p,time) {
+    if (f.def.rig === "three_blade") return SwordRig.pose(f,p,time);
     if (!f.def.elastic) return;
     const stage=f.stage||0, wave=Math.sin(time*(5+stage*1.4));
     const move = f.state==="attack" ? f.activeMove : f.state==="special" ? f.activeSpecialDef :
@@ -99,6 +101,7 @@ window.FighterRigs = (() => {
   }
 
   function draw(ctx,f,p,time,scale) {
+    if (f.def.rig === "three_blade") return SwordRig.draw(ctx,f,p,time,scale);
     if(f.def.rig!=="straw_hat") return false;
     const {shorts,sash,shirt,coat}=f.def.appearance.outfit;
     const stage=f.stage||0;

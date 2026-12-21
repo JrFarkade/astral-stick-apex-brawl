@@ -49,5 +49,11 @@ window.GAME_DATA.CHARACTER_MANIFEST = [
     "path": "src/characters/luffy.js",
     "schemaVersion": 2,
     "status": "prototype"
+  },
+  {
+    "id": "zoro",
+    "path": "src/characters/zoro.js",
+    "schemaVersion": 2,
+    "status": "prototype"
   }
 ];

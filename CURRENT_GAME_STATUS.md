@@ -2,7 +2,7 @@
 
 ## Guest pilot · owner review
 
-Eleven playable fighters. Monkey D. Luffy is a local review prototype based on owner-provided material. [Blueprints](FIGHTER_BLUEPRINTS.md) cover all ten requested identities. Only the first has been implemented. The second is gated on owner approval. The owner selected green sash and black bandana for Zoro. Keep the other nine at design stage. The new strike and cinematic paths are pilot capabilities, not completion of every remaining roadmap phase.
+Twelve fighters are playable. Luffy and Zoro are local review prototypes based on owner-provided images. [Blueprints](FIGHTER_BLUEPRINTS.md) cover all ten requested guests. Keep the remaining eight at design stage until owner review. For Zoro select Training, charge with Q, then use Z, R, C, Space or F within 455 units. Threefold Eclipse requires 80 energy and an unguarded hit. See [test evidence](CHANGELOG.md).
 
 ## Phase 4 · 2026-12-21
 

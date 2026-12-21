@@ -5,7 +5,7 @@ window.FighterRegistry = (() => {
     throw new Error("src/registry.js must load before src/fighter-schema.js");
   }
 
-  const VALID_SPECIAL_TYPES = new Set(["orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage", "stretch"]);
+  const VALID_SPECIAL_TYPES = new Set(["orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage", "blade_arc","stretch"]);
   const VALID_ULT_TYPES = new Set(["beam", "blink_pillar", "nova", "slash_storm", "directed_strike"]);
 
   function validateBlueprint(def) {
@@ -41,7 +41,7 @@ window.FighterRegistry = (() => {
         errors.push("Cinematic ticks must ascend from release through impact, return and end");
     }
     for (const move of [...specials, def.ult]) {
-      if (!["stretch","directed_strike"].includes(move?.type)) continue;
+      if (!["blade_arc","stretch","directed_strike"].includes(move?.type)) continue;
       if (!["dmg","startup","active","recovery","reach","tolerance","cooldown"].every(k => Number.isFinite(move[k]) && move[k]>0))
         errors.push("Incomplete strike timing, geometry or damage");
       if (move.hits > 1 && (!(move.interval>0) || move.interval*(move.hits-1) >= move.active))
