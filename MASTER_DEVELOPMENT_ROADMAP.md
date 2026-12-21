@@ -2,6 +2,10 @@
 
 **Phase 4 checkpoint · 2026-12-21.** Phases 1–3 documented. Phase 4 implemented and browser-tested. See [test results and limits](CHANGELOG.md). Next is Phase 5 renderer and animation work. This order supersedes the earlier six-stage proposal.
 
+## Current owner-directed work
+
+[Ten guest blueprints](FIGHTER_BLUEPRINTS.md) and a single Luffy production trial take priority over general expansion. Wait for the owner's pilot review before moving to Zoro. Preserve the rest of the roadmap.
+
 ## Review path
 
 1. [Reference evidence](REFERENCE_GAME_ANALYSIS.md) and [38 named previews](REFERENCE_CHARACTER_CATALOGUE.md)

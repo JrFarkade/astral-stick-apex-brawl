@@ -15,6 +15,10 @@ Run PLAY_ON_PC.bat on Windows or use `python serve.py` (Python 3.9+) here. Open 
 - src/engine.js exposes GameEngine. It owns input states, AI, match phases, fighter state machines, damage, physics, effects and camera. requestAnimationFrame drives a 60 Hz simulation, with up to 100 ms of catch-up, then calls Renderer.renderWorld in logical CSS pixels. The logical stage is 1280 × 720 with ground at y=600.
 - src/ui.js owns selection and ladder state, maps DOM events to actions and receives engine callbacks for HUD, banners, clashes and results. Keep ladder progression across match creation and reset it only on a new run.
 
+## Local guest pilot
+
+The game and Studio load the generated Luffy pack, techniques.js and rigs.js. The rig adapts the existing skeleton and shares the same contact timeline as the engine. Cinematics borrow the match and suspend its clocks. The pilot uses no external runtime files. Only ship guest identities after permission or replacement. See FIGHTER_BLUEPRINTS.md and tests/luffy.cjs.
+
 ## Current desktop bindings
 
 | Action | P1 | P2 local |

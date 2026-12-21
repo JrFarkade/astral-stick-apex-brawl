@@ -265,6 +265,7 @@ window.GameEngine = (() => {
       world.fighters[1].energy = 100;
     }
 
+    world.shot = null;
     world.projectiles = [];
     world.beams = [];
     world.clash = null;
@@ -317,7 +318,7 @@ window.GameEngine = (() => {
       spawnParticles(defender.x + defender.facing * 20, defender.y - 68, defender.def.colors.secondary, 8, 220);
       spawnSparks(defender.x + defender.facing * 22, defender.y - 68, defender.def.colors.secondary, 5, 300);
       spawnText(defender.x, defender.y - 118, "BLOCKED", "#93c5fd", 17);
-      if (!world.demo) window.AudioFX.block();
+      if (!world.demo) AudioFX.playRecipe(defender.def.sounds?.block, "block");
 
       if (defender.guard <= 0) {
         defender.guard = defender.maxGuard * 0.5;
@@ -370,7 +371,15 @@ window.GameEngine = (() => {
     spawnSparks(defender.x, defender.y - 68, aCol.secondary, heavy ? 16 : 8, heavy ? 560 : 380);
     spawnRing(defender.x, defender.y - 68, aCol.primary, 10, heavy ? 95 : 54, 0.22, heavy ? 8 : 4);
     spawnText(defender.x + (Math.random() - 0.5) * 26, defender.y - 110, `${rawDmg}`, heavy ? "#ffd166" : "#ffffff", heavy ? 28 : 20);
-    if (!world.demo) window.AudioFX.hit(heavy);
+    if (!world.demo) {
+      const move = attacker.state === "attack" ? attacker.activeMove :
+        attacker.state === "special" ? attacker.activeSpecialDef :
+        attacker.state === "ult" ? attacker.activeUltDef : null;
+      if (move?.impact) {
+        AudioFX.playRecipe(move.impact);
+        if (attacker.stage === 2 && heavy) AudioFX.playRecipe(attacker.def.sounds?.crackle);
+      } else window.AudioFX.hit(heavy);
+    }
 
     // KO check
     if (world.demo && defender.hp <= 0) defender.hp = defender.maxHp;
@@ -409,7 +418,7 @@ window.GameEngine = (() => {
     spawnRing(loser.x, loser.y - 60, "#ffd166", 20, 220, 0.55, 14);
     spawnParticles(loser.x, loser.y - 60, winner.def.colors.secondary, 36, 520);
     if (callbacks.onBanner) callbacks.onBanner("K.O.!", `${winner.def.name} takes the round`, 1.8);
-    window.AudioFX.ko();
+    AudioFX.playRecipe(loser.def.sounds?.ko, "ko");
   }
 
   function startAttack(f, opp) {
@@ -429,6 +438,7 @@ window.GameEngine = (() => {
     enterState(f, "attack");
     // Chained attacks stay in the same state but have independent active windows.
     f.stateTime = 0;
+    f.strikeLimit = null;
     f.activeMove = move;
     f.moveHitDone = false;
     f.comboBuffer = false;
@@ -464,7 +474,7 @@ window.GameEngine = (() => {
     f.dashCooldown = f.overdrive ? ovrCd : 0.42;
     spawnRing(f.x, f.y - 54, col.primary, 10, 56, 0.22, 5);
     if (f.y >= GROUND_Y - 4) spawnDust(f.x, GROUND_Y, dx, 6);
-    if (!world.demo) window.AudioFX.dash();
+    if (!world.demo) AudioFX.playRecipe(f.def.sounds?.dash, "dash");
   }
 
   function toggleOverdrive(f) {
@@ -518,6 +528,9 @@ window.GameEngine = (() => {
     f.energy -= sp.cost;
     const defaultCds = [0.6, 1.4, 2.8];
     if (f.specialCooldowns) f.specialCooldowns[slotIndex] = sp.cooldown ?? defaultCds[slotIndex] ?? 1.0;
+    f.strikeBeat = -1;
+    f.soundedBeat = -1;
+    f.strikeLimit = null;
     f.activeSpecialSlot = slotIndex;
     f.activeSpecialDef = sp;
     f.dashStrikeHit = false;
@@ -659,7 +672,11 @@ window.GameEngine = (() => {
     f.energy -= ult.cost;
     f.ultCooldown = ult.cooldown ?? 5.0;
     f.activeUltDef = ult;
+    f.strikeLimit = null;
+    if (ult.type === "directed_strike" && !world.demo) AudioFX.playRecipe(ult.sfx);
     enterState(f, "ult");
+    f.shotChecked = false;
+    f.shotReturned = false;
     f.ultFired = false;
     f.vx = 0;
     f.vy = Math.min(0, f.vy * 0.2);
@@ -673,6 +690,7 @@ window.GameEngine = (() => {
   function fireUlt(f, opp) {
     const ult = f.activeUltDef || f.def.ult;
     const col = getCols(f);
+    if (ult.type === "directed_strike") return;
     if (ult.type === "beam") {
       const originX = f.x + f.facing * 56;
       const beam = {
@@ -814,7 +832,12 @@ window.GameEngine = (() => {
         f.aiAction = "ult";
       } else if (dist > 290 && f.energy < 50 && r < diff.chargeWill) {
         f.aiAction = "charge";
-      } else if (dist > 220 && available.length && r < 0.45) {
+      } else if (f.def.elastic && dist > 105 && dist < 410 && r < .6 &&
+                 available.some(i => getReg().getSpecial(f.def,i,f.stage).reach >= dist)) {
+        const choices = available.filter(i => getReg().getSpecial(f.def,i,f.stage).reach >= dist);
+        f.aiSlot = choices.includes(1) && opp.y < f.y-24 ? 1 : choices[Math.floor(Math.random()*choices.length)];
+        f.aiAction = "special";
+      } else if (!f.def.elastic && dist > 220 && available.length && r < 0.45) {
         f.aiSlot = available[Math.floor(Math.random() * available.length)];
         f.aiAction = "special";
       } else if (dist < 110 && opp.state === "attack" && r < diff.blockChance) {
@@ -966,9 +989,9 @@ window.GameEngine = (() => {
       }
       if (!f.specialFired && f.stateTime >= sp.startup) {
         f.specialFired = true;
-        fireSpecial(f);
+        if (sp.type !== "stretch") fireSpecial(f);
       }
-      if (f.stateTime >= sp.startup + sp.recovery) {
+      if (f.stateTime >= sp.startup + (sp.type === "stretch" ? sp.active : 0) + sp.recovery) {
         enterState(f, f.y < GROUND_Y ? "fall" : "idle");
       }
     } else if (f.state === "ult") {
@@ -1005,7 +1028,7 @@ window.GameEngine = (() => {
         if (f.chargeTick >= 0.14) {
           f.chargeTick = 0;
           spawnParticles(f.x + (Math.random() - 0.5) * 44, f.y - 12, f.def.colors.secondary, 2, 160);
-          if (!world.demo) window.AudioFX.chargePulse();
+          if (!world.demo) AudioFX.playRecipe(f.def.sounds?.charge, "chargePulse");
         }
       } else {
         const ev = getEvo(f);
@@ -1078,9 +1101,36 @@ window.GameEngine = (() => {
 
   // Test melee against both final positions, independent of player update order.
   function checkMelee(f, opp) {
+    if (f.state === "special" && f.activeSpecialDef?.type === "stretch") {
+      const m = f.activeSpecialDef;
+      const sample = Techniques.sample(m, f.stateTime);
+      if (sample.beat !== f.strikeBeat) f.strikeLimit = null;
+      if (m.hits > 1 && sample.live && f.soundedBeat !== sample.beat) {
+        f.soundedBeat = sample.beat;
+        if (!world.demo) AudioFX.playRecipe(f.def.sounds?.pulse);
+      }
+      if (!sample.live || sample.beat === f.strikeBeat) return;
+      const dx = (opp.x - f.x) * f.facing;
+      if (dx < 0 || dx > sample.x + 14 || Math.abs(opp.y - 68 - f.y - sample.height) > m.tolerance) return;
+      f.strikeBeat = sample.beat;
+      f.strikeLimit = dx;
+      const last = sample.beat === m.hits - 1;
+      queueHit(f, opp, m.dmg, last ? m.kbX : 38, last ? m.kbY : -35, m.hitstop, m.guardDmg, last && m.heavy);
+      return;
+    }
     if (f.state !== "attack" || f.moveHitDone) return;
     const m = f.activeMove;
     if (f.stateTime < m.startup || f.stateTime > m.startup + m.active) return;
+    if (m.pose && f.def.elastic) {
+      const sample = Techniques.sample(m, f.stateTime);
+      const dx = (opp.x - f.x) * f.facing;
+      if (dx >= 0 && dx <= sample.x + 14 && Math.abs(opp.y - 68 - f.y - sample.height) <= 65) {
+        f.strikeLimit = dx;
+        f.moveHitDone = true;
+        queueHit(f, opp, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, !!m.heavy);
+      }
+      return;
+    }
     const hitX = f.x + f.facing * m.reach * 0.65;
     const hitY = f.y + m.hitY;
     if (Math.abs(opp.x - hitX) < m.reach * 0.62 + 26 && Math.abs(opp.y - 60 - hitY) < 72) {
@@ -1310,7 +1360,7 @@ window.GameEngine = (() => {
   function finishMatch(winner, loser) {
     enterState(winner, "victory");
     world.phase = "match_over";
-    if (!world.demo) window.AudioFX.victory();
+    if (!world.demo) AudioFX.playRecipe(winner.def.sounds?.victory, "victory");
     if (callbacks.onMatchEnd) {
       callbacks.onMatchEnd({
         winner,
@@ -1323,9 +1373,40 @@ window.GameEngine = (() => {
     }
   }
 
+  function confirmShot(actor, target) {
+    const m = actor.activeUltDef;
+    if (actor.state !== "ult" || !actor.ultFired || m?.type !== "directed_strike" || actor.shotChecked) return;
+    actor.shotChecked = true;
+    const dx = (target.x - actor.x) * actor.facing;
+    if (world.shot || world.clash || target.invulnTimer > 0 || dx < 0 || dx > m.reach ||
+        Math.abs(target.y - actor.y) > m.tolerance) return;
+    actor.strikeLimit = dx;
+    if (target.state === "block") {
+      applyDamage(actor,target,m.dmg,m.kbX,m.kbY,m.hitstop,m.guardDmg,true);
+      return;
+    }
+    clearInputs();
+    Techniques.start(world,actor,target,m);
+  }
+
   function step(dt) {
     if (!world || world.paused || world.phase === "match_over") return;
 
+    if (world.shot) {
+      Techniques.tick(world, (actor,target,m) => {
+        applyDamage(actor,target,m.dmg,m.kbX,m.kbY,m.hitstop,m.guardDmg,true);
+      });
+      if (!world.shot) {
+        clearInputs();
+        const [a,b] = world.fighters;
+        for (const f of [a,b]) {
+          if (f.state === "ult" && f.activeUltDef?.cinematic) f.shotReturned = true;
+        }
+        if (a.hp <= 0) endRound(b,a);
+        else if (b.hp <= 0) endRound(a,b);
+      }
+      return;
+    }
     if (world.hitstop > 0) {
       world.hitstop = Math.max(0, world.hitstop - dt);
       updateCamera(dt * 0.25);
@@ -1397,6 +1478,10 @@ window.GameEngine = (() => {
       if (p1.hp <= 0 && p2.hp <= 0) endRound(null, null);
       else if (p1.hp <= 0) endRound(p2, p1);
       else if (p2.hp <= 0) endRound(p1, p2);
+      else {
+        confirmShot(p1, p2);
+        confirmShot(p2, p1);
+      }
     }
     updateVFX(dt);
     updateCamera(dt);
@@ -1435,7 +1520,7 @@ window.GameEngine = (() => {
   const buffered = new Set(["attack", "special", "special2", "special3", "ult", "dash", "overdrive", "up", "block"]);
   function setAction(action, isDown, side = "p1", source = "direct") {
     const target = inputState[side];
-    if (!target || !Object.hasOwn(target, action)) return false;
+    if (!target || !Object.hasOwn(target, action) || world?.shot) return false;
     const held = sources[side];
     if (!held.has(action)) held.set(action, new Set());
     const keys = held.get(action);

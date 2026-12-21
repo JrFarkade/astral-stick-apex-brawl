@@ -1,5 +1,9 @@
 # Current game status
 
+## Guest pilot · owner review
+
+Eleven playable fighters. Monkey D. Luffy is a local review prototype based on owner-provided material. [Blueprints](FIGHTER_BLUEPRINTS.md) cover all ten requested identities. Only the first has been implemented. The second is gated on owner approval. The owner selected green sash and black bandana for Zoro. Keep the other nine at design stage. The new strike and cinematic paths are pilot capabilities, not completion of every remaining roadmap phase.
+
 ## Phase 4 · 2026-12-21
 
 Movement and combat changes are implemented and tested in localhost Chrome. See [the test record](CHANGELOG.md) and [updated controls](PROJECT_CONTEXT.md). Phase 5 has not begun.

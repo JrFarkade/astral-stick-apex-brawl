@@ -741,6 +741,8 @@ window.CharacterParts = (() => {
   }
 
   function renderPortraitSvg(def, stage = 0) {
+    const custom = window.FighterRigs?.portrait(def, stage);
+    if (custom) return custom;
     const col = window.CharacterRegistry ? window.CharacterRegistry.resolveColors(def, stage) : def.colors;
     const app = def.appearance || {};
     let back = "";

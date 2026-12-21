@@ -759,6 +759,14 @@ body {
   overflow-y: auto;
 }
 
+.preview-techniques { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+.preview-techniques button { background: none; border: 0; padding: 1px; cursor: pointer; }
+.preview-techniques button:hover { transform: scale(1.12); }
+.directed-shot :is(#touch-controls,#hero-action-bar,#key-hints,#training-bar,#hud,#banner) {
+  visibility: hidden;
+}
+.directed-shot #btn-pause { visibility: visible; }
+
 /* Title Screen */
 .title-content {
   text-align: center;

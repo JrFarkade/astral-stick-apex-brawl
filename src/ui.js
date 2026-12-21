@@ -34,6 +34,7 @@
       Engine.clearInputs();
     }
     state.screen = name;
+    document.body.classList.remove("directed-shot");
     $("screen-title").classList.toggle("hidden", name !== "title");
     $("screen-select").classList.toggle("hidden", name !== "select");
     $("screen-pause").classList.toggle("hidden", name !== "paused");
@@ -110,6 +111,7 @@
       `;
       btn.addEventListener("click", () => {
         AudioFX.uiClick();
+        if (f.sounds?.select) AudioFX.playRecipe(f.sounds.select);
         if (state.mode === "arcade") {
           state.p1Id = f.id;
           const others = DATA.FIGHTERS.filter((x) => x.id !== f.id);
@@ -212,8 +214,34 @@
     $("preview-p2-moves").textContent = `SP: ${sp2List} • ULT: ${f2.ultName}`;
     renderStatBars("preview-p2-stats", f2);
 
+    [f1,f2].forEach((def,i) => {
+      const slot = i+1;
+      const el = $("preview-p"+slot+"-moves");
+      if (!def.elastic) return;
+      const stage = i ? state.p2Stage : state.p1Stage;
+      const canvas = $("canvas-preview-p"+slot);
+      el.textContent = def.summary || def.role;
+      const row = document.createElement("span");
+      row.className = "preview-techniques";
+      [...def.specials,def.ult].forEach((_,j) => {
+        const move = j===3 ? REG.getUlt(def,stage) : REG.getSpecial(def,j,stage);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = window.ActionIcons.render(move.icon,def.colors,32);
+        button.title = move.name+" · "+move.cost+" EN · "+move.description;
+        button.setAttribute("aria-label",button.title);
+        button.onclick = () => {
+          AudioFX.unlock();
+          AudioFX.playRecipe(move.sfx);
+          Renderer.previewMove(canvas,def,move);
+          el.firstChild.textContent = button.title;
+        };
+        row.append(button);
+      });
+      el.append(row);
+    });
     const sub = $("title-roster-sub");
-    if (sub) sub.textContent = `Fast-paced combos • 3-stage evolutions • Energy clashes • ${DATA.FIGHTERS.length} original heroes`;
+    if (sub) sub.textContent = `Fast-paced combos • 3-stage evolutions • Energy clashes • ${DATA.FIGHTERS.length} fighters`;
   }
 
   function buildHeroActionBar(p1Def) {
@@ -228,7 +256,7 @@
     const buttons = [
       { id: "stamina", action: "charge", keyLabel: "Q", name: "Stamina", costLabel: "HOLD", icon: ico ? ico.render("charge", col, 22) : "", color: "#eab308" },
       { id: "block", action: "block", keyLabel: "E", name: "Block", costLabel: "PARRY", icon: ico ? ico.render("block", col, 22) : "", color: "#3b82f6" },
-      { id: "hit", action: "attack", keyLabel: "LMB/Z", name: "Normal Hit", costLabel: "0 EN", icon: ico ? ico.render("attack", col, 22) : "", color: "#cbd5e1" },
+      { id: "hit", action: "attack", keyLabel: "LMB/Z", name: "Normal Hit", costLabel: "0 EN", icon: ico ? ico.render(p1Def.normalIcon || "attack", col, 22) : "", color: "#cbd5e1" },
     ];
 
     specs.forEach((sp, i) => {
@@ -301,7 +329,7 @@
     };
     set("t-ico-stamina", "charge", 50);
     set("t-ico-block", "block", 48);
-    set("t-ico-hit", "attack", 70);
+    set("t-ico-hit", p1Def.normalIcon || "attack", 70);
     const sps = p1Def.specials || [];
     set("t-ico-atk1", sps[0] ? sps[0].icon : "orb", 48);
     set("t-ico-atk2", sps[1] ? sps[1].icon : "wave", 48);
@@ -409,6 +437,7 @@
 
   function updateHUD(w) {
     if (state.screen !== "playing" && state.screen !== "paused") return;
+    document.body.classList.toggle("directed-shot", !!w.shot);
     const [p1, p2] = w.fighters;
 
     const hp1 = Math.max(0, p1.hp / p1.maxHp) * 100;

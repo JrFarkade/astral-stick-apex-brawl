@@ -1,5 +1,13 @@
 # Changelog
 
+## Guest review · Monkey D. Luffy
+
+- Wrote [ten design sheets and forty move proposals](FIGHTER_BLUEPRINTS.md). Implemented only the owner-selected Luffy in the uploaded outfit. Confirmed Zoro's green sash and black bandana override for later. Existing ten fighters remain available.
+- Added a joint-based costume and pose adapter, five SVG action icons, three-hit elastic chain, three stretch techniques, a confirmed-hit timeline, two game-specific power states, sound recipes, selection and Studio previews. A clean ultimate runs for 86 simulation ticks with one damage cue at tick 63. Block, parry, dodge and miss bypass it. It freezes normal simulation while pause and restart remain available. The pressure path can be applied to another socket in future. No other guest rig is implemented.
+- On localhost Chrome, both tests/phase4.cjs and tests/luffy.cjs passed with eleven fighters. Pilot tests covered reach, linked poses, hook follow-up, launch, four-hit total, form reach, defense, player two, pause, restart, single damage and KO, mobile emulation and Studio. The full regression suite tested the eleven kits and included Luffy as an Arcade opponent. Both CLI specs passed. Visual review led to revised hems, coat spread and fist shapes.
+- A Chrome Web Audio analyser measured nonzero cut-in output. This is synthesis verification, not a listening assessment. No recorded voices. In one 90-interval sample during the Apex stance, desktop Chrome emulating 900 × 450 at DPR 2 reported a 6.9 ms median animation-frame interval and 7.1 ms p95. These are host callback intervals, not Android frame times. No physical phone test or release clearance.
+- The local silent review MP4 in reference-review/pilot-review uses the live game canvas at two simulation ticks per frame with scripted Training input and fixed starting positions. It contains 310 frames at 30 fps. No reference footage was inserted. The clip is excluded from Git and distribution.
+
 ## 2026-12-21 — Phase 4 movement, combat and local preview
 
 - Reproduced lost between-frame taps, DPR 3 under-sizing and Arcade returning to stage 1 on localhost. Added a 60 Hz accumulator capped at six ticks per frame, seven-tick input retention (about 117 ms of active time), source-aware holds, keyboard Z, analog horizontal movement, stronger braking and two touch gestures. Hitstop preserves queued taps. Focus loss, pause and screen changes clear inputs.

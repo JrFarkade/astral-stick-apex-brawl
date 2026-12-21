@@ -1,6 +1,12 @@
 // Consistent circular SVG action icons for desktop & mobile HUD buttons + Fighter Studio
 window.ActionIcons = (() => {
+  const badge = (content) => (a,b) => `<circle cx="16" cy="16" r="14.5" fill="#220e21" stroke="${b}" stroke-width="2"/><g stroke-linecap="round" stroke-linejoin="round" stroke="${a}" stroke-width="2" fill="none">${content}</g>`;
   const PATHS = {
+    spring: badge('<path d="M7 24L12 18 8 13 13 8 21 8 25 14 20 21 15 20 12 25" fill="#ffd386"/><path d="M13 10v4m4-4v4m4-4v4M9 14l7 3" stroke="#431225"/>'),
+    jetline: badge('<path d="M5 12h13M8 16h9M6 20h12"/><path d="M14 12l5-3 6 3 1 6-5 4-7-3Z" fill="#ffe099"/><path d="M19 13v3m3-3v3" stroke="#421326"/>'),
+    winch: badge('<path d="M6 18Q9 28 21 22L25 10M9 21Q17 23 20 11"/><path d="M12 11L21 5 26 15 20 12Z" fill="#fff1b0" stroke="#ffde81"/>'),
+    squall: badge('<path d="M6 19l6-11m-1 15 7-12m-2 15 7-12"/><g fill="#ffe9ae"><circle cx="11" cy="10" r="4"/><circle cx="18" cy="14" r="4"/><circle cx="22" cy="21" r="4"/></g>'),
+    horizon: badge('<path fill="#ffce53" stroke="#ffc478" d="M4 15l8-2-2-7 7 5 7-5-2 8 6 4-8 1-3 8-4-8Z"/><path fill="#240f24" d="M9 14l4-5 8 1 2 6-5 7-6-3Z"/><path stroke="#fff" d="M13 13l5 1"/>'),
     attack: (c1, c2) => `
       <circle cx="16" cy="16" r="14" fill="rgba(10,14,24,0.86)" stroke="${c2}" stroke-width="2"/>
       <path d="M9 17 L13 11 L21 11 L24 16 L21 22 L12 22 Z" fill="${c2}" stroke="${c1}" stroke-width="1.4" stroke-linejoin="round"/>

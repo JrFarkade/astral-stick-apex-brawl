@@ -178,6 +178,7 @@ window.Renderer = (() => {
       p.lFootX = -18; p.rFootX = 20;
     }
 
+    if (f.def.rig) window.FighterRigs.pose(f, p, time);
     return p;
   }
 
@@ -380,6 +381,10 @@ window.Renderer = (() => {
       ctx.globalAlpha = options.alpha ?? 0.35;
     }
 
+    if (f.def.rig && window.FighterRigs.draw(ctx, f, pose, time, scale)) {
+      ctx.restore();
+      return;
+    }
     const bodyColor = isAfterimage ? col.primary : (f.flashTimer > 0 ? "#ffffff" : col.body);
     const outlineColor = isAfterimage ? null : (stage >= 2 ? "#ffffff" : f.overdrive ? "#fff7cc" : col.outline);
     const limbW = (props.limbW || 9) * scale;
@@ -1024,6 +1029,13 @@ window.Renderer = (() => {
       ctx.fillRect(0, 0, w, h);
       ctx.restore();
     }
+    if (state.shot) Techniques.render(ctx, w, h, state, drawFighter);
+  }
+
+  const previews = new WeakMap();
+  const selections = new WeakMap();
+  function previewMove(canvas, def, move) {
+    previews.set(canvas, {def,move,start:performance.now()/1000});
   }
 
   function drawPreview(canvas, fighterDef, time, stage = 0) {
@@ -1053,7 +1065,29 @@ window.Renderer = (() => {
       overdrive: stage > 0,
       flashTimer: 0,
     };
-    drawFighter(ctx, dummy, time, { noShadow: true, scale: 1.08 });
+    const selected=selections.get(canvas);
+    if (!selected || selected.def !== fighterDef || selected.stage !== stage) {
+      selections.set(canvas,{def:fighterDef,stage,start:time});
+      previews.delete(canvas);
+    } else {
+      dummy.salute = time-selected.start < .65;
+    }
+    const example = previews.get(canvas);
+    const age = example ? Math.max(0,time-example.start) : 0;
+    if (example && example.def===fighterDef && age<1.85) {
+      const m = example.move;
+      dummy.preview = true;
+      dummy.state = m.cinematic ? "ult" : "special";
+      dummy.stateTime = age * .75;
+      dummy.activeSpecialDef = dummy.activeUltDef = m;
+      dummy.strikeLimit = 134;
+      dummy.x=w*.28;
+      if (m.cinematic) dummy.shotPose = {pull:Math.min(1,age*1.4),drive:Math.min(1,Math.max(0,(age-.85)*6)),hit:0};
+      drawFighter(ctx,dummy,time,{noShadow:true,scale:m.cinematic ? .68 : .94});
+    } else {
+      if (example) previews.delete(canvas);
+      drawFighter(ctx, dummy, time, { noShadow: true, scale: 1.08 });
+    }
   }
 
   function renderPortrait(el, fighterDef, stage = 0) {
@@ -1076,6 +1110,7 @@ window.Renderer = (() => {
     getPose,
     renderWorld,
     drawPreview,
+    previewMove,
     renderPortrait,
   };
 })();

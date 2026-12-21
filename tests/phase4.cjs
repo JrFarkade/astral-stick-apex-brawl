@@ -269,7 +269,7 @@ async function live(browser) {
   await page.waitForFunction(() => GameEngine.getWorld().fighters[0].specialCooldowns[0] > 0);
   console.log("Local Versus, P2 arrows and right click passed");
   await page.goto(url + "studio.html");
-  await page.waitForFunction(() => document.getElementById("roster-count").textContent === "10");
+  await page.waitForFunction(() => Number(document.getElementById("roster-count").textContent) === GAME_DATA.FIGHTERS.length && GAME_DATA.FIGHTERS.length >= 10);
   await page.close();
 }
 

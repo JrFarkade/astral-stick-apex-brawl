@@ -5,8 +5,8 @@ window.FighterRegistry = (() => {
     throw new Error("src/registry.js must load before src/fighter-schema.js");
   }
 
-  const VALID_SPECIAL_TYPES = new Set(["orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage"]);
-  const VALID_ULT_TYPES = new Set(["beam", "blink_pillar", "nova", "slash_storm"]);
+  const VALID_SPECIAL_TYPES = new Set(["orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage", "stretch"]);
+  const VALID_ULT_TYPES = new Set(["beam", "blink_pillar", "nova", "slash_storm", "directed_strike"]);
 
   function validateBlueprint(def) {
     const errors = [];
@@ -33,6 +33,19 @@ window.FighterRegistry = (() => {
       if (!(c1 < c2 && c2 < c3 && c3 < c4)) {
         errors.push(`Energy cost must escalate strictly (ATK 1 < ATK 2 < ATK 3 < ATK 4), got ${c1} / ${c2} / ${c3} / ${c4}`);
       }
+    }
+    if (def.ult?.type === "directed_strike") {
+      const track = def.ult.cinematic;
+      const marks = [track?.release, track?.impact, track?.return, track?.ticks];
+      if (!marks.every((n,i) => Number.isInteger(n) && n > (marks[i-1] || 0)) || marks[3] > 300)
+        errors.push("Cinematic ticks must ascend from release through impact, return and end");
+    }
+    for (const move of [...specials, def.ult]) {
+      if (!["stretch","directed_strike"].includes(move?.type)) continue;
+      if (!["dmg","startup","active","recovery","reach","tolerance","cooldown"].every(k => Number.isFinite(move[k]) && move[k]>0))
+        errors.push("Incomplete strike timing, geometry or damage");
+      if (move.hits > 1 && (!(move.interval>0) || move.interval*(move.hits-1) >= move.active))
+        errors.push("Strike intervals must fit the active window");
     }
     if (!Array.isArray(def.evolutions) || def.evolutions.length < 3) {
       warnings.push("Recommended: 3 evolution stages (Base, Awakened, Apex)");
