@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "id": "example_hero",
+  "name": "EXAMPLE HERO",
+  "title": "Archetype Title",
+  "role": "Combat Role",
+  "summary": "Short original gameplay description.",
+  "tags": ["speed", "blade"],
+  "rarity": "standard",
+  "productionStatus": "spec_only",
+  "inspiration": {
+    "archetype": "High-level anime archetype summary (no copyrighted names/assets)",
+    "conceptKeywords": ["scarf", "blade", "wind"],
+    "originalityTransformations": [
+      "Original name, title, and clan emblem",
+      "Distinct palette and silhouette redesign",
+      "Unique 3-stage evolution & original move names"
+    ]
+  },
+  "colors": {
+    "body": "#0d131a",
+    "outline": "#38bdf8",
+    "primary": "#0284c7",
+    "secondary": "#e0f2fe",
+    "eye": "#ffffff",
+    "accent": "#ffd166",
+    "aura": "rgba(2, 132, 199, 0.55)",
+    "beamCore": "#f0f9ff",
+    "beamOuter": "#0284c7"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": { "scale": 1.0, "heightMul": 1.0, "torsoLen": 1.0, "limbLen": 1.0, "limbW": 9, "torsoW": 13, "headR": 13, "shoulderW": 1.0 },
+    "eyeStyle": "sharp",
+    "hair": { "preset": "wild_spikes", "color": "#111b24", "highlight": "#38bdf8", "length": 1.0 },
+    "headgear": null,
+    "outfit": { "torsoPreset": "wrap_haori", "primary": "#16212b", "secondary": "#0284c7", "belt": { "preset": "sash", "color": "#ffd166", "tails": 2 } },
+    "accessories": [{ "preset": "scarf", "anchor": "neck", "layer": "back", "color": "#0284c7" }],
+    "markings": [],
+    "weapons": [],
+    "aura": { "style": "plasma", "streaks": 6, "sparks": false, "orbiters": 0 },
+    "customDrawNotes": "Notes for renderer enhancements if bespoke parts are needed."
+  },
+  "stats": {
+    "hp": 980,
+    "speed": 400,
+    "jumpVel": 675,
+    "dashSpeed": 1020,
+    "dashDuration": 0.15,
+    "attackMul": 1.0,
+    "energyGainMul": 1.1,
+    "guardMax": 95,
+    "display": { "power": 80, "speed": 85, "range": 80, "defense": 75 }
+  },
+  "traits": { "overdriveArmor": false, "overdriveDashCooldown": 0.34, "airDash": false, "doubleProj": false },
+  "evolutions": [
+    { "stage": 0, "id": "base", "name": "Base", "energyCost": 0, "drainRate": 0, "statMul": { "atk": 1.0, "speed": 1.0, "dash": 1.0, "energyGain": 1.0 }, "colorOverrides": {}, "auraOverride": null, "extraParts": [], "moveOverrides": {} },
+    { "stage": 1, "id": "awakened", "name": "Awakened Form", "energyCost": 50, "drainRate": 6.0, "statMul": { "atk": 1.18, "speed": 1.12, "dash": 1.12, "energyGain": 1.12 }, "colorOverrides": { "outline": "#e0f2fe" }, "auraOverride": { "style": "plasma", "streaks": 8, "sparks": true, "orbiters": 2 }, "extraParts": [], "moveOverrides": {}, "transformFx": { "vfx": "stage_burst", "zoom": 1.16, "flash": 0.45 } },
+    { "stage": 2, "id": "apex", "name": "Apex Form", "energyCost": 85, "drainRate": 9.0, "statMul": { "atk": 1.32, "speed": 1.2, "dash": 1.2, "energyGain": 1.22 }, "colorOverrides": { "outline": "#ffffff" }, "auraOverride": { "style": "apex_storm", "streaks": 12, "sparks": true, "orbiters": 3 }, "extraParts": [{ "preset": "halo_ring", "anchor": "back", "color": "#38bdf8" }], "moveOverrides": {}, "transformFx": { "vfx": "apex_ascend", "zoom": 1.24, "flash": 0.65 } }
+  ],
+  "combo": [
+    { "id": "hit1", "name": "Opening Strike", "pose": "slash_h", "startup": 0.055, "active": 0.09, "recovery": 0.14, "dmg": 34, "kbX": 150, "kbY": -80, "reach": 88, "hitY": -66, "hitstop": 0.04, "guardDmg": 10, "energy": 7, "lunge": 200, "icon": { "kind": "procedural", "preset": "slash_h", "status": "procedural" }, "vfx": { "preset": "slash", "color": "#38bdf8", "scale": 1.0, "callout": false }, "sfx": { "kind": "synth_recipe", "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1100, "dur": 0.09, "vol": 0.09, "q": 1.2 }] } },
+    { "id": "hit2", "name": "Rising Arc", "pose": "slash_up", "startup": 0.065, "active": 0.10, "recovery": 0.16, "dmg": 44, "kbX": 190, "kbY": -130, "reach": 94, "hitY": -66, "hitstop": 0.05, "guardDmg": 13, "energy": 8, "lunge": 240, "icon": { "kind": "procedural", "preset": "slash_arc", "status": "procedural" }, "vfx": { "preset": "arc", "color": "#e0f2fe", "scale": 1.1, "callout": false }, "sfx": { "kind": "synth_recipe", "status": "synthesized_recipe", "recipe": [{ "type": "tone", "wave": "triangle", "f1": 420, "f2": 180, "dur": 0.1, "vol": 0.08 }] } },
+    { "id": "hit3", "name": "Finisher Blow", "pose": "heavy_slash", "startup": 0.095, "active": 0.12, "recovery": 0.25, "dmg": 70, "kbX": 490, "kbY": -290, "reach": 108, "hitY": -62, "hitstop": 0.085, "guardDmg": 22, "energy": 12, "lunge": 300, "heavy": true, "icon": { "kind": "procedural", "preset": "kick", "status": "procedural" }, "vfx": { "preset": "heavy_arc", "color": "#ffd166", "scale": 1.25, "callout": false }, "sfx": { "kind": "synth_recipe", "status": "synthesized_recipe", "recipe": [{ "type": "tone", "wave": "sawtooth", "f1": 240, "f2": 70, "dur": 0.18, "vol": 0.12 }] } }
+  ],
+  "specials": [
+    { "slot": 1, "id": "sp1", "name": "Special One", "type": "orb", "cost": 25, "startup": 0.12, "recovery": 0.20, "dmg": 68, "speed": 840, "radius": 22, "kbX": 280, "kbY": -130, "guardDmg": 16, "icon": { "kind": "procedural", "preset": "orb", "status": "procedural" }, "vfx": { "preset": "orb", "color": "#38bdf8", "scale": 1.0, "callout": true }, "sfx": { "kind": "synth_recipe", "status": "synthesized_recipe", "recipe": [{ "type": "tone", "wave": "sawtooth", "f1": 400, "f2": 820, "dur": 0.16, "vol": 0.09 }] } },
+    { "slot": 2, "id": "sp2", "name": "Special Two", "type": "fan", "cost": 30, "startup": 0.12, "recovery": 0.22, "dmg": 30, "speed": 960, "radius": 14, "count": 3, "spread": 0.15, "kbX": 180, "kbY": -90, "guardDmg": 10, "icon": { "kind": "procedural", "preset": "fan", "status": "procedural" }, "vfx": { "preset": "fan", "color": "#e0f2fe", "scale": 1.0, "callout": true }, "sfx": { "kind": "synth_recipe", "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1600, "dur": 0.14, "vol": 0.10, "q": 1.5 }] } },
+    { "slot": 3, "id": "sp3", "name": "Special Three", "type": "dash_strike", "cost": 30, "startup": 0.08, "recovery": 0.26, "dmg": 82, "speed": 1080, "reach": 106, "kbX": 380, "kbY": -180, "guardDmg": 22, "heavy": true, "icon": { "kind": "procedural", "preset": "dash_strike", "status": "procedural" }, "vfx": { "preset": "dash_strike", "color": "#ffd166", "scale": 1.0, "callout": true }, "sfx": { "kind": "synth_recipe", "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2100, "dur": 0.14, "vol": 0.12, "q": 1.1 }] } }
+  ],
+  "ult": {
+    "id": "ult", "name": "Ultimate Technique", "type": "beam", "cost": 65,
+    "startup": 0.26, "duration": 0.90, "recovery": 0.34,
+    "tickDmg": 27, "totalTicks": 9, "thickness": 56, "kbX": 540, "kbY": -170,
+    "icon": { "kind": "procedural", "preset": "beam", "status": "procedural" },
+    "vfx": { "preset": "beam", "color": "#38bdf8", "scale": 1.0, "callout": true },
+    "sfx": { "kind": "synth_recipe", "status": "synthesized_recipe", "recipe": [{ "type": "tone", "wave": "sawtooth", "f1": 150, "f2": 480, "dur": 0.24, "vol": 0.14 }, { "type": "noise", "freq": 950, "dur": 0.55, "vol": 0.14, "q": 0.8, "delay": 0.08 }] }
+  },
+  "animations": { "stance": "neutral", "overrides": {}, "status": "procedural" },
+  "voice": {
+    "status": "spec_only",
+    "toneNotes": "Voice direction notes",
+    "lines": [
+      { "cue": "select", "text": "Ready for battle.", "file": null, "status": "spec_only" },
+      { "cue": "ult", "text": "Watch this!", "file": null, "status": "spec_only" }
+    ]
+  },
+  "assetManifest": {
+    "generatedAt": "2026-12-21",
+    "items": [
+      { "type": "character_js", "path": "src/characters/example_hero.js", "status": "missing" },
+      { "type": "icons", "path": "procedural:CharacterParts.renderIcon", "status": "procedural" },
+      { "type": "animations", "path": "procedural:Renderer.getPose", "status": "procedural" },
+      { "type": "sfx", "path": "synth_recipe:AudioFX.playRecipe", "status": "synthesized_recipe" },
+      { "type": "voice", "path": "assets/voice/example_hero/", "status": "missing" }
+    ]
+  }
+}

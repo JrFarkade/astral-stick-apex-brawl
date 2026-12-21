@@ -1,0 +1,35 @@
+# Astral Stick: Apex Brawl — master roadmap
+
+**Review point · 2026-12-21.** Phases 1–3 have documentation and evidence. Phase 4 awaits owner review and approval. No runtime implementation is included in this phase. This order supersedes the earlier six-stage proposal.
+
+## Review path
+
+1. [Reference evidence](REFERENCE_GAME_ANALYSIS.md) and [38 named previews](REFERENCE_CHARACTER_CATALOGUE.md)
+2. [Gap matrix](GAMEPLAY_COMPARISON.md) and [cinematic frame ledger](CINEMATIC_ATTACK_ENGINE.md)
+3. [Baseline](CURRENT_GAME_STATUS.md), [architecture and browser routine](PROJECT_CONTEXT.md) and [change history](CHANGELOG.md)
+
+|Phase|Work and dependency|Exit evidence|
+|---|---|---|
+|1 · Audit|Existing game, Studio and tools|Baseline plus isolated Node checks recorded. Browser baseline remains open.|
+|2 · References|Image, both recordings, timestamped frames and mixed audio|Observations separated from uncertain mechanics. No proprietary material used in game.|
+|3 · Comparison|21 categories, proposed contracts and phase order|Owner reviews scope, evidence and first implementation slice.|
+|4 · Movement and combat|[Combat plan](COMBAT_ENGINE_UPGRADE_PLAN.md). Start with browser baseline and isolated correctness fixes. Then measure input, simulation, movement, AI and contact resolution.|Stable five-stage run, correct DPR, input traces, repeatable match outcomes and seven-button gesture tests.|
+|5 · Renderer and animation|[Visual system](CHARACTER_VISUAL_SYSTEM.md) and [motion plan](ANIMATION_SYSTEM_PLAN.md). Extend procedural fallback and Studio.|Two contrasting rigs plus legacy fallback pass mirror, grip, contact, recovery and silhouette checks.|
+|6 · Four attacks|Unify resolved moves for engine, HUD, AI and Studio. Complete legacy kits individually after design review.|Every playable fighter has four distinct functional attacks with increasing costs. Verify outcomes and cooldowns in both slots. Ultimate choreography follows in Phase 7.|
+|7 · Cinematic engine|[Director](CINEMATIC_ATTACK_ENGINE.md). Prove two contrasting sequences before broad authoring.|No duplicate damage, lost input, camera leak or stuck KO on interruptions.|
+|8 · Effects and sound|[VFX plan](VFX_SYSTEM_PLAN.md) and [audio plan](AUDIO_SYSTEM_PLAN.md). Bind to shared events.|Effects scale under load, cues survive pause and mute, truthful asset manifest.|
+|9 · Production pipeline|[Pipeline](CHARACTER_CREATION_PIPELINE.md). Extend existing v2 workflow and use test packs.|Validate, preview, build twice and integrate a fixture without editing engine logic or losing the roster.|
+|10 · Five founders|Review Kurogami, Akagami, Shirogami, Kigami and Midorigami one at a time. Preserve agreed palette pairs. Finalize individual abilities only after Phase 9.|Each has a distinct silhouette, stance, combo, four attacks, icons, AI, cinematic, sounds and three meaningful forms. Report missing recordings.|
+|11 · UI|[Menu, roster and HUD](UI_UPGRADE_PLAN.md). Preserve all current modes and controls.|Browser and phone navigation, safe-area, readability and 100-entry fixture tests.|
+|12 · Expansion|Approve small content batches toward 100+ original playable fighters.|Check nearest-neighbor similarity, matchup balance, load time, licensing and QA for each batch.|
+|13 · Optimization and Android|Profile target devices, choose wrapper, package runtime-only files, verify offline startup and lifecycle.|Frame-time and memory evidence, install and update checks, Back, audio focus, safe signing and owner release review.|
+
+## Proposed first implementation slice after approval
+
+Run the unchanged browser game first. Capture Arcade stage advance, input behavior and a high-DPR view. Make the ladder fix separately from sizing and literal search rendering. Verify new run, stage 2 through mirror, rematch, title return and an unaffected Quick Battle. Report evidence before changing timing. Keep existing bindings, combat numbers and fighter content intact in this slice.
+
+## Change control
+
+Local Git was initialized inside the game folder during Phase 3. Check status before implementation. Keep changes small and reversible. Do not stage parent workspace contents, raw references, reference-review, credentials or build outputs. Keep local evidence available for review. Use a runtime allowlist for packaging. Do not push externally without authorization.
+
+Each major change must pass relevant syntax and spec checks plus live browser tests. Record browser, device, actual results, unresolved issues and rollback point in CHANGELOG.md. Test physical touch and performance throughout development. Phase 13 consolidates measurements. A simulated or code-only check never counts as device acceptance.

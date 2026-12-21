@@ -1,0 +1,15 @@
+{
+  "characterId": "kuro_gale",
+  "generatedAt": "2026-12-21",
+  "honestyNotice": "Icons, portraits, and animations are live procedural Canvas/SVG. SFX are synthesized Web Audio recipes (not recorded audio files). Voice lines are script specs only.",
+  "assets": [
+    { "id": "runtime_pack", "path": "src/characters/kuro_gale.js", "status": "generated" },
+    { "id": "spec", "path": "pipeline/specs/kuro_gale/character.spec.json", "status": "generated" },
+    { "id": "reference_notes", "path": "pipeline/specs/kuro_gale/reference_notes.md", "status": "generated" },
+    { "id": "move_icons", "renderer": "CharacterParts.renderIcon", "status": "procedural" },
+    { "id": "portrait_svg", "renderer": "CharacterParts.renderPortraitSvg", "status": "procedural" },
+    { "id": "animations", "renderer": "Renderer.getPose + CharacterParts", "status": "procedural" },
+    { "id": "sfx_recipes", "renderer": "AudioFX.playRecipe", "status": "synthesized_recipe" },
+    { "id": "voice_recordings", "expectedDir": "assets/voice/kuro_gale/", "status": "missing", "lineCount": 9 }
+  ]
+}

@@ -1,0 +1,32 @@
+# Current game status
+
+**Phase 3 review** — [Reference comparison](GAMEPLAY_COMPARISON.md) and [master roadmap](MASTER_DEVELOPMENT_ROADMAP.md) are ready. Runtime remains at the baseline below. Both players have four PC attack bindings. Four older kits lack move data. Preserve one joystick and seven touch actions.
+
+**Handoff baseline · 2026-12-21 · implementation pending approval**
+
+The source contains a playable combat loop and character tools. Browser playability, balance, audio quality and device performance have yet to be verified in this handoff.
+
+## Implemented in source
+
+- Quick Battle against AI, shared-device Versus, Arcade and Training. Novice, Rival and Apex difficulty presets. Three arenas identified by spire, foundry and sanctum. Standard rounds last 99 seconds, first to two wins. Training disables the timer, replenishes P1 and protects the dummy from KO.
+- Search and tag filters, previews, arena choice, health, guard and energy indicators, action cooldowns, round results, pause and rematch.
+- Buffered melee chains with startup, active and recovery windows, knockback, hitstop, guard break, 170 ms parry window, dash, energy charging, transformations, projectiles, ultimates and beam clashes.
+- Procedural poses, modular costume parts, portraits, auras, trails, sparks, rings, floating text, flash, camera zoom and shake. Synthesized sounds and recorded voice hooks. No recording assets found.
+
+## Findings and reproduction
+
+| Priority | Evidence | Impact and next check |
+|---|---|---|
+| High | src/ui.js result handler increments arcadeIndex then calls startSelectedMatch, which unconditionally shuffles and resets it to zero in Arcade. | Win stage one and choose Next Challenger. Expect the original second opponent and 2/5. Code returns to 1/5. Selection text also says four stages although four opponents plus a mirror are created. |
+| High | src/engine.js resize caps DPR at 2 while loop divides by uncapped DPR. Simulated 900 × 450 at DPR 3 passed 600 × 300 to the renderer. | Canvas content can shrink and shift away from the HUD. Check centering, complete clears and rotation on a high-density phone. |
+| High | Training simulation at full energy left Ignis, Volt, Titan and Kage idle for special2 and special3. Their only special costs 25 and ultimate costs 65. | Help advertises 20/35/55/80 across the roster. Show available moves and actual costs. Preserve existing kits until expansion is approved. |
+| Medium | P1 melee is mouse-bound. Touch has no dedicated dash or evolve actions. pipeline/SCHEMA.md lists older keyboard bindings. | Test keyboard-only and touch-only access. Decide bindings or gestures without displacing existing actions. |
+| Medium | Timeout uses greater-than-or-equal for P1. A simulated 300 vs 300 HP timeout awarded P1 the round. | Decide a fair tie rule and whether different maximum HP should affect scoring. Current rule compares raw HP. |
+| Medium | src/ui.js interpolates the empty search result query into innerHTML. | Display typed text literally. Review Studio and roster text rendering before accepting shared packs. |
+| Medium | Studio blueprint checks accepted all ten normalized fighters while CLI requires three specials. Only Kuro Gale has a full spec directory. | Keep compatibility checks distinct from publication readiness. Check the manifest diff after generation. |
+
+## Verification boundary
+
+- Node 24.20.0 parsed all 12 runtime scripts and both pipeline tools with node --check. The Kuro Gale CLI validator reported zero errors. No builder was run.
+- Loaded scripts in game order excluding ui.js in Node with simulated animation frames, stub canvas, rendering and audio. In Training all ten entered melee, first special, ultimate and first transformation states. Six entered all three specials. State entry does not prove impact, animation or balance. Timeout and DPR probes are recorded above.
+- Arcade findings are from control flow inspection. No browser session, visual review, audio playback, physical device test, performance profile or APK build was performed. No automated test suite, Android wrapper, package manifest or Git history was found in the game folder.

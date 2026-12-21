@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fighter Studio — Astral Stick: Apex Brawl</title>
+  <style>
+    :root { --bg: #070b14; --panel: #101726; --border: rgba(255,255,255,0.14); --text: #f1f5f9; --muted: #94a3b8; --gold: #ffd166; --accent: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: #0c1220; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
+    header h1 { font-size: 18px; letter-spacing: 0.08em; }
+    header a { color: var(--gold); font-weight: 700; text-decoration: none; font-size: 13px; }
+    main { display: grid; grid-template-columns: 240px 1fr 340px; gap: 14px; padding: 14px; flex: 1; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .panel h2 { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+    .roster-list { display: flex; flex-direction: column; gap: 6px; max-height: 74vh; overflow-y: auto; }
+    .r-btn { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); color: var(--text); cursor: pointer; text-align: left; }
+    .r-btn.active { border-color: var(--gold); background: rgba(255,209,102,0.12); }
+    .r-port { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); overflow: hidden; flex-shrink: 0; }
+    .stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    canvas { width: 100%; max-width: 560px; height: 340px; border-radius: 14px; background: radial-gradient(circle at 50% 60%, #1a243b, #070b14 78%); border: 1px solid var(--border); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .chip { padding: 5px 10px; border-radius: 99px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--gold); color: #160c00; border-color: #fff3b0; }
+    .moves-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; width: 100%; }
+    .m-card { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); cursor: pointer; color: var(--text); text-align: left; }
+    .m-card:hover { border-color: var(--accent); }
+    .m-meta strong { display: block; font-size: 12px; }
+    .m-meta small { color: var(--muted); font-size: 10.5px; }
+    textarea { width: 100%; flex: 1; min-height: 300px; background: #070c16; color: #cbd5e1; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-family: Consolas, monospace; font-size: 11px; resize: vertical; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn { padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border); background: #1e293b; color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .btn.primary { background: var(--gold); color: #160c00; border-color: #fff3b0; }
+    .status { font-size: 11.5px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: #cbd5e1; white-space: pre-wrap; }
+    .status.ok { border-color: #34d399; color: #a7f3d0; }
+    .status.err { border-color: #fb7185; color: #fecdd3; }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ASTRAL STICK — FIGHTER STUDIO</h1>
+    <div>
+      <a href="index.html">← Back to Game</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Roster (<span id="roster-count">0</span>)</h2>
+      <div class="roster-list" id="roster-list"></div>
+    </section>
+
+    <section class="panel stage-wrap">
+      <div style="display:flex;justify-content:space-between;width:100%;align-items:baseline;gap:8px;flex-wrap:wrap;">
+        <div>
+          <strong id="hero-name" style="font-size:20px;letter-spacing:0.08em;"></strong>
+          <span id="hero-role" style="color:var(--gold);font-size:12px;margin-left:8px;"></span>
+        </div>
+        <span id="hero-voice-note" style="font-size:11px;color:var(--muted);"></span>
+      </div>
+
+      <canvas id="studio-canvas" width="560" height="340"></canvas>
+
+      <div class="chip-row" id="stage-chips">
+        <button class="chip active" data-stage="0">Base</button>
+        <button class="chip" data-stage="1">Awakened</button>
+        <button class="chip" data-stage="2">Apex</button>
+      </div>
+
+      <div class="chip-row" id="pose-chips">
+        <button class="chip active" data-pose="idle">Idle</button>
+        <button class="chip" data-pose="run">Run</button>
+        <button class="chip" data-pose="attack">Attack</button>
+        <button class="chip" data-pose="special">Special</button>
+        <button class="chip" data-pose="ult">Ult</button>
+        <button class="chip" data-pose="charge">Charge</button>
+        <button class="chip" data-pose="block">Block</button>
+        <button class="chip" data-pose="transform">Transform</button>
+        <button class="chip" data-pose="victory">Victory</button>
+      </div>
+
+      <h2 style="width:100%;margin-top:4px;">Moves, Icons &amp; Audio Recipes (Click to Preview)</h2>
+      <div class="moves-grid" id="moves-grid"></div>
+      <div class="status" id="preview-log" style="width:100%;">Click any move card to preview its pose, Web Audio synth recipe, and voice-line spec cue.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Blueprint JSON (Validate / Import / Export)</h2>
+      <textarea id="json-editor" spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn" id="btn-validate">Validate</button>
+        <button class="btn primary" id="btn-apply">Apply Live Preview</button>
+        <button class="btn" id="btn-export-json">Download JSON</button>
+        <button class="btn" id="btn-export-js">Download .js Pack</button>
+      </div>
+      <div class="status" id="studio-status">Note: SFX are synthesized Web Audio recipes (not recorded audio files). Voice lines are script specs unless marked recorded_file with an existing file.</div>
+    </section>
+  </main>
+
+  <script src="src/data.js"></script>
+  <script src="src/icons.js"></script>
+  <script src="src/registry.js"></script>
+  <script src="src/fighter-schema.js"></script>
+  <script src="src/parts.js"></script>
+  <script src="src/characters/index.js"></script>
+  <script src="src/characters/gami_roster.js"></script>
+  <script src="src/characters/kuro_gale.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/renderer.js"></script>
+  <script>
+    (() => {
+      const REG = window.FighterRegistry;
+      const PARTS = window.CharacterParts;
+      const ICONS = window.ActionIcons;
+      const AUDIO = window.AudioFX;
+      const canvas = document.getElementById("studio-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let activeId = window.GAME_DATA.FIGHTERS[0].id;
+      let activeStage = 0;
+      let activePose = "idle";
+      let comboStep = 0;
+      let stateTime = 0;
+
+      function currentDef() {
+        return REG.getById(activeId);
+      }
+
+      function renderRoster() {
+        const list = window.GAME_DATA.FIGHTERS;
+        document.getElementById("roster-count").textContent = list.length;
+        const wrap = document.getElementById("roster-list");
+        wrap.innerHTML = "";
+        list.forEach((f) => {
+          const btn = document.createElement("button");
+          btn.className = "r-btn" + (f.id === activeId ? " active" : "");
+          btn.innerHTML = `<div class="r-port" style="border-color:${f.colors.outline};background:radial-gradient(circle,${f.colors.primary},#090d18 80%)">${PARTS.renderPortraitSvg(f, 0)}</div>
+            <div><strong style="display:block;font-size:13px">${f.name}</strong><small style="color:#94a3b8;font-size:10px">${f.role}</small></div>`;
+          btn.addEventListener("click", () => {
+            AUDIO.unlock();
+            AUDIO.uiClick();
+            activeId = f.id;
+            activeStage = 0;
+            syncStageChips();
+            syncInspector();
+            renderRoster();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function syncStageChips() {
+        document.querySelectorAll("#stage-chips .chip").forEach((c) => c.classList.toggle("active", Number(c.dataset.stage) === activeStage));
+      }
+
+      function syncPoseChips() {
+        document.querySelectorAll("#pose-chips .chip").forEach((c) => c.classList.toggle("active", c.dataset.pose === activePose));
+      }
+
+      function downloadFile(name, content, type) {
+        const blob = new Blob([content], { type });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+
+      function syncInspector() {
+        const def = currentDef();
+        const ev = REG.getEvolution(def, activeStage);
+        document.getElementById("hero-name").textContent = activeStage > 0 ? `${def.name} · ${ev.name}` : def.name;
+        document.getElementById("hero-role").textContent = def.role;
+        const vStatus = (def.voice && def.voice.status) || "missing";
+        document.getElementById("hero-voice-note").textContent = `Voice: ${vStatus} | Status: ${def.productionStatus || "prototype"}`;
+
+        const clean = JSON.parse(JSON.stringify(def));
+        delete clean._normalized;
+        document.getElementById("json-editor").value = JSON.stringify(clean, null, 2);
+
+        const grid = document.getElementById("moves-grid");
+        const cards = [];
+        (def.combo || []).forEach((m, i) => cards.push({ label: m.name, sub: `Basic #${i + 1} · ${m.dmg} DMG`, icon: m.icon || "attack", pose: "attack", step: i, sfx: m.sfx, fallback: "whoosh", voiceCue: "attack" }));
+        (def.specials || []).forEach((sp, i) => cards.push({ label: sp.name, sub: `SP${i + 1} · ${sp.cost} EN · ${sp.type}`, icon: sp.icon || sp.type, pose: "special", step: 0, sfx: sp.sfx, fallback: "special", voiceCue: `special${i + 1}` }));
+        if (def.ult) cards.push({ label: def.ult.name || def.ultName, sub: `ULT · ${def.ult.cost} EN · ${def.ult.type}`, icon: def.ult.icon || def.ult.type, pose: "ult", step: 0, sfx: def.ult.sfx, fallback: "beamFire", voiceCue: "ult" });
+        (def.evolutions || []).slice(1).forEach((e, i) => cards.push({ label: e.name, sub: `Stage ${i + 1} · ${e.energyCost} EN`, icon: "evolve", pose: "transform", stage: i + 1, sfx: e.sfx, fallback: "overdrive", voiceCue: `evolve${i + 1}` }));
+
+        grid.innerHTML = "";
+        cards.forEach((c) => {
+          const el = document.createElement("button");
+          el.className = "m-card";
+          el.innerHTML = `${ICONS.render(c.icon, def.colors, 32)}<div class="m-meta"><strong>${c.label}</strong><small>${c.sub}</small></div>`;
+          el.addEventListener("click", () => {
+            AUDIO.unlock();
+            activePose = c.pose;
+            comboStep = c.step || 0;
+            stateTime = 0.08;
+            if (c.stage !== undefined) { activeStage = c.stage; syncStageChips(); syncInspector(); }
+            syncPoseChips();
+            AUDIO.playRecipe(c.sfx, c.fallback);
+            const vLine = def.voice && Array.isArray(def.voice.lines) ? def.voice.lines.find((l) => l.cue === c.voiceCue) : null;
+            const voiceMsg = vLine ? `Voice cue [${vLine.cue}] (${vLine.status}): "${vLine.text}"` : `Voice cue [${c.voiceCue}]: none defined`;
+            document.getElementById("preview-log").textContent = `Previewing: ${c.label} (${c.sub})\nSFX: ${c.sfx ? "synthesized Web Audio recipe" : "fallback preset"} — ${voiceMsg}`;
+          });
+          grid.appendChild(el);
+        });
+      }
+
+      document.querySelectorAll("#stage-chips .chip").forEach((c) => c.addEventListener("click", () => { activeStage = Number(c.dataset.stage); syncStageChips(); syncInspector(); }));
+      document.querySelectorAll("#pose-chips .chip").forEach((c) => c.addEventListener("click", () => { activePose = c.dataset.pose; stateTime = 0; syncPoseChips(); }));
+
+      document.getElementById("btn-validate").addEventListener("click", () => {
+        const statusEl = document.getElementById("studio-status");
+        try {
+          const parsed = JSON.parse(document.getElementById("json-editor").value);
+          const res = REG.validateBlueprint(parsed);
+          statusEl.className = "status " + (res.valid ? "ok" : "err");
+          statusEl.textContent = res.valid
+            ? `VALID Blueprint ✓${res.warnings.length ? "\nWarnings:\n- " + res.warnings.join("\n- ") : ""}`
+            : `ERRORS:\n- ${res.errors.join("\n- ")}`;
+        } catch (err) {
+          statusEl.className = "status err";
+          statusEl.textContent = "JSON parse error: " + err.message;
+        }
+      });
+
+      document.getElementById("btn-apply").addEventListener("click", () => {
+        const statusEl = document.getElementById("studio-status");
+        try {
+          const parsed = JSON.parse(document.getElementById("json-editor").value);
+          const res = REG.validateBlueprint(parsed);
+          if (!res.valid) {
+            statusEl.className = "status err";
+            statusEl.textContent = "Cannot apply:\n- " + res.errors.join("\n- ");
+            return;
+          }
+          REG.register(parsed);
+          activeId = parsed.id;
+          renderRoster();
+          syncInspector();
+          statusEl.className = "status ok";
+          statusEl.textContent = `Applied "${parsed.name}" live in studio preview! Download .js Pack to add it permanently.`;
+        } catch (err) {
+          statusEl.className = "status err";
+          statusEl.textContent = "Error: " + err.message;
+        }
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const def = currentDef();
+        downloadFile(`${def.id}.blueprint.json`, document.getElementById("json-editor").value, "application/json");
+      });
+      document.getElementById("btn-export-js").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(document.getElementById("json-editor").value);
+          downloadFile(`${parsed.id}.js`, REG.exportAsScriptModule(parsed), "text/javascript");
+        } catch (err) {
+          document.getElementById("studio-status").textContent = "Export error: " + err.message;
+        }
+      });
+
+      let last = 0;
+      function loop(ts) {
+        const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
+        last = ts;
+        stateTime += dt;
+        const time = ts / 1000;
+        const def = currentDef();
+        const col = REG.resolveColors(def, activeStage);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const bg = ctx.createRadialGradient(280, 190, 12, 280, 190, 210);
+        bg.addColorStop(0, col.aura);
+        bg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Ground line
+        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(80, 288);
+        ctx.lineTo(480, 288);
+        ctx.stroke();
+
+        const move = (def.combo && def.combo[comboStep]) || (def.combo && def.combo[0]);
+        const dummy = {
+          def,
+          slot: 0,
+          x: 280,
+          y: 288,
+          facing: 1,
+          vy: 0,
+          energy: 85,
+          state: activePose,
+          stateTime: activePose === "attack" ? (stateTime % 0.4) : stateTime,
+          comboStep,
+          activeMove: move,
+          stage: activeStage,
+          overdrive: activeStage > 0,
+          flashTimer: 0,
+        };
+        const pose = window.Renderer.getPose(dummy, time);
+        // Use renderWorld-compatible fighter preview via a quick local wrapper using drawPreview fallback
+        window.Renderer.renderWorld(ctx, canvas.width, canvas.height, {
+          time,
+          arena: window.GAME_DATA.ARENAS[0],
+          cam: { x: 640, y: 495, zoom: 1.45, shakeX: 0, shakeY: 0 },
+          ambient: [],
+          afterimages: [],
+          fighters: [Object.assign({}, dummy, { x: 640, y: 600 })],
+          beams: [],
+          clash: null,
+          projectiles: [],
+          particles: [],
+          effects: [],
+          screenFlash: 0,
+        });
+
+        requestAnimationFrame(loop);
+      }
+
+      renderRoster();
+      syncInspector();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
