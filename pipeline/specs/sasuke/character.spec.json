@@ -39,7 +39,13 @@
   },
   "traits": {},
   "animations": { "status": "procedural", "stance": "kusanagi ready" },
-  "voice": { "status": "spec_only", "lines": [{ "cue": "ult", "text": "One opening.", "status": "spec_only" }] },
+  "voice": {
+    "status": "spec_only",
+    "lines": [
+      { "cue": "ult", "text": "One opening. / Indra's Arrow!", "status": "spec_only" },
+      { "cue": "evolve2", "text": "Complete Body Susanoo!", "status": "spec_only" }
+    ]
+  },
   "assetManifest": {
     "generatedAt": "2026-12-21",
     "items": [
@@ -48,6 +54,53 @@
       { "type": "audio", "status": "synthesized_recipe" },
       { "type": "voice", "status": "spec_only" }
     ]
+  },
+  "normals": {
+    "heavyStep": 2,
+    "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+    "aiHeavy": 0.28,
+    "contextual": {
+      "singleHitHeavy": {
+        "minStage": 1, "maxStage": 1,
+        "id": "cm2_chidori_close", "name": "Point-Blank Blue Chidori", "pose": "cm2_chidori", "icon": "cm2_chidori_blue",
+        "startup": 0.12, "active": 0.11, "recovery": 0.26, "reach": 182, "dmg": 84,
+        "kbX": 430, "kbY": -180, "lunge": 250, "guardDmg": 22, "hitstop": 0.075, "haki": 0.65,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3800, "dur": 0.22, "vol": 0.12, "q": 2.6 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3100, "dur": 0.2, "vol": 0.14, "q": 2.2 }] }
+      },
+      "comboHeavy": {
+        "minStage": 1, "maxStage": 1,
+        "id": "cm2_wing_launch_chidori", "name": "Rising Wing-Launch Chidori", "pose": "cm2_wing_chidori", "icon": "cm2_wing_slam",
+        "startup": 0.15, "active": 0.12, "recovery": 0.3, "reach": 196, "dmg": 98,
+        "kbX": 520, "kbY": -290, "lunge": 265, "guardDmg": 26, "hitstop": 0.088, "haki": 0.78,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3600, "dur": 0.24, "vol": 0.13, "q": 2.4 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 340, "f2": 90, "dur": 0.24, "vol": 0.16 }] }
+      },
+      "speedLight": {
+        "minStage": 1, "maxStage": 1,
+        "id": "cm2_wing_tackle", "name": "Diving Clawed Wing-Tackle", "pose": "cm2_wing_tackle", "icon": "cm2_wing_slam",
+        "startup": 0.11, "active": 0.12, "recovery": 0.24, "reach": 176, "dmg": 68,
+        "kbX": 390, "kbY": -175, "lunge": 280, "guardDmg": 20, "hitstop": 0.068, "haki": 0.65,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2200, "dur": 0.18, "vol": 0.12, "q": 1.8 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 240, "f2": 68, "dur": 0.22, "vol": 0.16 }] }
+      },
+      "speedHeavy": {
+        "minStage": 1, "maxStage": 1,
+        "id": "cm2_chidori_dash", "name": "Piercing Chidori Dash", "pose": "cm2_chidori", "icon": "cm2_chidori_blue",
+        "startup": 0.13, "active": 0.12, "recovery": 0.28, "reach": 212, "dmg": 92,
+        "kbX": 460, "kbY": -210, "lunge": 320, "guardDmg": 26, "hitstop": 0.082, "haki": 0.78,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3900, "dur": 0.22, "vol": 0.13, "q": 2.4 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3000, "dur": 0.22, "vol": 0.15, "q": 2.0 }] }
+      },
+      "dodgeHeavy": {
+        "minStage": 1, "maxStage": 1,
+        "id": "cm2_wing_counter", "name": "Wing-Guard Chidori Counter", "pose": "cm2_wing_chidori", "icon": "cm2_wing_counter",
+        "startup": 0.12, "active": 0.12, "recovery": 0.26, "reach": 198, "dmg": 96,
+        "kbX": 480, "kbY": -230, "lunge": 250, "guardDmg": 28, "hitstop": 0.085, "haki": 0.82,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 4100, "dur": 0.22, "vol": 0.13, "q": 2.6 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 380, "f2": 100, "dur": 0.24, "vol": 0.16 }] }
+      }
+    }
   },
   "evolutions": [
     {
@@ -58,22 +111,89 @@
       "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 280, "dur": 0.24, "vol": 0.08, "wave": "triangle" }] }
     },
     {
-      "name": "Charged Edge", "stage": 1, "energyCost": 50, "drainRate": 6,
-      "statMul": { "atk": 1.12, "speed": 1.12, "dash": 1.12, "energyGain": 1 },
-      "colorOverrides": { "primary": "#60a5fa", "aura": "rgba(96, 165, 250, 0.62)" },
-      "auraOverride": { "style": "electric", "streaks": 7, "sparks": true },
-      "moveOverrides": { "chidori": { "startup": 0.075 } },
-      "transformFx": { "zoom": 1.24, "flash": 0.35 },
-      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3200, "dur": 0.26, "vol": 0.11, "q": 3.2 }] }
+      "name": "Curse Mark Level 2", "stage": 1, "energyCost": 50, "drainRate": 6.5, "transformDuration": 0.54,
+      "comboLength": 3,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+      "statMul": { "atk": 1.18, "speed": 1.16, "dash": 1.16, "energyGain": 1.04 },
+      "colorOverrides": { "primary": "#6366f1", "secondary": "#38bdf8", "aura": "rgba(30, 27, 75, 0.55)" },
+      "auraOverride": { "style": "electric", "streaks": 8, "sparks": true },
+      "moveOverrides": {
+        "kusanagi_elbow": { "name": "Right-Hand Claw Slash", "pose": "cm2_claw_r", "icon": "cm2_claw", "reach": 134, "dmg": 34, "kbX": 82, "kbY": -30 },
+        "kusanagi_draw": { "name": "Left-Hand Claw Spin", "pose": "cm2_claw_l", "icon": "cm2_claw", "reach": 146, "dmg": 42, "kbX": 115, "kbY": -58 },
+        "kusanagi_thrust": { "name": "Giant Hand-Wing Slam", "pose": "cm2_wing_slam", "icon": "cm2_wing_slam", "reach": 178, "dmg": 58, "kbX": 460, "kbY": -220, "guardDmg": 22, "heavy": true },
+        "heavy": {
+          "name": "Chidori", "pose": "cm2_chidori", "icon": "cm2_chidori_blue",
+          "startup": 0.15, "active": 0.12, "recovery": 0.34, "reach": 196, "dmg": 82,
+          "kbX": 440, "kbY": -190, "lunge": 260, "guardDmg": 24, "hitstop": 0.08
+        },
+        "chidori": {
+          "name": "Onyx Chidori", "description": "Corrupt Chidori with violent black-and-white lightning tendrils and lunge straight through.",
+          "pose": "onyx_chidori", "icon": "cm2_chidori_onyx",
+          "reach": 216, "startup": 0.16, "active": 0.12, "recovery": 0.3, "dmg": 112,
+          "kbX": 420, "kbY": -160, "cost": 32, "cooldown": 1.6, "guardDmg": 32, "heavy": true, "step": 290,
+          "vfx": { "preset": "chidori", "callout": true }
+        },
+        "ult": {
+          "name": "Twin-Wing Giant Chidori", "description": "Cup both giant hand-wings forward to form and slam a colossal Chidori.",
+          "pose": "cm2_twin_wing", "icon": "cm2_twin_wing",
+          "reach": 540, "startup": 0.44, "active": 1.6, "recovery": 0.5, "dmg": 312,
+          "kbX": 780, "kbY": -380, "tolerance": 102, "cost": 80,
+          "cinematic": {
+            "style": "cm2_twin_wing", "ticks": 216, "release": 108, "impact": 138, "return": 176,
+            "windup": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3200, "dur": 0.72, "vol": 0.12, "q": 2.0 }, { "wave": "sawtooth", "f1": 180, "f2": 420, "dur": 0.68, "vol": 0.1 }] },
+            "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 4200, "dur": 0.38, "vol": 0.16, "q": 1.8 }, { "wave": "sawtooth", "f1": 220, "f2": 58, "dur": 0.34, "vol": 0.16 }] }
+          }
+        }
+      },
+      "transformFx": { "zoom": 1.28, "flash": 0.42 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 190, "f2": 90, "dur": 0.42, "vol": 0.12 }, { "type": "noise", "freq": 3400, "dur": 0.32, "vol": 0.11, "q": 2.2 }] }
     },
     {
-      "name": "Violet Ward", "stage": 2, "energyCost": 85, "drainRate": 9,
-      "statMul": { "atk": 1.24, "speed": 1.16, "dash": 1.15, "energyGain": 1 },
-      "colorOverrides": { "primary": "#a855f7", "secondary": "#e9d5ff", "aura": "rgba(168, 85, 247, 0.7)" },
-      "auraOverride": { "style": "apex_storm", "streaks": 9, "sparks": true },
-      "moveOverrides": { "amaterasu": { "dmg": 168 }, "ult": { "reach": 550 } },
-      "transformFx": { "zoom": 1.32, "flash": 0.45 },
-      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 340, "f2": 140, "dur": 0.48, "vol": 0.12, "wave": "sawtooth" }, { "f1": 880, "f2": 1320, "dur": 0.32, "vol": 0.08, "wave": "sine" }] }
+      "name": "Complete Body Susanoo", "stage": 2, "energyCost": 85, "drainRate": 9.5, "transformDuration": 0.56,
+      "comboLength": 3,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+      "statMul": { "atk": 1.28, "speed": 1.08, "dash": 1.12, "energyGain": 1.02 },
+      "colorOverrides": { "primary": "#9333ea", "secondary": "#e9d5ff", "aura": "rgba(168, 85, 247, 0.72)" },
+      "auraOverride": { "style": "apex_storm", "streaks": 12, "sparks": true },
+      "moveOverrides": {
+        "kusanagi_elbow": { "name": "Susanoo Right Katana Sweep", "pose": "sus_katana_r", "icon": "sus_katana", "reach": 212, "dmg": 48, "kbX": 125, "kbY": -42, "guardDmg": 15 },
+        "kusanagi_draw": { "name": "Susanoo Left Katana Rising Slash", "pose": "sus_katana_l", "icon": "sus_katana", "reach": 222, "dmg": 58, "kbX": 165, "kbY": -88, "guardDmg": 18 },
+        "kusanagi_thrust": { "name": "Twin-Blade X-Cross Slam", "pose": "sus_x_cross", "icon": "sus_katana", "reach": 248, "dmg": 78, "kbX": 490, "kbY": -250, "guardDmg": 28, "heavy": true, "groundCrack": true },
+        "heavy": { "name": "Susanoo Crescent Slash Wave", "pose": "sus_wave", "icon": "sus_wave", "spawnSusanooWave": true, "amaterasu": false, "startup": 0.2, "active": 0.14, "recovery": 0.34, "reach": 230, "dmg": 106, "kbX": 460, "kbY": -210, "lunge": 80, "guardDmg": 28, "hitstop": 0.088 },
+        "singleHitHeavy": { "name": "Purple Crescent Wave", "pose": "sus_wave", "icon": "sus_wave", "spawnSusanooWave": true, "amaterasu": false, "waveSpeed": 920, "startup": 0.17, "active": 0.12, "recovery": 0.3, "reach": 220, "dmg": 98, "kbX": 440, "kbY": -200, "lunge": 110, "guardDmg": 26, "hitstop": 0.082 },
+        "comboHeavy": { "name": "Amaterasu-Coated Blade Wave", "pose": "sus_amaterasu_wave", "icon": "sus_amaterasu_wave", "spawnSusanooWave": true, "amaterasu": true, "waveSpeed": 980, "startup": 0.21, "active": 0.14, "recovery": 0.34, "reach": 240, "dmg": 124, "kbX": 520, "kbY": -240, "lunge": 100, "guardDmg": 34, "hitstop": 0.095 },
+        "speedLight": { "name": "Gliding Dual-Sword Thrust", "pose": "sus_thrust", "icon": "sus_katana", "startup": 0.12, "active": 0.12, "recovery": 0.26, "reach": 238, "dmg": 82, "kbX": 430, "kbY": -180, "lunge": 270, "guardDmg": 24, "hitstop": 0.078 },
+        "speedHeavy": { "name": "Twin-Katana Meteor Cleave", "pose": "sus_meteor", "icon": "sus_katana", "startup": 0.16, "active": 0.14, "recovery": 0.3, "reach": 244, "dmg": 116, "kbX": 490, "kbY": -260, "lunge": 260, "guardDmg": 32, "hitstop": 0.092, "groundCrack": true },
+        "dodgeHeavy": { "name": "Wing-Shield Parry Counter", "pose": "sus_counter", "icon": "sus_wave", "spawnSusanooWave": true, "amaterasu": false, "waveSpeed": 980, "startup": 0.14, "active": 0.12, "recovery": 0.28, "reach": 226, "dmg": 110, "kbX": 500, "kbY": -240, "lunge": 130, "guardDmg": 30, "hitstop": 0.09 },
+        "chidori": { "name": "Susanoo Dual Cleave", "description": "Slash forward with twin colossal chakra katanas.", "pose": "sus_katana_r", "icon": "sus_katana", "reach": 242, "dmg": 86, "guardDmg": 22 },
+        "fireball": { "name": "Susanoo Crescent Wave", "description": "Launch a tall violet blade shockwave across the arena.", "pose": "sus_wave", "icon": "sus_wave", "speed": 980, "radius": 44, "dmg": 114, "vfx": { "preset": "susanoo_wave", "projStyle": "susanoo_wave", "callout": true } },
+        "amaterasu": { "name": "Blaze Release: Susanoo Kagutsuchi Bow", "description": "Form a giant violet chakra bow engulfed in black Amaterasu flames and fire a high-velocity flame arrow.", "type": "wave", "pose": "sus_bow", "icon": "sus_bow", "reach": 1220, "speed": 1220, "radius": 34, "startup": 0.28, "active": 0.14, "recovery": 0.34, "dmg": 162, "kbX": 520, "kbY": -240, "cost": 55, "cooldown": 2.9, "guardDmg": 36, "heavy": true, "vfx": { "preset": "amaterasu_arrow", "projStyle": "amaterasu_arrow", "callout": true } },
+        "ult": {
+          "name": "Indra's Arrow",
+          "description": "Soar on colossal feathered wings and fire a cosmic violet lightning arrow from the Susanoo bow.",
+          "pose": "indra_arrow",
+          "icon": "sus_indra",
+          "reach": 660,
+          "startup": 0.46,
+          "active": 1.6,
+          "recovery": 0.54,
+          "dmg": 344,
+          "kbX": 820,
+          "kbY": -420,
+          "tolerance": 115,
+          "cinematic": {
+            "style": "indra_arrow",
+            "ticks": 216,
+            "release": 108,
+            "impact": 142,
+            "return": 176,
+            "windup": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 180, "f2": 620, "dur": 0.85, "vol": 0.16 }, { "type": "noise", "freq": 3600, "dur": 0.72, "vol": 0.12, "q": 2.0 }] },
+            "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 4200, "dur": 0.48, "vol": 0.18, "q": 1.4 }, { "wave": "sawtooth", "f1": 220, "f2": 48, "dur": 0.54, "vol": 0.18 }] }
+          }
+        }
+      },
+      "transformFx": { "zoom": 0.88, "flash": 0.55 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 220, "f2": 72, "dur": 0.58, "vol": 0.16, "wave": "sawtooth" }, { "f1": 880, "f2": 1320, "dur": 0.38, "vol": 0.09, "wave": "sine" }] }
     }
   ],
   "combo": [

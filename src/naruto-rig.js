@@ -3,13 +3,13 @@
 window.NarutoRig = (() => {
   const INK = "#18141c";
   const SKIN = "#f2c39a";
-  const HAIR = "#f0da4a";
-  const HAIR_DARK = "#bfa020";
-  const BLACK = "#26242c";
-  const ORANGE = "#e07b2e";
-  const ORANGE_DARK = "#b05518";
-  const METAL = "#cfd6df";
-  const BOOT = "#37352c";
+  const HAIR = "#f8e448";
+  const HAIR_DARK = "#c8a614";
+  const BLACK = "#232329";
+  const ORANGE = "#f17720";
+  const ORANGE_DARK = "#c75a12";
+  const METAL = "#d8dee6";
+  const BOOT = "#2c2a2e";
   const KURAMA = "#ffb703";
   const RASEN = "#38bdf8";
   const SP6_COAT = "#fff192";
@@ -71,26 +71,28 @@ window.NarutoRig = (() => {
   }
 
   function headLayers(skinTone, stage = 0) {
-    const eyeCol = stage === 2 ? "#f97316" : stage === 1 ? "#facc15" : "#38bdf8";
+    const eyeCol = stage === 2 ? "#f97316" : stage === 1 ? "#facc15" : "#0ea5e9";
     return [
-      // Bright yellow spiky silhouette
-      ["M-15 -7 L-19 -14 L-12 -15 L-13 -24 L-5 -18 L-1 -26 L4 -18 L11 -24 L11 -16 L18 -14 L14 -6 L11 -9 L-11 -9Z", HAIR, INK, 1.35],
+      // Bright golden-yellow hair fanning symmetrically upward & outward (Naruto Base Form face.jpg)
+      ["M-15.5 -6 L-22 -12 L-14.5 -14.5 L-17 -24 L-8.5 -18.5 L-5 -27.5 L0 -20.5 L5 -27.5 L8.5 -18.5 L17 -24 L14.5 -14.5 L22 -12 L15.5 -6 L11.5 -9.5 L-11.5 -9.5Z", HAIR, INK, 1.4],
       // Side blonde locks & ears
-      ["M-14 -3 L-16 6 L-12 4 M14 -3 L16 6 L12 4", HAIR, INK, 1.1],
+      ["M-14.5 -3 L-17 6.5 L-12 4 M14.5 -3 L17 6.5 L12 4", HAIR, INK, 1.15],
       // Face
-      ["M-12 -7 L12 -7 L12.5 4 Q9.5 14 0 15.5 Q-9.5 14 -12.5 4Z", skinTone, INK, 1.45],
-      // Headband cloth + metal spiral plate
-      ["M-14 -10 Q0 -13 14 -10 L13.5 -3 Q0 -6 -13.5 -3Z", BLACK, INK, 1.2],
-      ["M-8.5 -10.5 L8.5 -10.5 L8.5 -4.2 L-8.5 -4.2Z", METAL, INK, 1.1],
-      // Spiral emblem
-      ["M1 -7.4 A2 2 0 1 1 -1.5 -5.8 A3 3 0 0 1 2 -9", "none", INK, 0.9],
-      // Whisker marks (3 per cheek)
-      ["M-10.5 4.8 L-6 5.4 M-10.8 7.2 L-5.8 7.2 M-9.5 9.6 L-5.5 8.8 M10.5 4.8 L6 5.4 M10.8 7.2 L5.8 7.2 M9.5 9.6 L5.5 8.8", "none", "#8f5f42", 0.95],
-      // Bright eyes & grin
-      ["M-8.8 0.5 L-3 1.4 L-3.6 4.2 Q-6.5 4.6 -8.8 2.8Z M3 1.4 L8.8 0.5 L8.8 2.8 Q6.5 4.6 3.6 4.2Z", eyeCol, INK, 0.85],
-      ["M-5.8 2.4 l0.01 0.8 M5.8 2.4 l0.01 0.8", "none", INK, 1.8],
-      ["M-9.5 -1.4 L-2.8 -0.2 M2.8 -0.2 L9.5 -1.4", "none", HAIR_DARK, 1.3],
-      ["M-4.5 10.6 Q0 12.8 4.8 10.4", "none", INK, 1.2],
+      ["M-12.2 -7 L12.2 -7 L12.6 4.2 Q9.5 14.5 0 16 Q-9.5 14.5 -12.6 4.2Z", skinTone, INK, 1.5],
+      // Black cloth forehead protector + metallic silver Konoha leaf plate + side rivets
+      ["M-14 -10.5 Q0 -13.5 14 -10.5 L13.5 -3.2 Q0 -6.2 -13.5 -3.2Z", BLACK, INK, 1.25],
+      ["M-8.8 -10.8 L8.8 -10.8 L8.8 -4.0 L-8.8 -4.0Z", METAL, INK, 1.15],
+      ["M-7.4 -7.4 l0.01 0 M7.4 -7.4 l0.01 0", "none", "#64748b", 1.2],
+      // Spiral leaf emblem
+      ["M0.2 -7.4 A2.0 2.0 0 1 1 -1.7 -5.9 M1.4 -7.3 L2.8 -9.0 M-2.2 -6.2 L-3.4 -4.8", "none", INK, 0.95],
+      // Three bold black whisker marks per cheek
+      ["M-10.8 4.4 L-5.8 5.1 M-11.0 6.9 L-5.6 6.9 M-9.6 9.4 L-5.4 8.5 M10.8 4.4 L5.8 5.1 M11.0 6.9 L5.6 6.9 M9.6 9.4 L5.4 8.5", "none", INK, 1.05],
+      // Sharp sky-blue eyes with white sclera + determined grin
+      ["M-9.2 0.2 L-2.8 1.2 L-3.5 4.2 Q-6.5 4.6 -9.0 2.6Z M2.8 1.2 L9.2 0.2 L9.0 2.6 Q6.5 4.6 3.5 4.2Z", "#ffffff", INK, 0.9],
+      ["M-5.8 2.4 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M5.8 2.4 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0", eyeCol, INK, 0.45],
+      ["M-5.8 2.4 l0.01 0.5 M5.8 2.4 l0.01 0.5", "none", INK, 1.4],
+      ["M-9.8 -1.6 L-2.6 -0.2 M2.6 -0.2 L9.8 -1.6", "none", INK, 1.2],
+      ["M-4.8 10.6 Q0 13.0 5.0 10.2", "none", INK, 1.25],
     ];
   }
 
@@ -235,10 +237,28 @@ window.NarutoRig = (() => {
     const layers = headLayers(SKIN, stage)
       .map(([d, f, s, w]) => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`)
       .join("");
-    return `<svg viewBox="-29 -28 58 58" width="100%" height="100%" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M-26 32 L-16 10 L16 10 L26 32Z" fill="${BLACK}" stroke="${INK}" stroke-width="2"/>
-      <path d="M-11 22 L11 22 L14 32 L-14 32Z" fill="${bgCol}" stroke="${INK}" stroke-width="1.2"/>
-      <path d="M0 10 V32" stroke="#e2e8f0" stroke-width="1.5"/>
+    return `<svg viewBox="-30 -30 60 60" width="100%" height="100%" stroke-linejoin="round" stroke-linecap="round">
+      <defs>
+        <radialGradient id="narBaseBg" cx="50%" cy="46%" r="60%">
+          <stop offset="0%" stop-color="#0c4a6e"/><stop offset="65%" stop-color="#0f172a"/><stop offset="100%" stop-color="#060913"/>
+        </radialGradient>
+      </defs>
+      <rect x="-30" y="-30" width="60" height="60" fill="url(#narBaseBg)"/>
+      <!-- Trailing black headband ribbons -->
+      <path d="M-12 -8 Q-23 -12 -29 -5 M-12 -5 Q-22 2 -27 6" fill="none" stroke="${BLACK}" stroke-width="3.4"/>
+      <!-- High black collar & upper jacket shoulders -->
+      <path d="M-28 32 L-19 10 L19 10 L28 32Z" fill="${BLACK}" stroke="${INK}" stroke-width="2"/>
+      <!-- High popped black collar -->
+      <path d="M-10 9 L10 9 L8.5 17 L-8.5 17Z" fill="#18181d" stroke="${INK}" stroke-width="1.2"/>
+      <!-- Bright orange front torso panels -->
+      <path d="M-12.5 22 L12.5 22 L15 32 L-15 32Z" fill="${bgCol}" stroke="${INK}" stroke-width="1.2"/>
+      <!-- Metallic silver vertical center zipper -->
+      <path d="M0 10 V32" stroke="#f1f5f9" stroke-width="1.8"/>
+      <!-- Mandatory circular metallic silver-grey Uzumaki spiral emblem on upper left sleeve -->
+      <g transform="translate(20,21)">
+        <circle cx="0" cy="0" r="4.6" fill="#9ca3af" stroke="${INK}" stroke-width="1.1"/>
+        <path d="M0 0 m-2.6 0 a2.6 2.6 0 1 1 5.2 0 a1.6 1.6 0 1 1 -3.2 0" fill="none" stroke="#1f2937" stroke-width="1"/>
+      </g>
       <g transform="translate(0,-2)">${layers}</g>
     </svg>`;
   }
@@ -310,6 +330,65 @@ window.NarutoRig = (() => {
     core.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = core;
     ctx.beginPath(); ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Water Rasengan: wide translucent aqua-cyan & white pressurized water vortex spiral (Naruto Base Form water rasengan.jpg)
+  function drawWaterRasengan(ctx, x, y, r, time) {
+    ctx.save();
+    ctx.translate(x, y);
+    const g = ctx.createRadialGradient(0, 0, r * 0.14, 0, 0, r * 1.85);
+    g.addColorStop(0, "rgba(255,255,255,0.94)");
+    g.addColorStop(0.35, "rgba(103,232,249,0.78)");
+    g.addColorStop(0.7, "rgba(6,182,212,0.38)");
+    g.addColorStop(1, "rgba(6,182,212,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.85, 0, Math.PI * 2); ctx.fill();
+    ctx.rotate(time * 22);
+    ctx.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate(i * (Math.PI / 3));
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.92)" : "rgba(103,232,249,0.86)";
+      ctx.lineWidth = Math.max(2.0, r * 0.14);
+      ctx.beginPath();
+      ctx.moveTo(r * 0.16, 0);
+      ctx.quadraticCurveTo(r * 0.72, -r * 0.62, r * 1.44, -r * 0.14);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Lightning Rasengan: blinding white-hot core violently erupting with jagged branching cyan-blue lightning (Naruto Base Form rasengan lightining.jpg)
+  function drawLightningRasengan(ctx, x, y, r, time) {
+    ctx.save();
+    ctx.translate(x, y);
+    const g = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 2.35);
+    g.addColorStop(0, "rgba(255,255,255,0.98)");
+    g.addColorStop(0.32, "rgba(56,189,248,0.78)");
+    g.addColorStop(0.7, "rgba(14,165,233,0.28)");
+    g.addColorStop(1, "rgba(14,165,233,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r * 2.35, 0, Math.PI * 2); ctx.fill();
+    const seed = Math.floor(time * 30);
+    ctx.lineCap = "round"; ctx.lineJoin = "miter";
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + Math.sin(seed + i * 2.1) * 0.28;
+      const len = r * (1.8 + ((seed + i * 3) % 3) * 0.48);
+      const p1x = Math.cos(a) * len * 0.45 - Math.sin(a) * Math.sin(seed + i) * r * 0.36;
+      const p1y = Math.sin(a) * len * 0.45 + Math.cos(a) * Math.sin(seed + i) * r * 0.36;
+      const p2x = Math.cos(a) * len;
+      const p2y = Math.sin(a) * len;
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = Math.max(2.6, r * 0.16);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(1.2, r * 0.075);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -646,12 +725,22 @@ window.NarutoRig = (() => {
     const sway = Math.sin(time * 5.2 + (f.slot || 0));
     const shot = f.shotPose;
 
-    // Iconic crossed-arms calm stance when idle
+    // Athletic, energetic ninja stance (matches Base Luffy polish!)
     if (f.state === "idle") {
-      p.rElbowX = p.shoulderX + 16; p.rElbowY = p.shoulderY + 14;
-      p.rHandX = p.shoulderX - 10; p.rHandY = p.shoulderY + 14 + sway;
-      p.lElbowX = p.shoulderX - 16; p.lElbowY = p.shoulderY + 14;
-      p.lHandX = p.shoulderX + 10; p.lHandY = p.shoulderY + 18 - sway;
+      p.hipY = -48 + sway * 1.4;
+      p.shoulderX = 4; p.shoulderY = -85 + sway * 1.6;
+      p.headX = 6; p.headY = -108 + sway * 1.8;
+      p.lKneeX = -14; p.lKneeY = -24; p.lFootX = -20; p.lFootY = 0;
+      p.rKneeX = 16; p.rKneeY = -24; p.rFootX = 22; p.rFootY = 0;
+      p.lElbowX = -18; p.lElbowY = -66; p.lHandX = -4; p.lHandY = -58 + sway;
+      p.rElbowX = 18; p.rElbowY = -66; p.rHandX = 26; p.rHandY = -58 - sway;
+    } else if (f.state === "charge") {
+      p.hipY = -42; p.shoulderY = -78; p.headY = -100;
+      p.lHandX = -14; p.lHandY = -60; p.rHandX = 18; p.rHandY = -60;
+    } else if (f.state === "block") {
+      // Crossed-forearm defensive kunai guard
+      p.lHandX = 18; p.lHandY = -74;
+      p.rHandX = 14; p.rHandY = -64;
     } else if (f.state === "victory") {
       // Cheerful Naruto victory: right fist thrust skyward, left hand proudly on hip
       p.hipY = -49 + sway * 1.1;
@@ -665,6 +754,7 @@ window.NarutoRig = (() => {
 
     let sphere = null;
     let cloneOffset = 0;
+    let cloneCount = 0;
     if (m) {
       const swing = Techniques.sample(m, t, f.strikeLimit ?? m.reach);
       const ext = shot ? shot.drive : swing.extension;
@@ -672,37 +762,54 @@ window.NarutoRig = (() => {
         cloneOffset = 58 * ext;
         p.rHandX = mix(p.shoulderX + 10, p.shoulderX + 46, ext);
         p.rHandY = p.shoulderY + 14;
+      } else if (m.pose === "kick") {
+        p.shoulderX = -10; p.headX = -8;
+        p.rKneeX = mix(14, 42, ext); p.rKneeY = mix(-24, -64, ext);
+        p.rFootX = mix(18, 66, ext); p.rFootY = mix(0, -68, ext);
+        p.rHandX = -18; p.rHandY = -64;
       } else if (m.pose === "rasengan" || m.type === "dash_strike") {
         p.shoulderX = 16; p.headX = 20;
         p.rHandX = p.shoulderX + 38; p.rHandY = p.shoulderY + 12;
         p.rElbowX = p.shoulderX + 16; p.rElbowY = p.shoulderY + 18;
-        sphere = { x: p.rHandX + 6, y: p.rHandY, r: 16, golden: stage === 2 };
+        sphere = { x: p.rHandX + 8, y: p.rHandY, r: 17, kind: "normal", golden: false };
+      } else if (m.pose === "water_rasengan") {
+        p.shoulderX = 16; p.headX = 20;
+        p.rHandX = mix(14, 52, ext); p.rHandY = p.shoulderY + 10;
+        sphere = { x: p.rHandX + 10, y: p.rHandY, r: 21, kind: "water" };
+      } else if (m.pose === "lightning_rasengan") {
+        p.shoulderX = 18; p.headX = 22;
+        p.rHandX = mix(14, 54, ext); p.rHandY = p.shoulderY + 10;
+        sphere = { x: p.rHandX + 10, y: p.rHandY, r: 20, kind: "lightning" };
       } else if (m.pose === "shuriken") {
         p.rHandX = p.shoulderX + 22; p.rHandY = p.shoulderY - 22;
-        sphere = t < m.startup ? { x: p.rHandX, y: p.rHandY - 10, r: 18, golden: stage === 2 } : null;
+        sphere = t < m.startup ? { x: p.rHandX, y: p.rHandY - 12, r: 20, kind: "wind" } : null;
       } else if (m.cinematic) {
         const d = shot ? shot.drive : ext;
-        cloneOffset = shot ? 0 : 62 * Math.max(0.45, ext);
-        p.shoulderX = 14 * d; p.headX = p.shoulderX + 6;
-        p.rHandX = mix(p.shoulderX + 10, p.shoulderX + 44, d);
-        p.rHandY = mix(p.shoulderY - 12, p.shoulderY + 12, d);
-        p.lHandX = mix(p.shoulderX - 10, p.shoulderX - 38, d);
-        p.lHandY = mix(p.shoulderY + 8, p.shoulderY + 14, d);
-        sphere = { x: p.rHandX + 8, y: p.rHandY, r: 19 + d * 6, golden: false, twin: true };
+        cloneCount = shot ? 0 : 2; // FX OFF: 1 Main + 2 flanking clones = EXACTLY 3 Narutos!
+        p.shoulderX = 4 * d; p.headX = p.shoulderX + 4;
+        // Main Naruto raises right arm high overhead holding colossal Wind Style Rasengan
+        p.rElbowX = p.shoulderX + 8; p.rElbowY = p.shoulderY - 28;
+        p.rHandX = mix(p.shoulderX + 6, p.shoulderX + 34, d);
+        p.rHandY = mix(p.shoulderY - 58, p.shoulderY - 10, d);
+        p.lElbowX = p.shoulderX - 18; p.lElbowY = p.shoulderY + 12;
+        p.lHandX = p.shoulderX - 24; p.lHandY = p.shoulderY + 26;
+        sphere = { x: p.rHandX, y: p.rHandY - 18 * (1 - d), r: shot ? 0 : (28 + d * 12), kind: "wind", twin: false };
       } else {
-        // Normal crouch jab / palm / knee
-        p.rHandX = mix(p.shoulderX + 6, p.shoulderX + 40, ext);
-        p.rHandY = p.shoulderY + 14;
+        // Normal fast forward jab / palm / knee
+        p.rHandX = mix(p.shoulderX + 6, p.shoulderX + 44, ext);
+        p.rHandY = p.shoulderY + 12;
         if (m.pose === "knee") {
           p.rKneeX = mix(14, 38, ext); p.rKneeY = mix(-24, -60, ext);
           p.rFootX = mix(18, 22, ext); p.rFootY = mix(0, -32, ext);
         }
       }
-      p.rElbowX = mix(p.shoulderX + 6, p.rHandX, 0.5);
-      p.rElbowY = mix(p.shoulderY + 6, p.rHandY, 0.5) + 4;
+      if (!m.cinematic) {
+        p.rElbowX = mix(p.shoulderX + 6, p.rHandX, 0.5);
+        p.rElbowY = mix(p.shoulderY + 6, p.rHandY, 0.5) + 4;
+      }
     }
 
-    p.naruto = { sphere, cloneOffset, stage, move: m };
+    p.naruto = { sphere, cloneOffset, cloneCount, stage, move: m };
   }
 
   function drawBody(ctx, f, p, time, scale, isClone = false) {
@@ -732,56 +839,76 @@ window.NarutoRig = (() => {
       drawKuramaShroud(ctx, sx, sy, hx, hy, time);
     }
 
-    // Back headband tails fluttering behind head
-    path(`M${p.headX - 10} ${p.headY - 7} Q${p.headX - 28} ${p.headY - 12 + wave} ${p.headX - 42} ${p.headY - 6 + wave * 0.7}`, null, BLACK, 4.2);
-    path(`M${p.headX - 10} ${p.headY - 5} Q${p.headX - 26} ${p.headY - 2 + wave * 0.8} ${p.headX - 38} ${p.headY + 6 + wave}`, null, BLACK, 3.6);
+    // Two long black trailing headband ribbons driven by smooth cloth lag physics
+    const rLag = getDyn(f).ribbonLag || 0;
+    path(`M${p.headX - 10} ${p.headY - 8} Q${p.headX - 28 + rLag * 0.55} ${p.headY - 14 + wave} ${p.headX - 48 + rLag} ${p.headY - 6 + wave * 0.8}`, null, BLACK, 4.4);
+    path(`M${p.headX - 10} ${p.headY - 5} Q${p.headX - 26 + rLag * 0.5} ${p.headY - 1 + wave * 0.9} ${p.headX - 42 + rLag} ${p.headY + 8 + wave}`, null, BLACK, 3.8);
 
     function leg(side) {
       const kx = p[side + "KneeX"], ky = p[side + "KneeY"];
       const fx = p[side + "FootX"], fy = p[side + "FootY"];
-      // Orange cropped trousers
-      line(hx, hy, kx, ky, 12.2, bodyOrange, 1.4);
-      line(kx, ky, fx, fy - 4, 10, bodyOrange, 1.3);
-      // Right-thigh white bandage wrap & black holster pouch
+      // Bright orange ninja pants ending mid-calf
+      const calfEndX = mix(kx, fx, 0.58), calfEndY = mix(ky, fy, 0.58);
+      line(hx, hy, kx, ky, 12.6, bodyOrange, 1.45);
+      line(kx, ky, calfEndX, calfEndY, 10.6, bodyOrange, 1.35);
+      // Right-thigh white bandage wrap & dark charcoal/blue kunai holster pouch
       if (side === "r") {
-        const bx = mix(hx, kx, 0.55), by = mix(hy, ky, 0.55);
-        line(bx - 5, by - 3, bx + 5, by - 3, 4.5, "#e5e7eb", 0.7);
-        line(bx - 5, by + 2, bx + 5, by + 2, 2.2, BLACK, 0);
-        ctx.fillStyle = BLACK; ctx.fillRect(bx - 9, by - 6, 4.5, 10);
+        const bx = mix(hx, kx, 0.54), by = mix(hy, ky, 0.54);
+        line(bx - 5.5, by - 3.5, bx + 5.5, by - 3.5, 5.2, "#f1f5f9", 0.75);
+        line(bx - 5.5, by + 2.0, bx + 5.5, by + 2.0, 2.2, "#334155", 0);
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = INK; ctx.lineWidth = 1.0;
+        ctx.beginPath(); ctx.roundRect(bx - 10, by - 6.5, 5.2, 11, 1.5); ctx.fill(); ctx.stroke();
       }
-      // Tall dark olive-charcoal open shinobi boot
-      line(mix(kx, fx, 0.42), mix(ky, fy, 0.42), fx, fy - 3, 9.6, BOOT, 1.25);
-      path(`M${fx - 5} ${fy - 3.5} L${fx + 10} ${fy - 2.5} L${fx + 10} ${fy + 1.8} L${fx - 5} ${fy + 1.8}Z`, BOOT, INK, 1.1);
+      // Bare ankle peeking cleanly above shin-high sandal
+      line(calfEndX, calfEndY, fx, fy - 6, 7.6, skinTone, 1.0);
+      // Dark charcoal open-toe shin-high ninja sandals with strapped ankle bands
+      line(mix(kx, fx, 0.45), mix(ky, fy, 0.45), fx, fy - 4, 9.8, BOOT, 1.25);
+      path(`M${fx - 5.5} ${fy - 4.2} L${fx + 10.5} ${fy - 3} L${fx + 10.8} ${fy + 1.8} L${fx - 5.5} ${fy + 1.8}Z`, BOOT, INK, 1.15);
+      ctx.fillStyle = skinTone;
+      ctx.beginPath(); ctx.roundRect(fx + 6.8, fy - 2.6, 3.8, 2.8, 1); ctx.fill();
+      line(fx - 4.8, fy - 9.5, fx + 4.8, fy - 9.5, 1.6, "#18181d", 0);
     }
 
     function arm(side) {
       const ex = p[side + "ElbowX"], ey = p[side + "ElbowY"];
       const ax = p[side + "HandX"], ay = p[side + "HandY"];
-      line(sx + (side === "l" ? -6 : 6), sy + 2, ex, ey, 9.5, BLACK, 1.3);
-      line(ex, ey, ax, ay, 8.6, BLACK, 1.3);
-      ctx.beginPath(); ctx.arc(ax, ay, 4.4, 0, Math.PI * 2);
-      ctx.fillStyle = skinTone; ctx.fill(); ctx.lineWidth = 1.1; ctx.strokeStyle = INK; ctx.stroke();
+      const asx = sx + (side === "l" ? -6.5 : 6.5);
+      line(asx, sy + 2, ex, ey, 10.2, BLACK, 1.35);
+      line(ex, ey, ax, ay, 9.2, BLACK, 1.35);
+      // Mandatory circular metallic silver-grey Uzumaki spiral emblem on UPPER LEFT SLEEVE
+      if (side === "l") {
+        const px = mix(asx, ex, 0.36), py = mix(sy + 2, ey, 0.36);
+        ctx.fillStyle = ORANGE_DARK; ctx.strokeStyle = INK; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(px, py, 4.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#9ca3af";
+        ctx.beginPath(); ctx.arc(px, py, 4.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 1.65); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(ax, ay, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = skinTone; ctx.fill(); ctx.lineWidth = 1.15; ctx.strokeStyle = INK; ctx.stroke();
     }
 
     arm("l");
     leg("l"); leg("r");
 
-    // Torso: black upper jacket + orange lower jacket + center zipper + waist belt & pouch
+    // Shippuden Torso: solid black high collar/upper chest/waistband + bright orange lower torso + silver center zipper
     ctx.save();
     ctx.translate(hx, hy);
     ctx.rotate(Math.atan2(sx - hx, hy - sy));
-    ctx.scale(1, Math.hypot(sx - hx, sy - sy + hy - sy) / 38);
-    path("M-11.5 -39 L11.5 -39 L11 0 L-11 0Z", bodyOrange, INK, 1.5);
-    path("M-11.5 -39 L11.5 -39 L11.5 -21 L-11.5 -21Z", BLACK, INK, 1.2);
-    // Orange shadow stripe & center zipper
-    path("M-10 -20 L-6 -20 L-6 -1 L-10 -1Z", ORANGE_DARK, null);
-    line(0, -39, 0, -1, 1.8, "#e2e8f0", 0);
-    // Dark waist band + rear pouch
-    path("M-12 -5 L12 -5 L12 1 L-12 1Z", BLACK, INK, 1.1);
-    path("M-14 -4 L-10 -4 L-11 6 L-15 5Z", "#4b4b54", INK, 1.0);
-    // Shoulder swirl emblem on right sleeve corner
-    ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.arc(8.5, -33, 3.2, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(8.5, -33, 1.8, 0, Math.PI * 1.5); ctx.stroke();
+    ctx.scale(1, Math.hypot(sx - hx, hy - sy) / 38);
+    // Bright orange lower jacket front panels & sides
+    path("M-12 -39 L12 -39 L11.5 0 L-11.5 0Z", bodyOrange, INK, 1.55);
+    // Solid matte charcoal-black upper chest & shoulders
+    path("M-12 -39 L12 -39 L12 -20 L-12 -20Z", BLACK, INK, 1.3);
+    // High popped black collar
+    path("M-9.5 -45 L9.5 -45 L10 -37 L-10 -37Z", "#18181d", INK, 1.3);
+    // Orange cel shadow band & sharp silver/white vertical center zipper
+    path("M-10.5 -20 L-6 -20 L-6 -4 L-10.5 -4Z", ORANGE_DARK, null);
+    line(0, -44, 0, -1, 1.9, "#f1f5f9", 0);
+    // Solid matte charcoal-black bottom waistband + lower-back hip pouch
+    path("M-12.5 -5.5 L12.5 -5.5 L12.5 1 L-12.5 1Z", BLACK, INK, 1.15);
+    path("M-14.5 -4 L-10 -4 L-11 6.5 L-15.5 5.5Z", "#3f3f48", INK, 1.0);
     ctx.restore();
 
     // Head
@@ -794,10 +921,13 @@ window.NarutoRig = (() => {
 
     arm("r");
 
-    // Rasengan sphere on active palm (allow shadow clone to hold matching blue Rasengan during Twin Clone Rasengan)
+    // 4 Elemental Rasengan renderers on active palm!
     const n = p.naruto;
-    if (n?.sphere && (!isClone || n.sphere.twin)) {
-      drawRasengan(ctx, n.sphere.x, n.sphere.y, n.sphere.r, time, n.sphere.golden);
+    if (n?.sphere && n.sphere.r > 0 && (!isClone || n.sphere.twin)) {
+      if (n.sphere.kind === "water") drawWaterRasengan(ctx, n.sphere.x, n.sphere.y, n.sphere.r, time);
+      else if (n.sphere.kind === "lightning") drawLightningRasengan(ctx, n.sphere.x, n.sphere.y, n.sphere.r, time);
+      else if (n.sphere.kind === "wind") drawRasenshuriken(ctx, n.sphere.x, n.sphere.y, n.sphere.r, time, false);
+      else drawRasengan(ctx, n.sphere.x, n.sphere.y, n.sphere.r, time, n.sphere.golden);
     }
     ctx.restore();
   }
@@ -1633,6 +1763,27 @@ window.NarutoRig = (() => {
   function draw(ctx, f, p, time, scale) {
     if ((f.stage || 0) === 1) return drawSixPaths(ctx, f, p, time, scale);
     if ((f.stage || 0) === 2) return drawKurama(ctx, f, p, time, scale);
+    // FX OFF Triple-Clone Giant Wind Style Rasengan: EXACTLY 3 Narutos (1 Main center + 2 flanking clones w/ chakra streams!)
+    if (p.naruto?.cloneCount === 2) {
+      const orbX = p.naruto.sphere ? p.naruto.sphere.x : 0;
+      const orbY = p.naruto.sphere ? p.naruto.sphere.y : -146;
+      const clonePose = { ...p, naruto: { ...p.naruto, sphere: null, cloneCount: 0, cloneOffset: 0 }, lHandX: 16, lHandY: -78, rHandX: 28, rHandY: -78 };
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(side * 78 * scale, 0);
+        if (side > 0) ctx.scale(-1, 1);
+        drawBody(ctx, f, clonePose, time, scale, true);
+        ctx.restore();
+        // Blue-white chakra stream flowing directly from each clone's hands into Main Naruto's giant orb!
+        ctx.save();
+        ctx.strokeStyle = "rgba(56,189,248,0.68)"; ctx.lineWidth = 7 * scale;
+        ctx.beginPath(); ctx.moveTo(side * 58 * scale, -78 * scale); ctx.quadraticCurveTo(side * 34 * scale, -124 * scale, orbX * scale, orbY * scale); ctx.stroke();
+        ctx.strokeStyle = "#e0f7ff"; ctx.lineWidth = 2.6 * scale; ctx.stroke();
+        ctx.restore();
+      }
+      drawBody(ctx, f, p, time, scale, false);
+      return true;
+    }
     // Draw temporary visual shadow clone beside Naruto during Twin Bluff!
     if (p.naruto?.cloneOffset > 8) {
       ctx.save();
@@ -1644,72 +1795,103 @@ window.NarutoRig = (() => {
     return true;
   }
 
+  // Final Move: Triple-Clone Giant Wind Style Rasengan — EXACTLY 3 Narutos (1 Main + 2 Clones, ~3.6s / 216 ticks)
   function cinematic(ctx, w, h, world, draw) {
     const { actor, target, track, move, tick: t } = world.shot;
+    const grow = clamp((t - 34) / (track.release - 34));
     const drive = clamp((t - track.release) / (track.impact - track.release));
-    const hit = clamp((t - track.impact) / 14);
+    const hit = Math.max(0, t - track.impact);
+    const phase = Math.max(0, 1 - hit / 26) * (t >= track.impact ? 1 : 0);
     const exit = clamp((t - track.return) / (track.ticks - track.return));
-    const time = t / 60;
-    const smoke = clamp(1 - t / 24);
+    const time = world.time + t / 60;
+    const spawnSmoke = clamp(1 - t / 28);
+    const vanishSmoke = t >= track.return ? clamp(1 - (t - track.return) / 24) : 0;
 
     ctx.save();
-    ctx.globalAlpha = 1 - exit;
+    ctx.globalAlpha = t >= track.return ? (1 - exit) : 1;
+    // Bright crisp daylight anime-valley sky matching final move reference
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#081426");
-    bg.addColorStop(0.55, "#0c3559");
-    bg.addColorStop(1, "#0284c7");
+    bg.addColorStop(0, "#0b3b75");
+    bg.addColorStop(0.55, "#0284c7");
+    bg.addColorStop(1, "#0f172a");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-    ctx.save();
-    ctx.translate(w / 2, h * 0.56);
-    const s = Math.min(w / 680, h / 360);
-    ctx.scale(s * actor.facing, s);
-
-    // Kinetic wind speed lines converging inward from both sides
-    ctx.strokeStyle = "rgba(186,230,253,0.28)"; ctx.lineWidth = 2.6;
-    for (let i = 0; i < 12; i++) {
-      const yL = -150 + i * 28;
-      ctx.beginPath(); ctx.moveTo(-340, yL); ctx.lineTo(-40, yL); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(340, yL); ctx.lineTo(40, yL); ctx.stroke();
+    ctx.translate(w / 2, h / 2);
+    const sFit = Math.min(w / 880, h / 460);
+    ctx.scale(sFit * actor.facing, sFit);
+    if (phase > 0) {
+      ctx.translate(phase * 12 * Math.sin(t * 19), phase * 9 * Math.cos(t * 13));
     }
 
-    // Shadow clone spawn smoke puff rings behind the flanking clone
-    if (smoke > 0.05) {
-      ctx.fillStyle = `rgba(241,245,249,${smoke * 0.55})`;
-      for (const [cx, cy, cr] of [[186, -24, 34], [218, -4, 28], [160, 12, 26]]) {
-        ctx.beginPath(); ctx.arc(cx, cy, cr * (1.2 - smoke * 0.3), 0, Math.PI * 2); ctx.fill();
+    // Kinetic cyan-white wind streaks across sky
+    ctx.strokeStyle = "rgba(224,247,255,0.28)"; ctx.lineWidth = 2.6;
+    for (let i = 0; i < 12; i++) {
+      const yL = -190 + i * 32 + ((t * 5) % 32);
+      ctx.beginPath(); ctx.moveTo(-460, yL); ctx.lineTo(460, yL); ctx.stroke();
+    }
+
+    // Warning lane glow ring beneath attack corridor
+    ctx.fillStyle = "rgba(56,189,248,0.24)";
+    ctx.beginPath(); ctx.ellipse(-105 + drive * 210, 128, 175 + grow * 45, 22, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Target standing on far right
+    draw(ctx, { ...target, x: 245 + hit * 3, y: 118 - hit * 1.4, facing: -1, state: hit > 0 ? "hitstun" : "idle", stateTime: hit / 60 }, time, { noShadow: true });
+
+    // EXACTLY 3 Narutos formation: 1 Main center + 2 flanking Shadow Clones (LEFT & RIGHT)!
+    const formX = mix(-145, 118, drive);
+    const orbX = formX + mix(12, 34, drive);
+    const orbY = mix(-68, 22, drive);
+    const cloneAlpha = t >= track.return ? 0 : 0.92;
+
+    if (cloneAlpha > 0) {
+      for (const side of [-1, 1]) {
+        const cx = formX + side * mix(106, 78, drive);
+        ctx.save();
+        ctx.globalAlpha = cloneAlpha;
+        // Blue-white chakra streams channeling DIRECTLY from both flanking clones into Main Naruto's giant orb!
+        if (t < track.release + 16) {
+          ctx.strokeStyle = "rgba(56,189,248,0.75)"; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.moveTo(cx, 38); ctx.quadraticCurveTo(mix(cx, orbX, 0.4), -36, orbX, orbY); ctx.stroke();
+          ctx.strokeStyle = "#f0fdff"; ctx.lineWidth = 4; ctx.stroke();
+        }
+        draw(ctx, { ...actor, stage: 0, x: cx, y: 118, facing: 1, state: "charge", activeMove: null, shotPose: null }, time, { noShadow: true });
+        ctx.restore();
       }
     }
 
-    // Base Naruto (left) + Shadow Clone Base Naruto (right) pincering target with Twin Cyan-Blue Rasengans
-    ctx.scale(1.48, 1.48);
-    draw(ctx, { ...target, x: 0, y: 66 - hit * 28, facing: -1, state: hit > 0 ? "hitstun" : "idle", stateTime: hit * 0.3 }, time, { noShadow: true });
-    draw(ctx, { ...actor, x: mix(-124, -44, drive), y: 66, facing: 1, stage: 0, state: "ult", shotPose: { drive, hit } }, time, { noShadow: true });
-    ctx.save();
-    ctx.globalAlpha = 0.88;
-    draw(ctx, { ...actor, x: mix(124, 44, drive), y: 66, facing: -1, stage: 0, state: "ult", shotPose: { drive, hit } }, time, { noShadow: true });
-    ctx.restore();
+    // Center Main Naruto holding/slamming the colossal Wind Style Rasengan
+    draw(ctx, { ...actor, stage: 0, x: formX, y: 118, facing: 1, state: "ult", shotPose: { drive, hit } }, time, { noShadow: true });
 
-    // Glowing twin cyan-blue Rasengan spheres converging onto target
-    const rSize = 20 + drive * 12;
-    drawRasengan(ctx, mix(-74, -14, drive), -14, rSize, time, false);
-    drawRasengan(ctx, mix(74, 14, drive), -14, rSize, time * 1.15, false);
+    // Colossal 4-bladed Wind Style Rasengan (scales cleanly 22 -> 86!)
+    const r = mix(22, 86, grow);
+    drawRasenshuriken(ctx, orbX, orbY, r, time * 1.25, false);
 
-    // Impact spiral cyan-white shockwave burst
-    if (hit > 0) {
-      const ir = 28 + hit * 92;
-      ctx.strokeStyle = `rgba(224,247,255,${1 - hit * 0.65})`; ctx.lineWidth = 8 * (1 - hit * 0.45);
-      ctx.beginPath(); ctx.arc(0, -14, ir, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = `rgba(56,189,248,${1 - hit * 0.6})`; ctx.lineWidth = 5 * (1 - hit * 0.4);
-      ctx.beginPath(); ctx.arc(0, -14, ir * 0.68, 0, Math.PI * 2); ctx.stroke();
+    // Phase 1 spawn smoke puffs OR Phase 4 vanish smoke puffs around EXACTLY the 2 flanking clone slots
+    const smoke = Math.max(spawnSmoke, vanishSmoke);
+    if (smoke > 0.05) {
+      ctx.fillStyle = `rgba(241,245,249,${smoke * 0.72})`;
+      for (const side of [-1, 1]) {
+        const sx = formX + side * 102;
+        for (const [dx, dy, sr] of [[0, 48, 42], [-24, 62, 30], [26, 60, 32]]) {
+          ctx.beginPath(); ctx.arc(sx + dx, dy, sr * (1.15 - smoke * 0.2), 0, Math.PI * 2); ctx.fill();
+        }
+      }
     }
-    ctx.restore();
 
-    ctx.font = `italic 900 ${Math.round(h * 0.062)}px system-ui, sans-serif`;
-    ctx.textAlign = "center"; ctx.lineWidth = 6; ctx.strokeStyle = "#081426";
-    ctx.strokeText(move.name.toUpperCase(), w / 2, h * 0.92);
-    ctx.fillStyle = "#bae6fd";
-    ctx.fillText(move.name.toUpperCase(), w / 2, h * 0.92);
+    // Colossal cyan-white wind vortex impact detonation
+    if (phase > 0) {
+      ctx.strokeStyle = "#e0f7ff"; ctx.lineWidth = 11 * phase;
+      ctx.beginPath(); ctx.arc(245, 22, 52 + hit * 15, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 7 * phase;
+      ctx.beginPath(); ctx.arc(245, 22, 32 + hit * 21, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    ctx.scale(actor.facing, 1);
+    ctx.textAlign = "center";
+    ctx.font = "italic 950 26px system-ui";
+    ctx.lineWidth = 7; ctx.strokeStyle = "#081426"; ctx.fillStyle = "#bae6fd";
+    ctx.strokeText(move.name.toUpperCase(), 0, 186);
+    ctx.fillText(move.name.toUpperCase(), 0, 186);
     ctx.restore();
   }
 
@@ -1981,5 +2163,5 @@ window.NarutoRig = (() => {
     ctx.restore();
   }
 
-  return { pose, draw, portrait, drawRasengan, drawRasenshuriken, cinematic, cinematicSixPaths, cinematicKurama, advance, spendOrbs, scatterOrbs, resetOrbs };
+  return { pose, draw, portrait, drawRasengan, drawWaterRasengan, drawLightningRasengan, drawRasenshuriken, cinematic, cinematicSixPaths, cinematicKurama, advance, spendOrbs, scatterOrbs, resetOrbs };
 })();

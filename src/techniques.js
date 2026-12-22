@@ -49,6 +49,8 @@ window.Techniques = (() => {
     if (track.style === "kurama_beam") return NarutoRig.cinematicKurama(ctx,w,h,world,draw);
     if (track.style === "six_paths") return NarutoRig.cinematicSixPaths(ctx,w,h,world,draw);
     if (track.style === "confluence") return NarutoRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "indra_arrow") return SasukeRig.cinematicSusanoo(ctx,w,h,world,draw);
+    if (track.style === "cm2_twin_wing") return SasukeRig.cinematicCM2(ctx,w,h,world,draw);
     if (track.style === "sentinel") return SasukeRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "firmament") return MadaraRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "axis") return TobiRig.cinematic(ctx,w,h,world,draw);

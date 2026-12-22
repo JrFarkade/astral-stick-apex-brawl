@@ -88,10 +88,10 @@ assert.ok(naruto);
 assert.equal(naruto.evolutions[0].name, "Base");
 assert.equal(naruto.evolutions[1].name, "Six Paths Sage Mode");
 assert.equal(naruto.evolutions[2].name, "Kurama Mode");
-assert.equal(Combat.normal(naruto, 0, 0, false).name, "Crouch Jab");
-assert.equal(Combat.normal(naruto, 0, 1, false).name, "Sliding Palm");
-assert.equal(Combat.normal(naruto, 0, 2, false).name, "Rising Knee");
-pass("1. Base Naruto and Evolution 2 (Kurama Mode) preserved intact");
+assert.equal(Combat.normal(naruto, 0, 0, false).name, "Shinobi Jab");
+assert.equal(Combat.normal(naruto, 0, 1, false).name, "Spinning Kick");
+assert.equal(Combat.normal(naruto, 0, 2, false).name, "Normal Rasengan");
+pass("1. Upgraded Base Naruto and Evolution 2 (Kurama Mode) registered cleanly");
 
 // Start match in training mode
 GameEngine.startMatch({ mode: "training", p1Id: "naruto", p2Id: "sasuke", arenaId: "sanctum" });

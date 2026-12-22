@@ -243,31 +243,68 @@ for (const stg of [1, 2]) {
 }
 pass("12. Zero body afterimages in Six Paths Sage Mode & Kurama Mode (run, dash & speed)");
 
-// 13. Base Naruto finisher is Twin Clone Rasengan (blue Rasengan + clone, NO Kurama) in FX ON & FX OFF
+// 13. Base Naruto finisher is Triple-Clone Giant Wind Style Rasengan (EXACTLY 3 Narutos) + all 4 Elemental Rasengans!
 p1.stage = 0; p1.overdrive = false; p1.energy = 100; p1.ultCooldown = 0; p1.x = 460; p2.x = 720; p2.hp = p2.maxHp; p1.state = "idle"; p2.state = "idle";
-assert.equal(naruto.ult.id, "twin_clone_rasengan");
-assert.equal(naruto.ult.name, "Twin Clone Rasengan");
-assert.equal(naruto.ult.pose, "twin_rasengan");
-// FX OFF live arena check: twin blue Rasengan + cloneOffset > 0
+// Portrait & 15 states x 2 facings
+const baseSvg = FighterRigs.portrait(naruto, 0);
+assert.ok(baseSvg.includes("narBaseBg"), "Upgraded Base portrait SVG missing");
+for (const facing of [1, -1]) {
+  for (const st of ["idle", "run", "jump", "fall", "charge", "dash", "block", "speed", "transform", "attack", "special", "ult", "hitstun", "victory", "ko"]) {
+    const f = {
+      ...p1, facing, state: st, stateTime: 0.14,
+      activeMove: Combat.normal(naruto, 0, 2, false),
+      activeSpecialDef: CharacterRegistry.getSpecial(naruto, 2, 0),
+      activeUltDef: CharacterRegistry.getUlt(naruto, 0),
+    };
+    const pose = Renderer.getPose(f, 0.5);
+    assert.ok(Number.isFinite(pose.headX) && Number.isFinite(pose.rHandX), `Bad Base Naruto pose in ${st}`);
+    FighterRigs.draw(ctx2d, f, pose, 0.5, 1);
+  }
+}
+// Combo table: N1=Shinobi Jab -> N1x2=Spinning Kick -> N1x3=Normal Rasengan
+const baseCombo = [];
+press(env, "p1", "attack"); baseCombo.push(p1.activeMove.name); advance(env, 0.08);
+press(env, "p1", "attack"); advance(env, 0.25); baseCombo.push(p1.activeMove.name); advance(env, 0.08);
+press(env, "p1", "attack"); advance(env, 0.30); baseCombo.push(p1.activeMove.name);
+assert.deepEqual(baseCombo, ["Shinobi Jab", "Spinning Kick", "Normal Rasengan"]);
+advance(env, 0.7);
+// Water Rasengan (Attack 2)
+p1.state = "idle"; w.projectiles.length = 0;
+press(env, "p1", "heavy");
+assert.equal(p1.activeMove.name, "Water Rasengan");
+assert.ok(w.projectiles.some(pr => pr.style === "water_rasengan"), "Must spawn water_rasengan projectile");
+Renderer.renderWorld(ctx2d, 1280, 720, w);
+advance(env, 0.8);
+// Lightning Rasengan (Attack 1 -> Attack 2)
+p1.state = "idle";
+press(env, "p1", "attack"); advance(env, 0.08);
+press(env, "p1", "heavy"); advance(env, 0.30);
+assert.equal(p1.activeMove.name, "Lightning Rasengan");
+advance(env, 0.7);
+// Triple-Clone Giant Wind Style Rasengan (FX OFF: cloneCount === 2 => EXACTLY 3 Narutos!)
+assert.equal(naruto.ult.id, "triple_clone_wind_rasengan");
+assert.equal(naruto.ult.name, "Triple-Clone Giant Wind Style Rasengan");
+p1.energy = 100; p1.ultCooldown = 0; p1.x = 460; p2.x = 720; p2.hp = p2.maxHp; p1.state = "idle"; p2.state = "idle";
 GameEngine.setSpecialEffect(false);
 press(env, "p1", "ult");
 advance(env, 0.55);
 const fxOffPose = Renderer.getPose(p1, 0.5);
-assert.ok(fxOffPose.naruto?.sphere && fxOffPose.naruto.sphere.golden === false && fxOffPose.naruto.sphere.twin === true, "FX OFF Base ult must use blue twin Rasengan");
-assert.ok(fxOffPose.naruto.cloneOffset > 20, "FX OFF Base ult must display flanking shadow clone");
+assert.equal(fxOffPose.naruto?.cloneCount, 2, "FX OFF Base ult must render 1 Main + 2 Clones = EXACTLY 3 Narutos");
+assert.equal(fxOffPose.naruto?.sphere?.kind, "wind", "FX OFF Base ult must use Wind Style Rasengan");
 Renderer.renderWorld(ctx2d, 1280, 720, w);
 advance(env, 2.2);
-// FX ON cinematic check: stage stays 0 (no Kurama!), title is Twin Clone Rasengan
+// Triple-Clone Giant Wind Style Rasengan (FX ON: 216 ticks, stage stays 0, NO Kurama!)
 p1.energy = 100; p1.ultCooldown = 0; p1.x = 460; p2.x = 720; p2.hp = p2.maxHp; p1.state = "idle"; p2.state = "idle";
 GameEngine.setSpecialEffect(true);
 press(env, "p1", "ult");
-advance(env, 0.65);
-assert.ok(w.shot && w.shot.move.id === "twin_clone_rasengan", "FX ON Base ult must open Twin Clone Rasengan cinematic");
+advance(env, 0.7);
+assert.ok(w.shot && w.shot.move.id === "triple_clone_wind_rasengan", "FX ON Base ult must open Triple-Clone Giant Wind Style Rasengan");
 assert.equal(w.shot.actor.stage, 0, "Base Naruto cinematic actor must remain stage 0 (NO Kurama)");
+assert.equal(w.shot.track.ticks, 216, "Base Naruto cinematic must be 216 ticks (3.6s)");
 Renderer.renderWorld(ctx2d, 1280, 720, w);
-advance(env, 1.8);
+advance(env, 3.8);
 assert.ok(!w.shot, "Base Naruto cinematic must return cleanly");
-pass("13. Base Naruto finisher is Twin Clone Rasengan (zero Kurama) in FX ON & FX OFF");
+pass("13. Upgraded Base Naruto: 4 Elemental Rasengans, 15 states x 2 facings & 3-Naruto Final Move (FX ON & OFF)");
 
 console.log(out.join("\n"));
 console.log(`\nALL ${out.length} NARUTO KURAMA MODE CHECKS PASSED.`);

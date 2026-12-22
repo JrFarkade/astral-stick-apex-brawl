@@ -391,6 +391,11 @@ window.GameEngine = (() => {
         spawnRing(defender.x + defender.facing * 26, defender.y - 68, "#ff9f1c", 10, 56, 0.2, 6);
         spawnSparks(defender.x + defender.facing * 26, defender.y - 68, "#18141c", 7, 320);
       }
+      if (defender.def.rig === "lightning_blade" && defender.stage === 1) {
+        // Hand-Wing Cocoon white-grey armored bone-and-flesh impact sparks
+        spawnRing(defender.x + defender.facing * 26, defender.y - 68, "#e2e8f0", 10, 58, 0.2, 6);
+        spawnSparks(defender.x + defender.facing * 26, defender.y - 68, "#94a3b8", 8, 340);
+      }
       if (defender.def.rig === "emperor_straw" && defender.stage === 2 && world.rubberWaves) {
         if (world.rubberWaves.length >= 6) world.rubberWaves.shift();
         world.rubberWaves.push({ x: defender.x, life: 0.45, maxLife: 0.45, amp: Math.min(22, 8 + (guardDmg || 12) * 0.45) });
@@ -473,6 +478,34 @@ window.GameEngine = (() => {
     if (attacker.def.rig === "wind_clone" && (moveForHit?.pose === "rasengan" || moveForHit?.pose === "rasengan_rush")) {
       spawnRing(defender.x, defender.y - 68, "#e0f7ff", 10, 84, 0.22, 6);
       spawnRing(defender.x, defender.y - 68, "#38bdf8", 14, 112, 0.28, 5);
+    }
+    if (attacker.def.rig === "lightning_blade" && (attacker.stage || 0) === 0) {
+      if (moveForHit?.pose === "chidori") {
+        spawnRing(defender.x, defender.y - 68, "#38bdf8", 10, 94, 0.22, 6);
+        spawnSparks(defender.x, defender.y - 68, "#e0f2fe", 10, 480);
+      } else if (moveForHit?.pose === "amaterasu") {
+        spawnRing(defender.x, defender.y - 68, "#7c3aed", 12, 114, 0.26, 8);
+        spawnSparks(defender.x, defender.y - 68, "#f5f3ff", 12, 520);
+        world.screenFlash = Math.max(world.screenFlash, 0.2);
+      } else if (moveForHit?.cinematic) {
+        // Kirin-style cyan-blue jagged sky lightning bolt crashing down on target!
+        world.effects.push({ kind: "sky_lightning", x: defender.x, yTop: -60, yBottom: GROUND_Y, life: 0.42, maxLife: 0.42 });
+        spawnRing(defender.x, GROUND_Y - 8, "#38bdf8", 16, 148, 0.36, 9);
+        world.screenFlash = Math.max(world.screenFlash, 0.45);
+      }
+    }
+    if (attacker.def.rig === "lightning_blade" && attacker.stage === 1) {
+      if (moveForHit?.pose === "onyx_chidori") {
+        // Corrupted Onyx Chidori black-and-white lightning burst + brief dark flash
+        world.screenFlash = Math.max(world.screenFlash, 0.28);
+        spawnRing(defender.x, defender.y - 68, "#09090b", 14, 124, 0.28, 10);
+        spawnRing(defender.x, defender.y - 68, "#f8fafc", 10, 96, 0.24, 5);
+        spawnSparks(defender.x, defender.y - 68, "#09090b", 12, 460);
+        spawnSparks(defender.x, defender.y - 68, "#f8fafc", 10, 520);
+      } else if (moveForHit?.pose === "chidori" || moveForHit?.pose === "cm2_chidori" || moveForHit?.pose === "cm2_wing_chidori") {
+        spawnRing(defender.x, defender.y - 68, "#38bdf8", 10, 92, 0.22, 6);
+        spawnSparks(defender.x, defender.y - 68, "#e0f2fe", 10, 460);
+      }
     }
     spawnText(defender.x + (Math.random() - 0.5) * 26, defender.y - 110, `${rawDmg}`, heavy ? "#ffd166" : "#ffffff", heavy ? 28 : 20);
     if (!world.demo) {
@@ -626,6 +659,68 @@ window.GameEngine = (() => {
       spawnRing(originX, f.y - 92, "#ff9900", 16, 110, 0.28, 9);
       addShake(16);
     }
+    if (move.spawnWaterRasengan && f.def.rig === "wind_clone" && (f.stage || 0) === 0) {
+      world.projectiles.push({
+        owner: f.slot,
+        kind: "wave",
+        style: "water_rasengan",
+        x: f.x + f.facing * 56,
+        y: f.y - 72,
+        vx: f.facing * (move.waveSpeed || 860),
+        vy: 0,
+        radius: move.waveRadius || 38,
+        dmg: move.dmg || 74,
+        kbX: move.kbX || 520,
+        kbY: move.kbY || -170,
+        guardDmg: move.guardDmg || 22,
+        heavy: true,
+        pierce: false,
+        colors: { primary: "#06b6d4", secondary: "#e0f7ff" },
+        life: 0.92,
+        hitIds: [],
+      });
+      spawnRing(f.x + f.facing * 54, f.y - 72, "#67e8f9", 10, 82, 0.28, 6);
+      spawnParticles(f.x + f.facing * 54, f.y - 72, "#a5f3fc", 10, 320);
+      addShake(8);
+    }
+    if (f.def.rig === "wind_clone" && (f.stage || 0) === 0 && move.pose === "lightning_rasengan") {
+      spawnRing(f.x + f.facing * 52, f.y - 72, "#7dd3fc", 12, 96, 0.26, 6);
+      spawnSparks(f.x + f.facing * 52, f.y - 72, "#e0f7ff", 12, 460);
+      addShake(11);
+    }
+    if (move.spawnSusanooWave && f.def.rig === "lightning_blade" && f.stage === 2) {
+      const amaterasu = !!move.amaterasu;
+      const spd = move.waveSpeed || (amaterasu ? 980 : 920);
+      world.projectiles.push({
+        owner: f.slot,
+        kind: "wave",
+        style: amaterasu ? "amaterasu_wave" : "susanoo_wave",
+        x: f.x + f.facing * 92,
+        y: f.y - 96,
+        vx: f.facing * spd,
+        vy: 0,
+        radius: move.waveRadius || (amaterasu ? 46 : 42),
+        dmg: move.dmg || (amaterasu ? 118 : 96),
+        kbX: move.kbX || (amaterasu ? 520 : 440),
+        kbY: move.kbY || -210,
+        guardDmg: move.guardDmg || (amaterasu ? 34 : 26),
+        heavy: true,
+        pierce: !!amaterasu,
+        colors: { primary: amaterasu ? "#09090d" : "#9333ea", secondary: "#f3e8ff" },
+        life: 1.45,
+        hitIds: [],
+      });
+      spawnRing(f.x + f.facing * 92, f.y - 96, amaterasu ? "#09090d" : "#c084fc", 16, 98, 0.28, 8);
+      if (amaterasu) spawnParticles(f.x + f.facing * 92, f.y - 96, "#09090d", 12, 320, false);
+      addShake(amaterasu ? 14 : 9);
+    }
+    if (move.groundCrack && world.decals && f.def.rig === "lightning_blade" && f.stage === 2) {
+      if (world.decals.length >= 8) world.decals.shift();
+      world.decals.push({ x: f.x + f.facing * 124, r: 68, color: "#9333ea", life: 5.0, maxLife: 5.0, crack: true });
+      spawnDust(f.x + f.facing * 124, GROUND_Y, f.facing, 10);
+      spawnRing(f.x + f.facing * 124, GROUND_Y - 8, "#c084fc", 16, 128, 0.34, 8);
+      addShake(15);
+    }
   }
 
   function startAttack(f, opp, action) {
@@ -636,19 +731,25 @@ window.GameEngine = (() => {
     faceOpponent(f, opp);
     f.comboStep = 0;
     const ctxMap = f.def.normals?.contextual;
+    const evOv = getEvo(f)?.moveOverrides;
+    const hasCtx = (k) => {
+      if (evOv?.[k]) return true;
+      const b = ctxMap?.[k];
+      return !!b && (f.stage || 0) >= (b.minStage ?? 0) && (f.stage || 0) <= (b.maxStage ?? 99);
+    };
     let ctx = null;
-    if (action === "heavy" && ctxMap) {
-      if (f.y < GROUND_Y - 12 && opp && Math.abs(opp.x - f.x) < 135 && ctxMap.airCloseHeavy && (f.stage || 0) >= (ctxMap.airCloseHeavy.minStage ?? 0)) {
+    if (action === "heavy") {
+      if (f.y < GROUND_Y - 12 && opp && Math.abs(opp.x - f.x) < 135 && hasCtx("airCloseHeavy")) {
         ctx = "airCloseHeavy";
-      } else if (ctxMap.dodgeHeavy && (f.stage || 0) >= (ctxMap.dodgeHeavy.minStage ?? 0) && (f.recentDashTimer || 0) > 0) {
+      } else if (hasCtx("dodgeHeavy") && (f.recentDashTimer || 0) > 0) {
         ctx = "dodgeHeavy";
         f.recentDashTimer = 0;
-      } else if (ctxMap.speedHeavy && (f.stage || 0) >= (ctxMap.speedHeavy.minStage ?? 0) && (f.recentSpeedTimer > 0 || f.y < GROUND_Y - 12)) {
+      } else if (hasCtx("speedHeavy") && (f.recentSpeedTimer > 0 || f.y < GROUND_Y - 12)) {
         ctx = "speedHeavy";
         f.recentSpeedTimer = 0;
       }
-    } else if (action === "attack" && ctxMap) {
-      if (ctxMap.speedLight && (f.stage || 0) >= (ctxMap.speedLight.minStage ?? 0) && (f.recentSpeedTimer || 0) > 0) {
+    } else if (action === "attack") {
+      if (hasCtx("speedLight") && (f.recentSpeedTimer || 0) > 0) {
         ctx = "speedLight";
         f.recentSpeedTimer = 0;
       }
@@ -673,6 +774,11 @@ window.GameEngine = (() => {
     f.invulnTimer = f.def.stats.dashDuration;
     f.dashCooldown = f.overdrive ? (f.def.traits?.overdriveDashCooldown || .38) : rules.dodgeCooldown;
     spawnRing(f.x, f.y - 54, col.primary, 10, 56, 0.22, 5);
+    if (f.def.rig === "wind_clone" && (f.stage || 0) === 0) {
+      // Shadow Clone Feint white ninja smoke poof
+      spawnParticles(f.x, f.y - 56, "#f1f5f9", 10, 220, false);
+      spawnRing(f.x, f.y - 56, "#e2e8f0", 12, 62, 0.28, 6);
+    }
     if (f.y >= GROUND_Y - 4) spawnDust(f.x, GROUND_Y, dx, 6);
     if (!world.demo) AudioFX.playRecipe(f.def.sounds?.dash, "dash");
   }
@@ -733,7 +839,7 @@ window.GameEngine = (() => {
         opp.vx = Math.sign(opp.x - f.x || f.facing) * (nextStage >= 2 ? 420 : 320);
         opp.vy = -190;
       }
-      if (nextEv.transformDuration && (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone") && nextStage >= 1) {
+      if (nextEv.transformDuration && (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone" || f.def.rig === "lightning_blade") && nextStage >= 1) {
         world.afterimages = world.afterimages.filter((img) => img.slot !== f.slot);
       }
       if (!world.demo) {
@@ -750,7 +856,7 @@ window.GameEngine = (() => {
       f.overdrive = false;
       f.beamRef = null;
       world.beams = world.beams.filter((b) => b.owner !== f.slot);
-      world.projectiles = world.projectiles.filter((p) => !(p.owner === f.slot && (p.style === "tail_rasengan" || p.style === "beast_bomb" || p.style === "tso_orb")));
+      world.projectiles = world.projectiles.filter((p) => !(p.owner === f.slot && (p.style === "tail_rasengan" || p.style === "beast_bomb" || p.style === "tso_orb" || p.style === "amaterasu_arrow" || p.style === "susanoo_wave" || p.style === "amaterasu_wave" || p.style === "water_rasengan")));
       if (f.def.rig === "wind_clone") window.NarutoRig?.resetOrbs?.(f);
       const col = getCols(f);
       enterState(f, "transform");
@@ -1262,8 +1368,8 @@ window.GameEngine = (() => {
 
     const active = world.phase === "fighting";
 
-    // Dash afterimages (disabled for Emperor Luffy Gear 4 & 5 and Naruto Six Paths & Kurama Mode)
-    const noAfterimage = (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone") && f.stage >= 1;
+    // Dash afterimages (disabled for Emperor Luffy Gear 4 & 5, Naruto Six Paths & Kurama Mode, and Sasuke CM2 & Susanoo)
+    const noAfterimage = (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone" || f.def.rig === "lightning_blade") && f.stage >= 1;
     if (f.state === "speed" || (f.state === "dash" && f.invulnTimer > 0) ||
         (f.overdrive && Math.abs(f.vx) > 360 && Math.random() < 0.35)) {
       if (!noAfterimage) {
@@ -1315,10 +1421,16 @@ window.GameEngine = (() => {
         if (f.comboBuffer) {
           let ctx = null;
           const ctxMap = f.def.normals?.contextual;
-          if (f.normalKind === "attack" && f.comboStep === 1 && f.comboBuffer === "heavy" && ctxMap?.comboHeavy) {
-            if ((f.stage || 0) >= (ctxMap.comboHeavy.minStage ?? 0)) ctx = "comboHeavy";
-          } else if (f.normalKind === "attack" && f.comboStep === 0 && f.comboBuffer === "heavy" && ctxMap?.singleHitHeavy) {
-            if ((f.stage || 0) >= (ctxMap.singleHitHeavy.minStage ?? 0)) ctx = "singleHitHeavy";
+          const evOv = getEvo(f)?.moveOverrides;
+          const hasCtx = (k) => {
+            if (evOv?.[k]) return true;
+            const b = ctxMap?.[k];
+            return !!b && (f.stage || 0) >= (b.minStage ?? 0) && (f.stage || 0) <= (b.maxStage ?? 99);
+          };
+          if (f.normalKind === "attack" && f.comboStep === 1 && f.comboBuffer === "heavy" && hasCtx("comboHeavy")) {
+            ctx = "comboHeavy";
+          } else if (f.normalKind === "attack" && f.comboStep === 0 && f.comboBuffer === "heavy" && hasCtx("singleHitHeavy")) {
+            ctx = "singleHitHeavy";
           }
           f.comboStep += 1;
           beginComboStep(f, f.comboBuffer, ctx);
@@ -1406,6 +1518,13 @@ window.GameEngine = (() => {
             if (f.chargeBeat === 0) {
               spawnRing(f.x, f.y - 96, "#ff7700", 22, 138, 0.34, 6);
               addShake(2.5);
+            }
+          }
+          if (f.def.rig === "lightning_blade" && f.stage === 1) {
+            f.chargeBeat = ((f.chargeBeat || 0) + 1) % 3;
+            if (f.chargeBeat === 0) {
+              spawnParticles(f.x + (Math.random() - 0.5) * 60, f.y - 36, "#4c1d95", 3, 210);
+              spawnSparks(f.x + (Math.random() - 0.5) * 48, f.y - 68, "#f8fafc", 4, 340);
             }
           }
           if (!world.demo) AudioFX.playRecipe(f.def.sounds?.charge, "chargePulse");
@@ -1592,9 +1711,21 @@ window.GameEngine = (() => {
           spawnRing(p.x, p.y, "#e0f7ff", 14, 138, 0.34, 8);
           spawnRing(p.x, p.y, "#38bdf8", 22, 104, 0.28, 5);
           spawnParticles(p.x, p.y, "#bae6fd", 14, 420);
+        } else if (p.style === "water_rasengan") {
+          spawnRing(p.x, p.y, "#67e8f9", 14, 108, 0.34, 7);
+          spawnParticles(p.x, p.y, "#bae6fd", 14, 380, true);
         } else if (p.style === "tso_orb") {
           spawnRing(p.x, p.y, "#ff8c1a", 10, 74, 0.28, 8);
           spawnParticles(p.x, p.y, "#18141c", 10, 300, false);
+        } else if (p.style === "amaterasu_arrow" || p.style === "amaterasu_wave") {
+          spawnRing(p.x, p.y, "#9333ea", 16, 128, 0.36, 9);
+          spawnRing(p.x, p.y, "#09090d", 10, 88, 0.3, 8);
+          spawnParticles(p.x, p.y, "#09090d", 18, 360, false);
+          spawnParticles(p.x, p.y, "#c084fc", 12, 420, true);
+          addShake(12);
+        } else if (p.style === "susanoo_wave") {
+          spawnRing(p.x, p.y, "#c084fc", 14, 96, 0.3, 7);
+          spawnSparks(p.x, p.y, "#f3e8ff", 10, 420);
         }
         if (p.kind === "boomerang") {
           p.hitTimer = 0.4;
@@ -1795,7 +1926,7 @@ window.GameEngine = (() => {
     const midY = Math.min(410, (p1.y + p2.y) * 0.5 - 110);
     const dist = Math.abs(p1.x - p2.x);
     const baseZoom = world.clash ? 1.18 : Math.max(0.95, Math.min(1.22, 1.24 - dist / 1650));
-    const kuramaActive = world.fighters.some((ft) => ft.def.rig === "wind_clone" && ft.stage === 2);
+    const kuramaActive = world.fighters.some((ft) => (ft.def.rig === "wind_clone" || ft.def.rig === "lightning_blade") && ft.stage === 2);
     const targetZoom = world.clash ? baseZoom : (kuramaActive ? Math.min(baseZoom, 0.84) : baseZoom);
 
     world.cam.x += (Math.max(430, Math.min(850, midX)) - world.cam.x) * Math.min(1, dt * 6);

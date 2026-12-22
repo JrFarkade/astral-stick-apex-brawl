@@ -18,9 +18,9 @@ window.Combat = (() => {
     const ev = CharacterRegistry.getEvolution(def, stage);
     const overrides = ev?.moveOverrides || {};
     const base = { ...source, ...overrides[source.id] };
-    if (context && profile.contextual && profile.contextual[context]) {
-      const cm = profile.contextual[context];
-      return { ...base, ...cm, ...overrides[context], contextual: context, heavy: true };
+    if (context && (profile.contextual?.[context] || overrides[context])) {
+      const cm = profile.contextual?.[context] || {};
+      return { ...base, ...cm, ...(overrides[context] || {}), contextual: context, heavy: true };
     }
     if (!heavy) return base;
     // Preserve the equipped finisher's rig pose, weapon count, joint sampler and audio.

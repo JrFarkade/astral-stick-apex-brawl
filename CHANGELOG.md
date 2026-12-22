@@ -1,5 +1,50 @@
 # Changelog
 
+## 2026-12-22 · Sasuke Uchiha — Base Form Visual & Lightning VFX Upgrade
+
+Local review only. Preserved Sasuke `Curse Mark Level 2` (`stage: 1`), `Complete Body Susanoo` (`stage: 2`), `naruto`, `luffy`, and `emperor_luffy` intact. No frame timing or hitbox changes to Base Sasuke.
+
+- **Base Sasuke silhouette, outfit & portrait (`src/sasuke-rig.js`)**:
+  - Updated palette to cool medium slate-grey high popped collar zip shirt (`#8e919d` / `#6b6e7b`), dark blue-black hair (`#1c2335` / `#101421`), layered dark slate-blue waist cloth (`#404d6e` / `#2d3752`), thick twisted braided purple rope belt (`#7b5e96` / `#a88bc4`) with diagonal braid marks & swaying twin ends, matte charcoal forearm guards (exposing bare biceps), navy/charcoal mid-calf pants into olive-grey shin wraps & open-toe sandals.
+  - Replaced off-center hair clump with symmetrical sharp angular blue-black spikes fanning evenly behind the head plus two distinct long jagged cheek-framing bangs.
+  - Added War Arc heterochromatic eyes (**crimson-red Sharingan** + **purple Rinnegan**), sharpened calm jawline, crisp vertical shirt zipper, prominent **red-and-white Uchiha fan crest** (`drawUchihaCrest()`), diagonally strapped matte-black Kusanagi scabbard, subtle idle cyan/violet chakra sparks, and upgraded Base `portrait()` SVG.
+  - Wrapped Base `draw()` in `ctx.save()` / `ctx.restore()` and fixed Base `cinematic()` to render `stage: 0` (Base Sasuke in front of the violet Susanoo ribcage) instead of `stage: 2` (`Complete Body Susanoo`).
+- **Lightning & sword VFX (`src/sasuke-rig.js`, `src/renderer.js`, `src/engine.js`)**:
+  - Added sleek white-blue metallic steel slash arcs on Base Kusanagi combo.
+  - Upgraded Base **Chidori** to reuse `drawChidoriBlue()` (white-hot core + branching electric cyan-blue lightning bolts).
+  - Added **`drawPurpleChidori()`** (dense web of branching deep-violet & white-core arcs) on `amaterasu` + purple electric hit flash.
+  - Added **`drawSkyLightningBolt()`** (jagged downward-forking cyan-blue **Kirin** sky lightning bolt) rendered on Base Final impact both in-arena (`sky_lightning` effect in `renderer.js` / `engine.js`) and inside Base `cinematic()`.
+- **Verification**:
+  - `node --check`: passed on `sasuke-rig.js`, `renderer.js`, `engine.js`.
+  - `tests/sasuke_cm2_sim.cjs`: `11/11` passed (updated stage 2 name assertion `"Violet Ward"` → `"Complete Body Susanoo"` to match live roster).
+  - `tests/sasuke_susanoo_sim.cjs`: `12/12` passed; `naruto_six_paths_sim.cjs`: `9/9`; `naruto_kurama_sim.cjs`: `13/13`; `emperor_luffy_sim.cjs`: `15/15`.
+  - Live Chrome (`http://127.0.0.1:8080/`, `0` console errors, `0` failed requests across `50/50` requests): verified Fighter Select P1 preview card, Training Dojo idle + HUD portrait, `Z×3` Kusanagi combo, `R` cyan-blue Chidori, `Space` deep-violet Purple Chidori (`153 DMG`), `F` Base `Susanoo Sentinel` + Kirin sky lightning bolt (`275 DMG`), `T` CM2, `T` Complete Body Susanoo, and clean revert to Base.
+- **Pending**: `tests/combat.cjs` blocked locally (`playwright` missing); physical Android touch/perf testing and recorded voice lines remain open.
+
+
+## 2026-12-22 · Sasuke Uchiha — Curse Mark Level 2 (CM2) [Evolution 1 / Awk]
+
+Local review only. Preserved Sasuke `Base` (`stage: 0`), `Violet Ward` (`stage: 2` / Susanoo), `naruto`, `luffy`, and `emperor_luffy` intact.
+
+- **New CM2 rig, hand-wings & cinematic (`src/sasuke-rig.js`)**:
+  - Added `cm2Portrait()` SVG, `drawHandWing()` (muscular grey-tan clawed hand-shaped wings with splayed talons, webbed membranes, inner palm cel-shading & bony spikes; dynamic `idle`/`flare`/`cocoon`/`slam`/`cup` poses), `drawChidoriBlue()`, `drawOnyxChidori()`, `poseCM2()`, `drawCM2()`, and `cinematicCM2()` (`216` ticks / `3.6s`).
+  - Matches all 7 supplied references: pale grey-brown mutated skin, wild long slate-blue spiky hair flaring past shoulders, bold black 4-point star/cross across the nose bridge, dark purple-black lips, pitch-black sclera + glowing crimson-red 3-tomoe Sharingan eyes, shirtless torso, dark olive-grey fingerless sleeves & lower-leg guards, black pants, layered white & slate-blue waist cloth with thick braided purple rope belt, and diagonally strapped black Sword of Kusanagi (moves cleanly with torso rotation; kept sheathed in CM2 while Base & Violet Ward keep their original draw/slash logic).
+  - Implemented `charge` **Curse Mark Surge** (flared wings + black/white lightning + dark purple wisps), `block` **Hand-Wing Cocoon Shield** (both massive clawed wings wrapped tightly across torso), `guardbreak` wing fling, **`N1×3` Giant Hand-Wing Slam**, **Blue Chidori** (`X`), **Onyx Chidori** (`R`, violent ink-black/white lightning tendrils + dark screen flash), and **`Twin-Wing Giant Chidori`** cinematic (`F`, slanted anime cut-in eye banner with 3-tomoe Sharingan + nose star, both hand-wings cupping colossal Chidori, radial black/white/cyan shockwave & rock debris).
+- **Spec, icons, hooks & contextual scoping**:
+  - `src/engine.js`: added `maxStage ?? 99` checks on all 5 contextual combo slots so CM2 routes apply **strictly to `stage === 1`**, plus Hand-Wing Cocoon white-grey guard sparks, CM2 Curse Mark Surge charge wisps/sparks, and Blue/Onyx Chidori impact bursts.
+  - `src/renderer.js`: skipped generic `electric` body aura when `lightning_blade && stage === 1`.
+  - `src/techniques.js`: routed `track.style === "cm2_twin_wing"` to `SasukeRig.cinematicCM2`.
+  - `src/icons.js`: added 6 CM2 SVG icons (`cm2_claw`, `cm2_wing_slam`, `cm2_chidori_blue`, `cm2_chidori_onyx`, `cm2_wing_counter`, `cm2_twin_wing`).
+  - `pipeline/specs/sasuke/character.spec.json` & rebuilt `src/characters/sasuke.js`: updated `evolutions[1]` to **`Curse Mark Level 2`** (`50 EN`, `6.5 EN/s` drain, `1.18×` ATK) with all 10 exact combo-table moves.
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors.`; `build_character_js.mjs`: `27` manifest entries (`31` fighters).
+  - `node --check`: passed on all 6 edited JS files.
+  - `tests/sasuke_cm2_sim.cjs` (new): `11/11` passed covering Base & Violet Ward preservation, CM2 evolution, portrait, 16 states × 2 facings, all 10 combo-table rows, Onyx Chidori, `216`-tick Twin-Wing Giant Chidori (single hit, miss bypass, clean return), and cyclic revert.
+  - Regression sims: `naruto_six_paths_sim.cjs` (`9/9`), `naruto_kurama_sim.cjs` (`13/13`), `emperor_luffy_sim.cjs` (`15/15`).
+  - Live Chrome (`http://127.0.0.1:8080/`, `0` console errors, `0` failed requests across `50/50` requests): verified Fighter Select Awk preview, idle CM2 + dynamic HUD portrait, `Q` Curse Mark Surge, `E` Hand-Wing Cocoon Shield, `Z×3` combo, `X` Blue Chidori, `R` Onyx Chidori, `F` Twin-Wing Giant Chidori (cut-in + cupping slam), `T` Violet Ward untouched, and `T` clean revert back to Base Sasuke.
+- **Pending**: `tests/combat.cjs` blocked locally (`playwright` missing); physical Android touch/perf testing and recorded voice lines remain open.
+
+
 ## 2026-12-22 · Zoro sword combat
 
 - Added Zoro's dedicated single-blade normal routes, Rising Keel and Rift Cleaver, two new icons, Web Audio recipes and form-specific Reed Draw. Kept both secondary techniques. Updated the Eclipse director, blade paths, hand positions, planted and aerial poses. See [the kit and timings](COMBAT_FOUNDATION.md#zoro-sword-combat).
@@ -54,6 +99,48 @@ Local review only. Preserved Naruto `Base` (`stage: 0`), `Kurama Mode` (`stage: 
   - `studio.html?fighter=naruto` query param does not yet auto-select Naruto (defaults to `KUROGAMI`).
   - `tests/combat.cjs` blocked (`MODULE_NOT_FOUND: 'playwright'`). Physical Android testing and recorded voice lines remain open.
 
+
+## 2026-12-22 · Removed body afterimages from Sasuke CM2 & Complete Body Susanoo
+
+- Extended `noAfterimage` and evolve-time `world.afterimages` purge in `src/engine.js` to include `f.def.rig === "lightning_blade" && f.stage >= 1` (Curse Mark Level 2 & Complete Body Susanoo), matching Emperor Luffy Gear 4 & 5 and Naruto Six Paths & Kurama Mode. Directional speed sparks and Base Sasuke remain unchanged.
+- Added check 13 in `tests/sasuke_susanoo_sim.cjs` (`0` slot-0 afterimages across run/dash/speed for both stages).
+- **Verified**: `node --check src/engine.js`, `tests/sasuke_susanoo_sim.cjs` (`13/13`), `tests/naruto_kurama_sim.cjs` (`13/13`), `tests/emperor_luffy_sim.cjs` (`15/15`). Live Chrome visual check remains pending.
+
+## 2026-12-22 · Naruto Uzumaki — Base Form (Shippuden) Visual Upgrade & 4 Elemental Rasengans
+
+Local review only. Preserved **Six Paths Sage Mode** (`stage: 1`), **Kurama Mode** (`stage: 2`), `sasuke`, `luffy`, and `emperor_luffy` intact.
+
+- **Shippuden Base visual & portrait upgrade (`src/naruto-rig.js`)**:
+  - Updated palette (`#f8e448` hair, `#232329` black, `#f17720` orange), symmetrical spiky hair fanning upward/outward, black headband w/ silver Konoha leaf plate & side rivets, sky-blue eyes w/ white sclera, 3 bold cheek whiskers, trailing black headband ribbons (`ribbonLag`), high popped black collar + black upper chest/sleeves/waistband + bright orange torso panels + silver vertical center zipper, **mandatory circular silver-grey Uzumaki spiral emblem on upper left sleeve**, mid-calf orange pants, right-thigh white bandage wrap + kunai holster pouch, hip pouch, and open-toe shin-high ninja sandals. Upgraded `portrait()` SVG to match.
+- **All 4 Elemental Rasengans + 3-Naruto Final Move (`src/naruto-rig.js`, `src/engine.js`, `src/renderer.js`, `src/icons.js`, `pipeline/specs/naruto/character.spec.json`, `src/characters/naruto.js`)**:
+  - Added `drawWaterRasengan()`, `drawLightningRasengan()`, `water_rasengan` projectile renderer, smoke-puff `poof` particles on Base Naruto `dash`, and 4 SVG icons (`base_rasengan`, `base_water_rasen`, `base_lightning_rasen`, `base_triple_rasen`).
+  - Configured Base-only `evolutions[0].moveOverrides`: `Shinobi Jab` (`N1`) → `Spinning Kick` (`N1×2`) → **`Normal Rasengan`** (`N1×3`), **`Water Rasengan`** (`N2`, aqua vortex push projectile), **`Lightning Rasengan`** (`N1 → N2`, branching cyan-blue lightning + high guard dmg `34`), **`Wind Style: Rasenshuriken`** (`Signature`, 4-bladed shuriken).
+  - Replaced Base `ult` with **`Triple-Clone Giant Wind Style Rasengan`** (`216` ticks / `3.6s`, `312 DMG`): **EXACTLY 3 Narutos** (1 Main center + 2 visual-only flanking Shadow Clones left & right channeling blue-white chakra streams into Main Naruto's colossal overhead Wind Style Rasengan), smoke-puff spawn/vanish, zero Kurama, supported in both **FX ON** cinematic and **FX OFF** live arena.
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors.`; `build_character_js.mjs`: `27` manifest entries.
+  - `node --check`: passed on `engine.js`, `renderer.js`, `icons.js`, `naruto-rig.js`, `characters/naruto.js`.
+  - Node simulations: `tests/naruto_kurama_sim.cjs` (`13/13` — updated check 13 verifies upgraded portrait, 15 states × 2 facings, combo chain, Water Rasengan projectile, Lightning Rasengan, and EXACTLY 3 Narutos in FX ON & FX OFF), `tests/naruto_six_paths_sim.cjs` (`9/9`), `tests/sasuke_susanoo_sim.cjs` (`12/12`), `tests/emperor_luffy_sim.cjs` (`15/15`).
+- **Pending**: live Chrome visual check, Playwright CLI, physical Android touch/perf testing, and recorded voice lines.
+
+## 2026-12-22 · Sasuke Uchiha — Complete Body Susanoo (Perfect Susanoo) [Evolution 2 / Apex]
+
+Local review only. Preserved Sasuke `Base` (`stage: 0`), **`Curse Mark Level 2`** (`stage: 1`), `naruto`, `luffy`, and `emperor_luffy` intact. Spelling verified as **`Susanoo`** across UI/spec/code. No Android build or public distribution.
+
+- **New Perfect Susanoo rig & Indra's Arrow cinematic (`src/sasuke-rig.js`)**:
+  - Added `susanooPortrait()` SVG, `poseSusanoo()`, `drawSusanoo()`, and `cinematicSusanoo()` (`216` ticks / `3.6s`).
+  - Matches all 5 supplied reference images at `~2.25×` towering scale (Kurama Mode parity): translucent violet/amethyst/lavender armor w/ white-lilac highlights & rising embers, swept-back spiky crest, diamond forehead jewel, long-nosed Tengu mask w/ glowing red-orange eyes & cheek plates, grid-plate `sode` pauldrons, crossed collar robes, braided waist sash, pleated hakama armor, shin guards, curved-toe samurai footwear, colossal feathered wings w/ layered shingle scales & clawed upper crests, dual curved chakra katanas w/ flame-shaped `tsuba`, **Wing-Wall Guard** on `block`, and **Kagutsuchi Bow** engulfed in writhing jet-black Amaterasu flames on `sus_bow`.
+- **Engine, combat, renderer, techniques, icons & spec**:
+  - `src/combat.js` & `src/engine.js`: enabled per-evolution `moveOverrides` contextual hooks so Stage 2 Susanoo never collides with Stage 1 CM2 (`minStage: 1, maxStage: 1`); added `spawnSusanooWave` (`susanoo_wave` / `amaterasu_wave`), `groundCrack` purple decals for `X-Cross Slam` & `Meteor Cleave`, Amaterasu impact burst, giant-form camera zoom-out (`0.84`) covering both `wind_clone` & `lightning_blade` stage `2`, and owner projectile cleanup on revert to Base.
+  - `src/renderer.js`: added `amaterasu_arrow`, `susanoo_wave`, and `amaterasu_wave` projectile renderers.
+  - `src/techniques.js`: routed `track.style === "indra_arrow"` to `SasukeRig.cinematicSusanoo`.
+  - `src/icons.js`: added 5 SVG icons (`sus_katana`, `sus_wave`, `sus_amaterasu_wave`, `sus_bow`, `sus_indra`).
+  - `pipeline/specs/sasuke/character.spec.json` & rebuilt `src/characters/sasuke.js`: replaced `evolutions[2]` (`Violet Ward`) with **`Complete Body Susanoo`** (`85 EN`, `9.5 EN/s`, `1.28×` ATK) covering all 10 combo-table rows and `evolve2` voice cue spec (`spec_only`).
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors.`; `build_character_js.mjs`: `27` manifest entries.
+  - `node --check`: passed on `combat.js`, `engine.js`, `renderer.js`, `techniques.js`, `icons.js`, `sasuke-rig.js`, `characters/sasuke.js`.
+  - `tests/sasuke_susanoo_sim.cjs` (new): `12/12` passed covering Base/CM2 preservation, zoom-out `<= 0.86`, Wing-Wall Guard, all 10 combo-table rows, ground cracks, Kagutsuchi Bow arrow & damage, `216`-tick `Indra's Arrow` single hit (`449 DMG` = `Math.round(344 * 1.02 * 1.28)`) / miss bypass, and clean revert restoration.
+  - Regressions: `tests/naruto_kurama_sim.cjs` (`13/13`), `tests/naruto_six_paths_sim.cjs` (`9/9`), `tests/emperor_luffy_sim.cjs` (`15/15`).
+- **Pending**: live Chrome visual check (not run in this turn), Playwright CLI tests, physical Android touch/perf testing, and recorded voice lines.
 
 ## 2026-12-22 · Naruto polish: no Six Paths/Kurama afterimages & Base Twin Clone Rasengan
 

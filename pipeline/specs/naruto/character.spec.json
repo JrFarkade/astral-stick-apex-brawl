@@ -42,7 +42,7 @@
   "voice": {
     "status": "spec_only",
     "lines": [
-      { "cue": "ult", "text": "Double Rasengan! / Six Paths: Ultra-Big Ball Rasenshuriken! / Super Tailed Beast Bomb Beam!", "status": "spec_only" },
+      { "cue": "ult", "text": "Together! Giant Wind Style Rasengan! / Six Paths: Ultra-Big Ball Rasenshuriken! / Super Tailed Beast Bomb Beam!", "status": "spec_only" },
       { "cue": "evolve1", "text": "Six Paths Sage Mode!", "status": "spec_only" },
       { "cue": "evolve2", "text": "Kurama! Full power!", "status": "spec_only" }
     ]
@@ -174,7 +174,27 @@
       "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0, "comboLength": 3,
       "routes": [["attack", "heavy"], ["attack", "heavy"], []],
       "statMul": { "atk": 1, "speed": 1, "dash": 1, "energyGain": 1 },
-      "colorOverrides": {}, "auraOverride": { "style": "wind", "streaks": 4 }, "moveOverrides": {},
+      "colorOverrides": {}, "auraOverride": { "style": "wind", "streaks": 4 },
+      "moveOverrides": {
+        "crouch_jab": { "name": "Shinobi Jab", "pose": "jab", "icon": "kunai_palm" },
+        "sliding_palm": { "name": "Spinning Kick", "pose": "kick", "icon": "kunai_palm", "reach": 128, "dmg": 38, "kbX": 118, "kbY": -52 },
+        "aerial_knee": { "name": "Normal Rasengan", "pose": "rasengan", "icon": "base_rasengan", "reach": 146, "dmg": 58, "kbX": 430, "kbY": -220, "guardDmg": 18, "heavy": true, "hitstop": 0.068 },
+        "heavy": {
+          "name": "Water Rasengan", "pose": "water_rasengan", "icon": "base_water_rasen",
+          "spawnWaterRasengan": true, "waveSpeed": 860, "waveRadius": 38,
+          "startup": 0.16, "active": 0.12, "recovery": 0.3, "reach": 195, "dmg": 74,
+          "kbX": 520, "kbY": -170, "lunge": 140, "guardDmg": 22, "hitstop": 0.072,
+          "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1400, "dur": 0.24, "vol": 0.11, "q": 1.6 }, { "wave": "sine", "f1": 340, "f2": 720, "dur": 0.2, "vol": 0.09 }] },
+          "impact": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1100, "dur": 0.24, "vol": 0.14, "q": 1.5 }] }
+        },
+        "singleHitHeavy": {
+          "name": "Lightning Rasengan", "pose": "lightning_rasengan", "icon": "base_lightning_rasen",
+          "startup": 0.14, "active": 0.12, "recovery": 0.28, "reach": 185, "dmg": 86,
+          "kbX": 410, "kbY": -210, "lunge": 210, "guardDmg": 34, "hitstop": 0.088, "haki": 0.72,
+          "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3600, "dur": 0.2, "vol": 0.13, "q": 2.4 }, { "wave": "sawtooth", "f1": 640, "f2": 220, "dur": 0.18, "vol": 0.1 }] },
+          "impact": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3200, "dur": 0.22, "vol": 0.16, "q": 2.0 }] }
+        }
+      },
       "transformFx": { "zoom": 1.15, "flash": 0.25 },
       "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 540, "f2": 260, "dur": 0.28, "vol": 0.09, "wave": "triangle" }] }
     },
@@ -328,18 +348,18 @@
     }
   ],
   "ult": {
-    "id": "twin_clone_rasengan", "name": "Twin Clone Rasengan", "description": "Summon a shadow clone to pincer the target with two spiraling cyan-blue Rasengans.",
-    "type": "directed_strike", "slot": 4, "pose": "twin_rasengan", "icon": "twin_rasengan",
-    "reach": 460, "startup": 0.42, "active": 1.6, "recovery": 0.5, "dmg": 274,
-    "kbX": 680, "kbY": -410, "cost": 80, "cooldown": 5.0, "hits": 1, "interval": 0,
-    "hitY": -68, "tolerance": 84, "hitstop": 0.14, "guardDmg": 50, "heavy": true, "haki": 1, "duration": 0,
-    "vfx": { "preset": "twin_clone_rasengan", "callout": false },
-    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 1240, "dur": 0.44, "vol": 0.13, "wave": "sine" }, { "type": "noise", "freq": 2400, "dur": 0.3, "vol": 0.09, "q": 2.4 }] },
-    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 52, "dur": 0.48, "vol": 0.17, "wave": "sawtooth" }, { "type": "noise", "freq": 2600, "dur": 0.34, "vol": 0.13, "q": 2.0 }] },
+    "id": "triple_clone_wind_rasengan", "name": "Triple-Clone Giant Wind Style Rasengan", "description": "Exactly 3 Narutos (1 Main + 2 Shadow Clones) fuse blue chakra streams into a massive Wind Style Rasengan.",
+    "type": "directed_strike", "slot": 4, "pose": "triple_wind_rasengan", "icon": "base_triple_rasen",
+    "reach": 500, "startup": 0.44, "active": 1.6, "recovery": 0.5, "dmg": 312,
+    "kbX": 740, "kbY": -410, "cost": 80, "cooldown": 5.0, "hits": 1, "interval": 0,
+    "hitY": -68, "tolerance": 92, "hitstop": 0.14, "guardDmg": 52, "heavy": true, "haki": 1, "duration": 0,
+    "vfx": { "preset": "triple_clone_wind_rasengan", "callout": false },
+    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 1340, "dur": 0.48, "vol": 0.14, "wave": "sine" }, { "type": "noise", "freq": 2800, "dur": 0.36, "vol": 0.11, "q": 2.2 }] },
+    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 48, "dur": 0.54, "vol": 0.18, "wave": "sawtooth" }, { "type": "noise", "freq": 2900, "dur": 0.38, "vol": 0.15, "q": 1.8 }] },
     "cinematic": {
-      "style": "confluence", "ticks": 86, "release": 46, "impact": 58, "return": 72,
-      "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 260, "f2": 1120, "dur": 0.6, "vol": 0.12, "wave": "sawtooth" }] },
-      "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2800, "dur": 0.28, "vol": 0.13, "q": 2 }] }
+      "style": "confluence", "ticks": 216, "release": 112, "impact": 144, "return": 178,
+      "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 280, "f2": 1220, "dur": 0.72, "vol": 0.13, "wave": "sine" }, { "type": "noise", "freq": 2400, "dur": 0.62, "vol": 0.1, "q": 2.2 }] },
+      "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3200, "dur": 0.38, "vol": 0.16, "q": 1.8 }] }
     }
   },
   "sounds": {

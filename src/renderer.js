@@ -264,8 +264,9 @@ window.Renderer = (() => {
   function drawAura(ctx, f, time, intensity) {
     const reg = window.CharacterRegistry;
     const stage = f.stage || 0;
-    // Six Paths Sage Mode & Kurama Mode draw their own clean bespoke silhouette halos inside NarutoRig
+    // Six Paths Sage Mode, Kurama Mode & Sasuke CM2 draw their own clean bespoke halos inside their rigs
     if (f.def.rig === "wind_clone" && (stage === 1 || stage === 2)) return;
+    if (f.def.rig === "lightning_blade" && stage === 1) return;
     const col = reg ? reg.resolveColors(f.def, stage) : f.def.colors;
     const auraCfg = reg ? reg.resolveAura(f.def, stage) : (f.def.appearance && f.def.appearance.aura);
     if (window.CharacterParts && window.CharacterParts.drawAuraStyle) {
@@ -1341,6 +1342,105 @@ window.Renderer = (() => {
         ctx.restore();
         return;
       }
+      if (p.style === "amaterasu_arrow") {
+        const dir = Math.sign(p.vx) || 1;
+        const ang = Math.atan2(p.vy, p.vx);
+        ctx.save();
+        ctx.rotate(ang);
+        // Blazing violet-black aura around high-velocity Kagutsuchi arrow
+        const ag = ctx.createRadialGradient(0, 0, 4, -8, 0, 56);
+        ag.addColorStop(0, "rgba(216,180,254,0.85)");
+        ag.addColorStop(0.45, "rgba(147,51,234,0.58)");
+        ag.addColorStop(1, "rgba(9,9,13,0)");
+        ctx.fillStyle = ag;
+        ctx.beginPath(); ctx.ellipse(-6, 0, 58, 22, 0, 0, Math.PI * 2); ctx.fill();
+        // Writhing jet-black Amaterasu flame tongues along shaft
+        ctx.fillStyle = "#09090d";
+        ctx.strokeStyle = "#a855f7";
+        ctx.lineWidth = 1.6;
+        const wave = Math.sin(time * 28) * 6;
+        ctx.beginPath();
+        ctx.moveTo(42, 0);
+        ctx.lineTo(14, -11);
+        ctx.quadraticCurveTo(-8, -16 + wave, -44, -9);
+        ctx.lineTo(-28, 0);
+        ctx.lineTo(-44, 9);
+        ctx.quadraticCurveTo(-8, 16 - wave, 14, 11);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Bright lilac-white razor arrow core
+        ctx.strokeStyle = "#f3e8ff"; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(38, 0); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.moveTo(48, 0); ctx.lineTo(24, -6); ctx.lineTo(28, 0); ctx.lineTo(24, 6); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "susanoo_wave" || p.style === "amaterasu_wave") {
+        const dir = Math.sign(p.vx) || 1;
+        const amaterasu = p.style === "amaterasu_wave";
+        ctx.save();
+        ctx.scale(dir, 1);
+        const r = p.radius * 1.45;
+        if (amaterasu) {
+          // Outer writhing jet-black Amaterasu flame halo
+          ctx.strokeStyle = "#09090d";
+          ctx.lineWidth = r * 0.62;
+          ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(-r * 0.55, 0, r * 1.12, -Math.PI * 0.44, Math.PI * 0.44); ctx.stroke();
+          // Dancing black flame licks trailing behind crescent
+          ctx.fillStyle = "#09090d";
+          for (let i = -2; i <= 2; i++) {
+            const fy = i * r * 0.34;
+            const flick = Math.sin(time * 24 + i * 1.7) * 7;
+            ctx.beginPath();
+            ctx.moveTo(r * 0.3, fy - 7);
+            ctx.quadraticCurveTo(-r * 0.5, fy + flick, -r * 0.92, fy + flick * 0.6);
+            ctx.quadraticCurveTo(-r * 0.3, fy + 8, r * 0.3, fy + 7);
+            ctx.closePath(); ctx.fill();
+          }
+        }
+        ctx.strokeStyle = "#9333ea";
+        ctx.shadowColor = amaterasu ? "#a855f7" : "#c084fc";
+        ctx.shadowBlur = 22;
+        ctx.lineWidth = r * 0.38;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(-r * 0.52, 0, r * 1.1, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
+        ctx.strokeStyle = "#f5e9ff";
+        ctx.lineWidth = r * 0.14;
+        ctx.beginPath(); ctx.arc(-r * 0.48, 0, r * 1.06, -Math.PI * 0.38, Math.PI * 0.38); ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "water_rasengan") {
+        // Swirling translucent aqua-cyan & white pressurized water vortex spiral (Naruto Base Form water rasengan.jpg)
+        const r = p.radius * 1.15;
+        const g = ctx.createRadialGradient(0, 0, r * 0.14, 0, 0, r * 1.72);
+        g.addColorStop(0, "rgba(255,255,255,0.94)");
+        g.addColorStop(0.36, "rgba(103,232,249,0.78)");
+        g.addColorStop(0.7, "rgba(6,182,212,0.42)");
+        g.addColorStop(1, "rgba(6,182,212,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.72, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(time * 22);
+        for (let i = 0; i < 6; i++) {
+          ctx.save();
+          ctx.rotate(i * (Math.PI / 3));
+          ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.9)" : "rgba(103,232,249,0.82)";
+          ctx.lineWidth = Math.max(2.2, r * 0.11);
+          ctx.beginPath();
+          ctx.moveTo(r * 0.18, 0);
+          ctx.quadraticCurveTo(r * 0.72, -r * 0.58, r * 1.38, -r * 0.14);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
       if (p.style === "fire_cone") {
         const dir = Math.sign(p.vx) || 1;
         ctx.scale(dir, 1);
@@ -1550,6 +1650,11 @@ window.Renderer = (() => {
   function drawEffect(ctx, fx) {
     ctx.save();
     const p = 1 - fx.life / fx.maxLife;
+    if (fx.kind === "sky_lightning" && window.SasukeRig?.drawSkyLightningBolt) {
+      window.SasukeRig.drawSkyLightningBolt(ctx, fx.x, fx.yTop ?? 0, fx.yBottom ?? GROUND_Y, fx.maxLife - fx.life, 1 - p);
+      ctx.restore();
+      return;
+    }
     if (fx.kind === "wind_vortex") {
       const r = lerp(22, fx.radius, Math.pow(p, 0.52));
       ctx.globalAlpha = (1 - p) * 0.9;
