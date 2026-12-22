@@ -2,6 +2,8 @@
 
 [Existing commands and paths](CHARACTER_CREATION_SYSTEM.md) · [Visual requirements](CHARACTER_VISUAL_SYSTEM.md) · [Animation](ANIMATION_SYSTEM_PLAN.md) · [Cinematics](CINEMATIC_ATTACK_ENGINE.md)
 
+Current combat authoring must check both free normals, the allowed branches, tap and swipe variants of Signature, and Final in every stage. See [the shared rules](COMBAT_FOUNDATION.md) and [schema](pipeline/SCHEMA.md). Keep previously equipped moves accessible through the existing slots.
+
 Keep schema v2 readable. The following is a proposed extension, not a description of current validator coverage. Build the reusable runtime capabilities in Phases 5–8 before locking the authoring format. Do not finalize the five founders until this production process passes.
 
 ## From concept to release

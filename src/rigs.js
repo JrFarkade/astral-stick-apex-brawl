@@ -65,6 +65,19 @@ window.FighterRigs = (() => {
         p[side+"FootX"]*=.6; p[side+"KneeX"]*=.6; p[side+"HandX"]*=.68;
       }
     }
+    if (stage && f.state==="run") {
+      p.shoulderX += stage*4; p.headX += stage*5;
+      p.lHandX -= 11*stage; p.rHandY -= 7*stage;
+    }
+    if (stage && f.state==="block") {
+      p.hipY += stage*3; p.lFootX -= 6*stage;
+      p.lHandX += 6*stage; p.rHandY -= 4*stage;
+    }
+    if (f.state==="speed") {
+      p.lHandX = -60-stage*8; p.rHandX = -47;
+      p.lElbowX = -22; p.rElbowX = -9;
+      p.rKneeX = 24; p.rFootX = 6;
+    }
     if (f.state==="victory") {
       p.rElbowX=35; p.rElbowY=-111; p.rHandX=10; p.rHandY=-135;
     }
@@ -80,21 +93,24 @@ window.FighterRigs = (() => {
     const drive=shot ? shot.drive : s.extension;
     const hand=move.pose==="hook" || s.beat%2 ? "l" : "r";
     const back=hand==="r" ? "l" : "r";
-    const crouch=move.pose==="rise" ? 14*(1-drive) : 0;
-    p.hipX=0; p.hipY=-47+crouch*.5;
-    p.shoulderX=-5+drive*24; p.shoulderY=-84+crouch;
+    const loaded=move.pose==="coil";
+    const wind=loaded ? Math.sin(Math.PI * Math.min(1,age/move.startup)) : 0;
+    const crouch=loaded ? 22*wind : move.pose==="rise" ? 14*(1-drive) : 0;
+    p.hipX=drive*5-wind*6; p.hipY=-47+crouch*.5;
+    p.shoulderX=-5+drive*(24+stage*2)-wind*9; p.shoulderY=-84+crouch;
     p.headX=p.shoulderX+2; p.headY=p.shoulderY-24;
     p.lKneeX=-17; p.rKneeX=22; p.lKneeY=p.rKneeY=-23;
-    p.lFootX=-31; p.rFootX=29; p.lFootY=p.rFootY=0;
+    p.lFootX=-31-6*wind; p.rFootX=29+stage*3; p.lFootY=p.rFootY=0;
+    p.rKneeX+=8*drive; p.lKneeY+=wind*8;
     if(f.y<598 && !shot && !f.preview) { p.lFootY=-16; p.rKneeY=-36; p.rFootY=-11; }
     p[back+"HandX"]=13-38*drive; p[back+"HandY"]=-70;
     p[back+"ElbowX"]=-20; p[back+"ElbowY"]=-63;
-    const coil=shot ? -33-shot.pull*55 : -26;
+    const coil=shot ? -33-shot.pull*55 : -26-wind*(55+stage*8);
     const ready=move.pose==="flurry" ? 0 : Math.max(0,1-age/.065);
     const recover=Math.min(1,Math.max(0,(age-move.startup-(move.cinematic ? .065:move.active))/.2));
     const rest=coil+(32-coil)*Math.max(ready,recover);
     const x=shot ? coil*(1-drive)+195*drive : rest*(1-drive)+s.x;
-    const y=shot ? -65 : -63+(s.height+63)*drive;
+    const y=shot ? -65 : -63+(s.height+63)*drive+wind*28;
     p[hand+"HandX"]=x; p[hand+"HandY"]=y;
     p[hand+"ElbowX"]=(x+p.shoulderX)/2-16*(1-drive);
     p[hand+"ElbowY"]=(y+p.shoulderY)/2+(move.pose==="hook" ? -18:15)*(1-drive);
@@ -197,6 +213,16 @@ window.FighterRigs = (() => {
       const hard=stage===2 || power>.32;
       const size= (stage===2 ? 1.42:1)+(active ? power*(f.shotPose ? 2.4:1.05) : 0);
       const start=sx+(side==="l"?-6:6);
+      if(active && strike.move.pose==="coil") {
+        const glow=stage===2 ? "#ff495e" : "#ffd778";
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(time*16);
+        ctx.beginPath();
+        ctx.arc(0,0,11*size,.2,4.8);
+        ctx.strokeStyle=glow; ctx.lineWidth=2.4; ctx.stroke();
+        ctx.restore();
+      }
       if(active && strike.drive>.25) {
         for(let i=-1;i<=1;i+=2){
           line(start,sy+i*8,x-10,y+i*9,1.8,"#ffe0aa96");

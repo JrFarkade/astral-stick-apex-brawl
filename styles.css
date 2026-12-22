@@ -229,7 +229,7 @@ body {
 
 .energy-wrap {
   flex: 1;
-  height: 11px;
+  height: 15px;
   transform: skewX(-16deg);
 }
 
@@ -252,9 +252,13 @@ body {
   top: 50%;
   left: 7px;
   transform: translateY(-50%) skewX(16deg);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 900;
-  letter-spacing: 0.1em;
+  letter-spacing: .035em;
+  white-space: nowrap;
+  padding: 0 3px;
+  background: rgba(1, 9, 22, .66);
+  border-radius: 3px;
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
   z-index: 2;
@@ -289,7 +293,7 @@ body {
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  flex-wrap: wrap;
+  width: max-content;
   justify-content: center;
   gap: 8px 12px;
   max-width: 94%;
@@ -573,11 +577,11 @@ body {
 /* Touch Controls — 1 Virtual Joystick + 7 Circular Action Buttons */
 .touch-controls {
   position: absolute;
-  inset: auto 0 12px 0;
+  inset: auto 0 max(16px, env(safe-area-inset-bottom)) 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 0 20px;
+  padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
   pointer-events: none;
 }
 
@@ -665,7 +669,8 @@ body {
   border-radius: 99px;
   background: rgba(8, 12, 22, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.3);
-  font-size: 8px;
+  font-size: 10px;
+  white-space: nowrap;
   font-weight: 900;
   letter-spacing: 0.06em;
   color: #fde047;
@@ -687,7 +692,7 @@ body {
   background: #0b1120;
   border: 1.5px solid rgba(255, 255, 255, 0.5);
   color: #fde047;
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -715,7 +720,7 @@ body {
 
 .t-circ.on-cd,
 .t-circ.no-en {
-  opacity: 0.48;
+  opacity: .73;
   filter: grayscale(0.4);
 }
 
@@ -730,13 +735,44 @@ body {
   position: absolute;
 }
 
-/* Exact 6 right-side buttons fanned cleanly around HIT */
-.t-atk { width: 84px; height: 84px; right: 0; bottom: 0; border-color: #cbd5e1; }
-.t-blk { width: 58px; height: 58px; right: 96px; bottom: 2px; border-color: #3b82f6; }
-.t-sp1 { width: 58px; height: 58px; right: 162px; bottom: 16px; border-color: #22c55e; }
-.t-sp2 { width: 58px; height: 58px; right: 138px; bottom: 84px; border-color: #3b82f6; }
-.t-sp3 { width: 60px; height: 60px; right: 76px; bottom: 122px; border-color: #f59e0b; }
-.t-ult { width: 64px; height: 64px; right: 2px; bottom: 100px; border-color: #ef4444; }
+.t-atk { width: 76px; height: 76px; right: 0; bottom: 0; }
+.t-blk { width: 60px; height: 60px; right: 91px; bottom: 0; }
+.t-speed { width: 56px; height: 56px; right: 166px; bottom: 16px; }
+.t-heavy { width: 62px; height: 62px; right: 10px; bottom: 94px; }
+.t-signature { width: 62px; height: 62px; right: 92px; bottom: 86px; }
+.t-ult { width: 60px; height: 60px; right: 166px; bottom: 102px; }
+.t-circ { border-color: var(--btn-color); }
+.t-circ.ready { box-shadow: 0 0 10px var(--btn-glow); }
+.t-circ.evolve-ready { border-color: #7affc3; box-shadow: 0 0 14px #2fe499aa; }
+.evolve-ready .t-cost, .evolve-ready .act-cost { color: #7affc3; }
+.t-circ.on-cd { opacity: .85; }
+.t-circ .t-icon svg { max-width: 100%; }
+.t-circ, .hero-act-btn { -webkit-tap-highlight-color: transparent; user-select: none; touch-action: none; }
+.t-circ.no-en .t-icon { opacity: .57; }
+.t-circ .t-cost, .t-circ .t-sub { z-index: 1; }
+.t-circ.no-en .t-cost { color: #ffb4ad; }
+.t-signature.no-en { opacity: .74; }
+#variant-guide {
+  position: absolute; bottom: 176px; right: max(20px, env(safe-area-inset-right));
+  white-space: pre-line; font-size: 12px; font-weight: 800; line-height: 1.5;
+  color: white; padding: 6px 10px; border-radius: 10px; background: #0b1120ed;
+}
+.hud-corner-controls { z-index: 2; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch-left { gap: 10px; }
+  .touch-joystick { width: 98px; height: 98px; }
+  .training-bar { top: 105px; bottom: auto; gap: 4px; padding: 4px; }
+  .training-bar > span { display: none; }
+  .training-bar .chip-btn { padding: 6px 9px; }
+  #hud .hero-action-bar { bottom: 94px; }
+}
+@media (max-width: 690px) and (orientation: landscape) {
+  .hud-corner-controls { left: 42%; }
+  .hud-corner-controls { gap: 5px; }
+  .mini-label { font-size: 9px; }
+  #variant-guide { bottom: 154px; font-size: 10px; }
+  .touch-right { transform-origin: bottom right; transform: scale(.87); }
+}
 
 .hero-act-btn {
   position: relative;
@@ -752,9 +788,6 @@ body {
   font-size: 11px;
   font-weight: 900;
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
   align-items: center;
   justify-content: center;
 }
@@ -1107,7 +1140,8 @@ body {
 /* Dynamic Hero Action Bar */
 .hero-action-bar {
   position: absolute;
-  bottom: 84px;
+  width: min(95vw, 940px);
+  bottom: 96px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1163,7 +1197,7 @@ body {
 }
 
 .hero-act-btn .act-name {
-  font-size: 9.2px;
+  font-size: 10.5px;
   font-weight: 900;
   letter-spacing: 0.03em;
   white-space: normal;
@@ -1176,7 +1210,7 @@ body {
 }
 
 .hero-act-btn .act-cost {
-  font-size: 8.5px;
+  font-size: 9px;
   color: #cbd5e1;
   font-weight: 700;
   white-space: nowrap;

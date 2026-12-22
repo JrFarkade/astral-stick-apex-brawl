@@ -22,6 +22,35 @@
   },
   "rig": "straw_hat",
   "elastic": true,
+  "normals": {
+    "heavyStep": 2,
+    "routes": [
+      ["attack", "heavy"],
+      ["attack", "heavy"],
+      []
+    ],
+    "aiHeavy": 0.28,
+    "heavy": {
+      "name": "Coil Driver",
+      "pose": "coil",
+      "icon": "winch",
+      "startup": 0.21,
+      "active": 0.09,
+      "recovery": 0.32,
+      "reach": 205,
+      "dmg": 66,
+      "kbX": 205,
+      "kbY": -445,
+      "haki": 0.42,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          { "wave": "triangle", "f1": 340, "f2": 85, "dur": 0.16, "vol": 0.1 },
+          { "wave": "sine", "f1": 110, "f2": 650, "dur": 0.08, "delay": 0.15, "vol": 0.13 }
+        ]
+      }
+    }
+  },
   "normalIcon": "spring",
   "colors": {
     "body": "#ffb674",
@@ -174,8 +203,18 @@
         "streaks": 7
       },
       "moveOverrides": {
+        "tap0": { "startup": 0.065 },
+        "tap1": { "recovery": 0.095 },
+        "heavy": { "startup": 0.175, "kbY": -515 },
         "jetline": {
-          "startup": 0.085
+          "startup": 0.085,
+          "sfx": {
+            "status": "synthesized_recipe",
+            "recipe": [
+              { "wave": "triangle", "f1": 280, "f2": 1150, "dur": 0.08, "vol": 0.13 },
+              { "type": "noise", "freq": 4600, "dur": 0.13, "vol": 0.09 }
+            ]
+          }
         },
         "winch": {
           "kbY": -605
@@ -235,8 +274,20 @@
         "streaks": 10
       },
       "moveOverrides": {
+        "tap0": { "reach": 160, "haki": 0.38 },
+        "tap1": { "reach": 195, "haki": 0.43 },
+        "heavy": { "reach": 248, "kbX": 365, "guardDmg": 26, "haki": 0.76 },
         "jetline": {
-          "reach": 390
+          "reach": 390,
+          "haki": 0.66,
+          "sfx": {
+            "status": "synthesized_recipe",
+            "recipe": [
+              { "wave": "triangle", "f1": 195, "f2": 720, "dur": 0.12, "vol": 0.13 },
+              { "wave": "sine", "f1": 130, "f2": 42, "delay": 0.07, "dur": 0.22, "vol": 0.15 },
+              { "type": "noise", "freq": 2100, "dur": 0.12, "vol": 0.08 }
+            ]
+          }
         },
         "winch": {
           "kbY": -650

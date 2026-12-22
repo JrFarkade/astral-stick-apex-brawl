@@ -14,7 +14,8 @@ window.Techniques = (() => {
     const back = ease((age - active) / (multi ? .082 : Math.min(.19, move.recovery)));
     const extension = out * (1 - back);
     const rise = move.pose === "rise";
-    const lift = rise ? 34 - 105 * ease((age + wind * .35) / (active + wind * .35)) : 0;
+    const lift = move.pose === "coil" ? 17 - 70 * ease(age / active)
+      : rise ? 34 - 105 * ease((age + wind * .35) / (active + wind * .35)) : 0;
     const height = (move.hitY || -68) + lift + (multi ? [-13, 8, -6, 0][beat % 4] : 0);
     return { beat, live, extension, height, x: Math.min(move.reach, limit) * extension };
   }
@@ -66,6 +67,19 @@ window.Techniques = (() => {
     ctx.scale(face,1);
     ctx.translate(phase*9*Math.sin(t*13),phase*7*Math.cos(t*7));
     // Graphic sun disc, converging pressure lines and negative space around faces.
+    const stage = actor.stage || 0;
+    if (stage) {
+      ctx.strokeStyle = stage === 1 ? "#fff4dcad" : "#ff4355";
+      ctx.lineWidth = stage === 1 ? 6 : 4;
+      for (let i=0;i<5;i++) {
+        ctx.beginPath();
+        const y = 110-i*52;
+        ctx.moveTo(-460,y);
+        if (stage === 1) ctx.bezierCurveTo(-190,y-70,60,y+50,410,y-45);
+        else for (let j=1;j<=16;j++) ctx.lineTo(-460+55*j,y+Math.sin(j*11+i+t*.7)*23);
+        ctx.stroke();
+      }
+    }
     ctx.fillStyle="#ff9c40";
     ctx.beginPath();ctx.arc(138,-10,107+35*pull,0,Math.PI*2);ctx.fill();
     for(let i=0;i<56;i++){

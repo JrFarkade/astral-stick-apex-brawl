@@ -111,14 +111,10 @@
       <!-- Subtle Desktop Key Hints -->
       <div id="key-hints" class="key-hints">
         <span><b>WASD</b> Move</span>
-        <span><b>Q</b> Charge</span>
-        <span><b>E</b> Block</span>
-        <span><b>Shift</b> Dash</span>
-        <span><b>LMB/Z</b> Hit <em>(0)</em></span>
-        <span><b>RMB/R</b> ATK 1</span>
-        <span><b>C</b> ATK 2</span>
-        <span><b>Space</b> ATK 3</span>
-        <span><b>F</b> Ult</span>
+        <span><b>Shift</b> Quick dodge</span>
+        <span><b>LMB</b> Normal 1</span>
+        <span><b>RMB</b> Signature</span>
+        <span><b>C / Space</b> Variants</span>
         <span><b>T</b> Evolve</span>
       </div>
 
@@ -151,49 +147,14 @@
       <!-- Touch Controls: 1 Movement Joystick + EXACTLY 7 Action Buttons -->
       <div id="touch-controls" class="touch-controls hidden">
         <div class="touch-left">
-          <button class="t-circ t-power" data-action="charge" data-role="stamina" title="Hold to Charge Stamina/Energy">
-            <span class="t-icon" id="t-ico-stamina"></span>
-            <span class="t-sub">STAM</span>
-          </button>
+          <div id="stamina-slot"></div>
           <div class="touch-joystick" id="touch-joystick" aria-label="Movement Joystick">
             <div class="joy-base"></div>
             <div class="joy-knob" id="joy-knob"></div>
           </div>
         </div>
-        <div class="touch-right">
-          <button class="t-circ t-ult" data-action="ult" data-role="atk4" title="ATK 4 — Ultimate">
-            <span class="t-icon" id="t-ico-atk4"></span>
-            <span class="t-cost" id="t-cost-atk4">80</span>
-            <span class="t-cd hidden" id="t-cd-atk4"></span>
-            <span class="t-sub">ATK 4</span>
-          </button>
-          <button class="t-circ t-sp3" data-action="special3" data-role="atk3" title="ATK 3 — Powerful">
-            <span class="t-icon" id="t-ico-atk3"></span>
-            <span class="t-cost" id="t-cost-atk3">55</span>
-            <span class="t-cd hidden" id="t-cd-atk3"></span>
-            <span class="t-sub">ATK 3</span>
-          </button>
-          <button class="t-circ t-sp2" data-action="special2" data-role="atk2" title="ATK 2 — Stronger">
-            <span class="t-icon" id="t-ico-atk2"></span>
-            <span class="t-cost" id="t-cost-atk2">35</span>
-            <span class="t-cd hidden" id="t-cd-atk2"></span>
-            <span class="t-sub">ATK 2</span>
-          </button>
-          <button class="t-circ t-sp1" data-action="special" data-role="atk1" title="ATK 1 — Special">
-            <span class="t-icon" id="t-ico-atk1"></span>
-            <span class="t-cost" id="t-cost-atk1">20</span>
-            <span class="t-cd hidden" id="t-cd-atk1"></span>
-            <span class="t-sub">ATK 1</span>
-          </button>
-          <button class="t-circ t-blk" data-action="block" data-role="block" title="Block / Parry">
-            <span class="t-icon" id="t-ico-block"></span>
-            <span class="t-sub">BLOCK</span>
-          </button>
-          <button class="t-circ t-atk" data-action="attack" data-role="hit" title="Normal Attack / Combo">
-            <span class="t-icon" id="t-ico-hit"></span>
-            <span class="t-sub">HIT</span>
-          </button>
-        </div>
+        <div class="touch-right" id="attack-slots"></div>
+        <div id="variant-guide" class="hidden"></div>
       </div>
     </div>
 
@@ -393,13 +354,13 @@
             <ul>
               <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move / Jump / Diagonal / Fast-fall</li>
               <li><kbd>Q</kbd> Hold to Charge Stamina / Energy</li>
-              <li><kbd>E</kbd> Block / Parry (hold to guard)</li>
-              <li><kbd>Shift</kbd> Blink Dash / Dodge (i-frames)</li>
-              <li><kbd>Left Click</kbd> / <kbd>Z</kbd> Normal Attack / Combo (0 EN)</li>
-              <li><kbd>Right Click</kbd> / <kbd>R</kbd> ATK 1</li>
-              <li><kbd>C</kbd> ATK 2 (if equipped)</li>
-              <li><kbd>Space</kbd> ATK 3 (if equipped)</li>
-              <li><kbd>F</kbd> Ultimate ATK 4</li>
+              <li><kbd>E</kbd> Tap to dodge, hold to guard. Parry within 170 ms.</li>
+              <li><kbd>Shift</kbd> Immediate dodge <kbd>B</kbd> Speed approach</li>
+              <li><kbd>Left Click</kbd> / <kbd>Z</kbd> Normal 1 · rapid chain</li>
+              <li><kbd>X</kbd> Normal 2 · committed finisher</li>
+              <li><kbd>Right Click</kbd> / <kbd>R</kbd> Signature</li>
+              <li><kbd>C</kbd><kbd>Space</kbd> Specials 2 / 3 if equipped</li>
+              <li><kbd>F</kbd> Final</li>
               <li><kbd>T</kbd> Evolve (Awakened 50 / Apex 85)</li>
             </ul>
           </div>
@@ -407,17 +368,17 @@
             <h3 class="p2-accent">Player 2 (2P Local)</h3>
             <ul>
               <li><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> Move / Jump / Fast-fall</li>
-              <li><kbd>J</kbd> Melee Combo (tap 3–4×)</li>
-              <li><kbd>K</kbd> Guard / Block</li>
-              <li><kbd>L</kbd> Blink Dash (i-frames)</li>
-              <li><kbd>U</kbd> Hold to Charge Energy</li>
-              <li><kbd>I</kbd><kbd>Y</kbd><kbd>N</kbd> ATK 1 / 2 / 3 (if equipped)</li>
-              <li><kbd>O</kbd> ATK 4 Ultimate</li>
+              <li><kbd>J</kbd><kbd>H</kbd> Normal 1 / Normal 2</li>
+              <li><kbd>K</kbd> Tap dodge / hold guard</li>
+              <li><kbd>L</kbd> Immediate dodge <kbd>,</kbd> Speed approach</li>
+              <li><kbd>U</kbd> Hold to charge Stamina</li>
+              <li><kbd>I</kbd> Signature <kbd>Y</kbd><kbd>N</kbd> Specials 2 / 3</li>
+              <li><kbd>O</kbd> Final</li>
               <li><kbd>P</kbd> Evolve (Awakened 50 / Apex 85)</li>
             </ul>
           </div>
         </div>
-        <p class="ctrl-tip">Touch: Hold Block and flick the centered stick sideways to dodge. Swipe up from Charge to evolve. Costs vary by fighter. Fire an Ultimate beam into an enemy beam to trigger a <strong>Beam Clash!</strong></p>
+        <p class="ctrl-tip">Swipe Stamina up over 40 px to evolve. Tap Dodge or hold to guard until the shield breaks. Speed closes the gap for 12 EN. Chain free normals 1 → 1 → 2. Tap Signature, swipe it ↑ for special 2 or ← for special 3 when equipped. Final beams can clash.</p>
         <button class="menu-btn primary" id="btn-controls-close">Got It</button>
       </div>
     </div>
@@ -426,6 +387,7 @@
   <script src="src/data.js"></script>
   <script src="src/icons.js"></script>
   <script src="src/registry.js"></script>
+  <script src="src/combat.js"></script>
   <script src="src/fighter-schema.js"></script>
   <script src="src/parts.js"></script>
   <script src="src/characters/index.js"></script>

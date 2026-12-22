@@ -149,7 +149,7 @@ function regression() {
   check(a.state === "hitstun" && b.hp === b.maxHp, "parry");
   start();
   E.setInputKey("KeyK",true); advance(14);
-  b.guard = 1; tap("attack"); advance(10);
+  b.guard = 5; tap("attack"); advance(10); // account for passive guard drain
   check(b.state === "guardbreak" && b.hp < b.maxHp, "guard break");
   start();
   tap("attack"); tap("dash","p2"); advance(10);
@@ -170,10 +170,10 @@ function regression() {
   w.clash.p1Power = 98; tap("attack"); advance();
   check(!w.clash && b.hp < b.maxHp, "clash resolution");
   start("ignis"); a.energy = 40; advance();
-  check(document.querySelector("#p1-energy-lbl").textContent === "ATK 1 READY", "legacy cost");
-  check(document.querySelector('[data-role="atk2"]').disabled, "legacy unavailable");
+  check(document.querySelector("#p1-energy-lbl").textContent === "40 EN · SIGNATURE", "legacy cost");
+  check(!document.querySelector(".t-signature").title.includes("↑"), "legacy unavailable");
   start("kurogami"); advance();
-  check(!document.querySelector('[data-role="atk2"]').disabled, "modern restored");
+  check(document.querySelector(".t-signature").title.includes("↑"), "modern restored");
   start("kurogami","training");
   click('[data-dummy="guard"]'); advance();
   check(b.state === "block", "training guard");

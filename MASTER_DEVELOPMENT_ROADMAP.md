@@ -1,6 +1,10 @@
 # Astral Stick: Apex Brawl — master roadmap
 
-**Phase 4 checkpoint · 2026-12-21.** Phases 1–3 documented. Phase 4 implemented and browser-tested. See [test results and limits](CHANGELOG.md). Next is Phase 5 renderer and animation work. This order supersedes the earlier six-stage proposal.
+**Current checkpoint · 2026-12-22.** Owner-directed [combat foundation A–F](COMBAT_FOUNDATION.md) now connects the Phase 4 engine, Phase 5 motion, Phase 6 move selection and Phase 7 director. The historical milestones below remain the longer-term plan. The four equipped technique slots are retained through Signature gestures and Final.
+
+1. Review Luffy in Training, then Versus. Compare guard timing, vulnerable Speed and Coil Driver punishes across the three forms.
+2. Test physical Android multitouch, thumb reach, timing and frame pacing. Recheck low-height screens and pressure at the arena edges. Tune shared defaults before individual expansion.
+3. After owner review, select one contrasting fighter for dedicated Normal 2, Signature and stage work. Continue to protect legacy kits and defer founder finalization and Android packaging.
 
 ## Current owner-directed work
 

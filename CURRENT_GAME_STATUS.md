@@ -1,5 +1,13 @@
 # Current game status
 
+## Combat foundation · 2026-12-22
+
+[Seven controls and Luffy pilot](COMBAT_FOUNDATION.md) · [Bindings](PROJECT_CONTEXT.md#current-desktop-bindings) · [Test record](CHANGELOG.md)
+
+All 30 fighters use the new action layout and shared eligibility. The current seven are Stamina, Dodge, Speed, Normal 1, Normal 2, Signature and Final. Swipe Stamina up to evolve. Swipe Signature up or left for the other equipped specials. Earlier descriptions of separate special buttons below are historical.
+
+The browser foundation passed regression and emulated touch tests. Luffy is the first detailed tuning proposal. The other 29 have compatible Normal 2 finishers derived from their existing moves. Individual redesign, signature differentiation, cross-roster balance, owner approval and physical Android tests are open. No APK built.
+
 ## Special Effect On/Off toggle · 2026-12-21
 
 Added a persistent **Special Effect: ON / OFF** setting (`localStorage` key `apex_special_effect`, default `ON`) accessible on the Title footer, Pause menu, and bottom HUD `FX` button. When `ON`, `directed_strike` ultimates (`F` / `O`) open the normal fullscreen cinematic window. When `OFF`, no separate window is created: the same ultimate damage, knockback, Doffy cage field, and round KO execute directly on the live arena screen with an on-arena impact burst. Verified in Node simulation and localhost Chrome (`0` console errors, `50/50` requests OK); physical Android touch testing remains open.

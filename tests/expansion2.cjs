@@ -54,8 +54,11 @@ const assert=require("node:assert/strict");
  await touch.locator("#touch-controls [data-action]").first().waitFor({state:"visible"});
  assert.equal(await touch.locator("#touch-controls [data-action]:visible").count(),7);
  await touch.evaluate(()=>{const a=GameEngine.getWorld().fighters[0];a.energy=100;});
- await touch.waitForFunction(()=>!document.querySelector(".t-sp2").disabled);
- await touch.tap(".t-sp2");
+ const sig=await touch.locator(".t-signature").boundingBox();
+ const cdp=await touch.context().newCDPSession(touch);
+ for(const [type,dy] of [["touchStart",0],["touchMove",-56],["touchEnd",0]]){
+   await cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x:sig.x+30,y:sig.y+30+dy,id:1}]});
+ }
  await touch.waitForFunction(()=>GameEngine.getWorld().fields.length>0);
  await touch.close();
  assert.deepEqual(errors,[]);console.log(result);

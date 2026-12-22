@@ -3,6 +3,9 @@ window.GameEngine = (() => {
   const DATA = window.GAME_DATA;
   const { WORLD_WIDTH, WORLD_HEIGHT, GROUND_Y, STAGE_LEFT, STAGE_RIGHT } = DATA;
   const GRAVITY = 1750;
+  const { rules, eligible } = Combat;
+  const guardPress = { p1: null, p2: null };
+  const actionOrder = ["overdrive","dash","speed","ult",...Combat.slots,"heavy","attack"];
 
   let canvas = null;
   let ctx = null;
@@ -17,8 +20,8 @@ window.GameEngine = (() => {
   let callbacks = {};
 
   const inputState = {
-    p1: { left: false, right: false, up: false, down: false, attack: false, block: false, dash: false, charge: false, special: false, special2: false, special3: false, ult: false, overdrive: false },
-    p2: { left: false, right: false, up: false, down: false, attack: false, block: false, dash: false, charge: false, special: false, special2: false, special3: false, ult: false, overdrive: false },
+    p1: { left: false, right: false, up: false, down: false, speed: false, heavy: false, attack: false, block: false, dash: false, charge: false, special: false, special2: false, special3: false, ult: false, overdrive: false },
+    p2: { left: false, right: false, up: false, down: false, speed: false, heavy: false, attack: false, block: false, dash: false, charge: false, special: false, special2: false, special3: false, ult: false, overdrive: false },
   };
   const pressed = {
     p1: {},
@@ -69,6 +72,9 @@ window.GameEngine = (() => {
       invulnTimer: 0,
       flashTimer: 0,
       dashCooldown: 0,
+      speedCooldown: 0,
+      normalKind: "attack",
+      normalPressure: 0,
       jumpsLeft: 2,
       stage: 0,
       overdrive: false,
@@ -122,7 +128,7 @@ window.GameEngine = (() => {
     const isTag = mode === "tag" && Array.isArray(opts.p1Team) && opts.p1Team.length >= 2 && Array.isArray(opts.p2Team) && opts.p2Team.length >= 2;
     const byId = (id, fb) => DATA.FIGHTERS.find((f) => f.id === id) || fb;
     const p1Lead = makeFighter(p1Def, 0, 360, 1, isDemo);
-    const p2Lead = makeFighter(p2Def, 1, 920, -1, isDemo || (mode !== "versus" && mode !== "tag"));
+    const p2Lead = makeFighter(p2Def, 1, 920, -1, isDemo || (mode !== "versus" && (mode !== "tag" || !opts.p2Human)));
     if (typeof opts.p1StartHpRatio === "number" && opts.p1StartHpRatio > 0) {
       p1Lead.hp = Math.max(1, Math.min(p1Lead.maxHp, Math.round(p1Lead.maxHp * opts.p1StartHpRatio)));
       p1Lead.hpGhost = p1Lead.hp;
@@ -173,6 +179,8 @@ window.GameEngine = (() => {
   }
 
   function clearInputs() {
+    callbacks.onResetInputs?.();
+    guardPress.p1 = guardPress.p2 = null;
     stickX = 0;
     for (const f of world?.fighters || []) f.comboBuffer = false;
     for (const side of ["p1", "p2"]) {
@@ -258,10 +266,6 @@ window.GameEngine = (() => {
     }
   }
 
-  function canAct(f) {
-    return f.state === "idle" || f.state === "run" || f.state === "jump" || f.state === "fall" || f.state === "block" || f.state === "charge";
-  }
-
   function resetRound(keepScore = true) {
     clearInputs();
     if (world.clash) callbacks.onClashEnd?.();
@@ -313,13 +317,36 @@ window.GameEngine = (() => {
     world.phaseTimer = 1.25;
     world.hitstop = 0;
     world.screenFlash = 0;
+    Object.assign(world.cam, { x: 640, y: 400, zoom: 1, shake: 0, shakeX: 0, shakeY: 0 });
 
     if (callbacks.onBanner) callbacks.onBanner(`ROUND ${world.round}`, `${p1.def.name} VS ${p2.def.name}`, 1.15);
     window.AudioFX.roundStart();
   }
 
-  function applyDamage(attacker, defender, amount, kbX, kbY, hitstop, guardDmg, heavy = false) {
-    if (defender.state === "ko" || defender.invulnTimer > 0) return false;
+  function guardBreak(f) {
+    f.guard = f.maxGuard * .5;
+    enterState(f, "guardbreak");
+    f.hitstunDuration = .72;
+    spawnRing(f.x, f.y - 66, "#ff476e", 16, 120, .35, 10);
+    spawnText(f.x, f.y - 138, "GUARD BREAK!", "#ff476e", 22);
+    world.cam.zoom = Math.max(world.cam.zoom, 1.22);
+    addShake(12);
+    if (!world.demo) AudioFX.guardBreak();
+  }
+
+  function avoided(f) {
+    if (f.state === "dash" && !f.evaded) {
+      f.evaded = true;
+      spawnText(f.x, f.y - 130, "DODGE", "#82eaff", 19);
+      spawnRing(f.x, f.y - 58, "#82eaff", 18, 68, .2, 4);
+    }
+  }
+
+  function applyDamage(attacker, defender, amount, kbX, kbY, hitstop, guardDmg, heavy = false, normal = false) {
+    if (defender.state === "ko") return false;
+    if (defender.invulnTimer > 0) { avoided(defender); return false; }
+    const held = guardPress[defender.slot ? "p2" : "p1"];
+    if (held) held.used = true;
 
     const ev = getEvo(attacker);
     const atkMul = (ev && ev.statMul && ev.statMul.atk) || (attacker.overdrive ? 1.22 : 1.0);
@@ -330,7 +357,7 @@ window.GameEngine = (() => {
     const blocking = defender.state === "block" && (defender.x - attacker.x) * defender.facing < 0;
     if (blocking) {
       // Parry window: first 0.17s of raising block against non-beam hits
-      if (defender.stateTime < 0.17 && !attacker.beamRef) {
+      if (defender.stateTime < rules.parry && !attacker.beamRef) {
         defender.energy = Math.min(defender.maxEnergy, defender.energy + 15);
         defender.flashTimer = 0.08;
         attacker.vx = -attacker.facing * 240;
@@ -357,16 +384,7 @@ window.GameEngine = (() => {
       spawnText(defender.x, defender.y - 118, "BLOCKED", "#93c5fd", 17);
       if (!world.demo) AudioFX.playRecipe(defender.def.sounds?.block, "block");
 
-      if (defender.guard <= 0) {
-        defender.guard = defender.maxGuard * 0.5;
-        enterState(defender, "guardbreak");
-        defender.hitstunDuration = 0.72;
-        spawnRing(defender.x, defender.y - 66, "#ff476e", 16, 120, 0.35, 10);
-        spawnText(defender.x, defender.y - 138, "GUARD BREAK!", "#ff476e", 22);
-        world.cam.zoom = Math.max(world.cam.zoom, 1.22);
-        addShake(12);
-        if (!world.demo) window.AudioFX.guardBreak();
-      }
+      if (defender.guard <= 0) guardBreak(defender);
       return true;
     }
 
@@ -381,7 +399,9 @@ window.GameEngine = (() => {
     if (!armor) {
       enterState(defender, "hitstun");
       defender.stateTime = 0;
-      defender.hitstunDuration = heavy ? 0.48 : 0.28;
+      // Guarantee an escape after sustained corner pressure, even against rapid restarts.
+      if (normal) defender.normalPressure++;
+      defender.hitstunDuration = normal && defender.normalPressure >= 3 ? .15 : heavy ? .48 : .28;
       defender.vx = Math.sign(defender.x - attacker.x || attacker.facing) * kbX;
       defender.vy = kbY;
     }
@@ -484,20 +504,21 @@ window.GameEngine = (() => {
     AudioFX.playRecipe(loser.def.sounds?.ko, "ko");
   }
 
-  function startAttack(f, opp) {
+  function startAttack(f, opp, action) {
     if (f.state === "attack") {
-      // Generous combo buffering from frame 0
-      if (f.comboStep < f.def.combo.length - 1) f.comboBuffer = true;
+      f.comboBuffer = action;
       return;
     }
-    if (!canAct(f)) return;
     faceOpponent(f, opp);
     f.comboStep = 0;
-    beginComboStep(f);
+    beginComboStep(f, action);
   }
 
-  function beginComboStep(f) {
-    const move = f.def.combo[f.comboStep] || f.def.combo[0];
+  function beginComboStep(f, action) {
+    f.normalKind = action;
+    const heavy = action === "heavy";
+    if (heavy) f.comboStep = f.def.normals?.heavyStep ?? f.def.combo.length - 1;
+    const move = Combat.normal(f.def, f.stage, f.comboStep, heavy);
     enterState(f, "attack");
     // Chained attacks stay in the same state but have independent active windows.
     f.stateTime = 0;
@@ -518,8 +539,7 @@ window.GameEngine = (() => {
   }
 
   function startDash(f, inp) {
-    if (f.dashCooldown > 0) return;
-    if (!canAct(f) && f.state !== "attack") return;
+    f.evaded = false;
     let dx = 0;
     if (inp.left) dx -= 1;
     if (inp.right) dx += 1;
@@ -532,16 +552,43 @@ window.GameEngine = (() => {
     enterState(f, "dash");
     f.vx = dx * f.def.stats.dashSpeed * dashMul;
     f.vy = Math.min(0, f.vy * 0.2);
-    f.invulnTimer = f.def.stats.dashDuration + 0.04;
-    const ovrCd = (f.def.traits && f.def.traits.overdriveDashCooldown) || 0.38;
-    f.dashCooldown = f.overdrive ? ovrCd : 0.42;
+    f.invulnTimer = f.def.stats.dashDuration;
+    f.dashCooldown = f.overdrive ? (f.def.traits?.overdriveDashCooldown || .38) : rules.dodgeCooldown;
     spawnRing(f.x, f.y - 54, col.primary, 10, 56, 0.22, 5);
     if (f.y >= GROUND_Y - 4) spawnDust(f.x, GROUND_Y, dx, 6);
     if (!world.demo) AudioFX.playRecipe(f.def.sounds?.dash, "dash");
   }
 
+  function startSpeed(f, opp) {
+    faceOpponent(f, opp);
+    f.energy -= rules.speedCost;
+    f.speedCooldown = rules.speedCooldown;
+    f.vx = 0;
+    enterState(f, "speed");
+    spawnRing(f.x, f.y - 55, getCols(f).secondary, 10, 54, .14, 4);
+    if (!world.demo) AudioFX.playRecipe(f.def.sounds?.dash, "dash");
+  }
+
+  // Resolve both approaches together after normal motion, before any contact check.
+  function approach(a, b, dt) {
+    if (a.state !== "speed" && b.state !== "speed") return;
+    const room = Math.max(0, Math.abs(a.x - b.x) - rules.spacing);
+    const share = room / (a.state === b.state ? 2 : 1);
+    for (const f of [a, b]) {
+      if (f.state !== "speed") continue;
+      const opp = f === a ? b : a;
+      const rate = rules.speedRate * (getEvo(f)?.statMul?.dash || 1);
+      const distance = Math.min(share, dt * rate);
+      if ((opp.x - f.x) * f.facing > 0) f.x += f.facing * distance;
+      if (distance >= share || f.stateTime + dt >= rules.speedDuration ||
+          (opp.x - f.x) * f.facing <= 0) {
+        enterState(f, f.y < GROUND_Y ? "fall" : "idle");
+        if (f.y >= GROUND_Y) spawnDust(f.x, f.y, f.facing, 3);
+      }
+    }
+  }
+
   function toggleOverdrive(f) {
-    if (!canAct(f)) return;
     const evs = f.def.evolutions || [];
     const maxStage = Math.max(0, evs.length - 1);
     const nextStage = f.stage + 1;
@@ -573,24 +620,14 @@ window.GameEngine = (() => {
       }
       return;
     }
-
-    if (f.stage > 0) {
-      f.stage = 0;
-      f.overdrive = false;
-      spawnText(f.x, f.y - 130, "BASE FORM", "#cbd5e1", 16);
-    }
   }
 
   function startSpecial(f, opp, slotIndex = 0) {
     const reg = getReg();
     const sp = reg ? reg.getSpecial(f.def, slotIndex, f.stage || 0) : (slotIndex === 0 ? f.def.special : null);
-    if (!sp || f.energy < sp.cost) return;
-    if (f.specialCooldowns && f.specialCooldowns[slotIndex] > 0) return;
-    if (!canAct(f) && f.state !== "attack") return;
     faceOpponent(f, opp);
     f.energy -= sp.cost;
-    const defaultCds = [0.6, 1.4, 2.8];
-    if (f.specialCooldowns) f.specialCooldowns[slotIndex] = sp.cooldown ?? defaultCds[slotIndex] ?? 1.0;
+    f.specialCooldowns[slotIndex] = sp.cooldown ?? rules.specialCooldowns[slotIndex];
     f.strikeBeat = -1;
     f.soundedBeat = -1;
     f.strikeLimit = null;
@@ -745,12 +782,9 @@ window.GameEngine = (() => {
   function startUlt(f, opp) {
     const reg = getReg();
     const ult = reg ? reg.getUlt(f.def, f.stage || 0) : f.def.ult;
-    if (!ult || f.energy < ult.cost) return;
-    if ((f.ultCooldown || 0) > 0) return;
-    if (!canAct(f) && f.state !== "attack") return;
     faceOpponent(f, opp);
     f.energy -= ult.cost;
-    f.ultCooldown = ult.cooldown ?? 5.0;
+    f.ultCooldown = ult.cooldown ?? rules.finalCooldown;
     f.activeUltDef = ult;
     f.strikeLimit = null;
     if (ult.type === "directed_strike" && !world.demo) AudioFX.playRecipe(ult.sfx);
@@ -877,7 +911,7 @@ window.GameEngine = (() => {
     f.clashDelay = null;
     // Roll once per reaction interval instead of flickering guard on every tick.
     const aiUlt = getReg().getUlt(f.def, f.stage);
-    const canUlt = aiUlt && f.energy >= aiUlt.cost && f.ultCooldown <= 0;
+    const canUlt = eligible(f, opp, "ult");
     const incomingProj = world.projectiles.some((p) => p.owner !== f.slot && Math.abs(p.x - f.x) < 220 && Math.abs(p.y - (f.y - 68)) < 90);
     const incomingBeam = world.beams.some((b) => b.owner !== f.slot && Math.abs(b.y - (f.y - 68)) < 110);
     f.threatDelay = Math.max(0, (f.threatDelay || 0) - dt);
@@ -903,10 +937,10 @@ window.GameEngine = (() => {
     if (f.aiTimer <= 0) {
       f.aiTimer = diff.reactRate * (0.65 + Math.random() * 0.75);
       const r = Math.random();
-      const available = f.def.specials.map((_, i) => i).filter(i =>
-        f.specialCooldowns[i] <= 0 && getReg().getSpecial(f.def, i, f.stage).cost <= f.energy);
-      if (f.energy >= 50 && !f.overdrive && r < 0.14 * diff.aggression) {
+      const available = f.def.specials.map((_, i) => i).filter(i => eligible(f, opp, Combat.slots[i]));
+      if (eligible(f, opp, "overdrive") && r < .14 * diff.aggression) {
         out.overdrive = true;
+        return out;
       }
       const plan=f.def.traits?.combatPlan;
       const planned=plan ? available.filter(i=>{
@@ -930,7 +964,7 @@ window.GameEngine = (() => {
         f.aiSlot = available[Math.floor(Math.random() * available.length)];
         f.aiAction = "special";
       } else if (dist < 110 && opp.state === "attack" && r < diff.blockChance) {
-        f.aiAction = "block";
+        f.aiAction = r < diff.blockChance * .35 && eligible(f, opp, "dash") ? "dodge" : "block";
       } else if (plan && dist < plan.spacing*.7 && r < .45) {
         f.aiAction="retreat";
       } else if (dist < 115) {
@@ -944,17 +978,24 @@ window.GameEngine = (() => {
       if (dirToOpp > 0) out.right = true;
       else out.left = true;
       if (dist > 160 && dist < 320 && Math.random() < 0.025) out.up = true;
-    } else if (f.aiAction === "dash_in") {
-      if (dirToOpp > 0) out.right = true;
-      else out.left = true;
+    } else if (f.aiAction === "dodge") {
+      out.left = dirToOpp > 0;
+      out.right = !out.left;
       out.dash = true;
+      f.aiAction = "approach";
+    } else if (f.aiAction === "dash_in") {
+      if (eligible(f, opp, "speed")) out.speed = true;
+      else out.dash = true;
       f.aiAction = "combo";
     } else if (f.aiAction === "combo") {
       if (dist > 95) {
         if (dirToOpp > 0) out.right = true;
         else out.left = true;
       }
-      if (dist < 120 && Math.random() < diff.comboFollow) out.attack = true;
+      if (dist < 120 && Math.random() < diff.comboFollow) {
+        if (Math.random() < (f.def.normals?.aiHeavy ?? .24)) out.heavy = true;
+        else out.attack = true;
+      }
     } else if (f.aiAction === "special") {
       const pick = f.aiSlot;
       if (pick === 1) out.special2 = true;
@@ -979,6 +1020,8 @@ window.GameEngine = (() => {
   function updateFighter(f, opp, inp, edge, dt) {
     f.stateTime += dt;
     f.dashCooldown = Math.max(0, f.dashCooldown - dt);
+    f.speedCooldown = Math.max(0, f.speedCooldown - dt);
+    if (f.state !== "hitstun") f.normalPressure = 0;
     if (f.specialCooldowns) {
       for (let ci = 0; ci < f.specialCooldowns.length; ci++) {
         if (f.specialCooldowns[ci] > 0) f.specialCooldowns[ci] = Math.max(0, f.specialCooldowns[ci] - dt);
@@ -997,20 +1040,15 @@ window.GameEngine = (() => {
       }
     }
 
-    if (f.state !== "block") {
-      f.guard = Math.min(f.maxGuard, f.guard + dt * 11);
+    if (f.state === "block") {
+      f.guard = Math.max(0, f.guard - dt * rules.guardDrain);
+      if (!f.guard) guardBreak(f);
+    } else if (f.state !== "guardbreak") {
+      f.guard = Math.min(f.maxGuard, f.guard + dt * rules.guardRegen);
     }
 
-    if (f.stage > 0 && world.mode !== "training") {
-      const ev = getEvo(f);
-      const drain = (ev && ev.drainRate) || 7.5;
-      f.energy -= dt * drain;
-      if (f.energy <= 0) {
-        f.energy = 0;
-        f.stage = 0;
-        f.overdrive = false;
-      }
-    }
+    // Check the displayed EN threshold before charging this frame's upkeep.
+    const upkeep = f.stage && world.mode !== "training" ? dt * (getEvo(f)?.drainRate ?? 7.5) : 0;
     if (world.mode === "training" && f.slot === 0) {
       f.energy = Math.min(f.maxEnergy, f.energy + dt * 25);
       f.hp = f.maxHp;
@@ -1022,9 +1060,10 @@ window.GameEngine = (() => {
     const active = world.phase === "fighting";
 
     // Dash afterimages
-    if (f.state === "dash" || (f.overdrive && Math.abs(f.vx) > 360 && Math.random() < 0.35)) {
+    if (f.state === "speed" || (f.state === "dash" && f.invulnTimer > 0) ||
+        (f.overdrive && Math.abs(f.vx) > 360 && Math.random() < 0.35)) {
       world.afterimages.push({
-        def: f.def,
+        def: f.def, stage: f.stage, overdrive: f.overdrive, stateTime: f.stateTime, vx: f.vx,
         slot: f.slot,
         x: f.x,
         y: f.y,
@@ -1033,19 +1072,32 @@ window.GameEngine = (() => {
         pose: window.Renderer.getPose(f, world.time),
         alpha: 0.42,
       });
-      if (f.state === "dash" && Math.random() < 0.65) {
+      if ((f.state === "dash" || f.state === "speed") && Math.random() < 0.65) {
         world.effects.push({ kind: "spark", x: f.x - f.facing * 20, y: f.y - 40 - Math.random() * 52, vx: -f.facing * 320, vy: 0, len: 26, color: f.def.colors.secondary, life: 0.14, maxLife: 0.14 });
       }
     }
 
     if (active && !world.clash) {
-      if (edge.overdrive) toggleOverdrive(f);
-      if (edge.dash) startDash(f, inp);
-      if (edge.ult) startUlt(f, opp);
-      if (edge.special) startSpecial(f, opp, 0);
-      if (edge.special2) startSpecial(f, opp, 1);
-      if (edge.special3) startSpecial(f, opp, 2);
-      if (edge.attack) startAttack(f, opp);
+      for (const action of actionOrder) {
+        if (!edge[action] || !eligible(f, opp, action)) continue;
+        const press = guardPress[f.slot ? "p2" : "p1"];
+        if (press) press.used = true;
+        if (action === "overdrive") toggleOverdrive(f);
+        else if (action === "dash") startDash(f, inp);
+        else if (action === "speed") startSpeed(f, opp);
+        else if (action === "ult") startUlt(f, opp);
+        else if (action === "attack" || action === "heavy") startAttack(f, opp, action);
+        else startSpecial(f, opp, Combat.slots.indexOf(action));
+        break;
+      }
+    }
+
+    if (upkeep > 0) {
+      f.energy = Math.max(0, f.energy - upkeep);
+      if (!f.energy) {
+        f.stage = 0;
+        f.overdrive = false;
+      }
     }
 
     // State-specific logic
@@ -1053,16 +1105,18 @@ window.GameEngine = (() => {
       const m = f.activeMove;
       f.vx *= Math.pow(0.06, dt);
       if (f.stateTime >= m.startup + m.active + m.recovery) {
-        if (f.comboBuffer && f.comboStep < f.def.combo.length - 1) {
+        if (f.comboBuffer) {
           f.comboStep += 1;
-          beginComboStep(f);
+          beginComboStep(f, f.comboBuffer);
         } else {
           enterState(f, f.y < GROUND_Y ? "fall" : "idle");
         }
       }
+    } else if (f.state === "speed") {
+      f.vx = 0; // approach() owns horizontal motion.
     } else if (f.state === "dash") {
-      if (f.stateTime >= f.def.stats.dashDuration) {
-        f.vx *= 0.45;
+      if (f.stateTime >= f.def.stats.dashDuration) f.vx = 0;
+      if (f.stateTime >= f.def.stats.dashDuration + rules.dodgeRecovery) {
         enterState(f, f.y < GROUND_Y ? "fall" : "idle");
       }
     } else if (f.state === "transform") {
@@ -1110,15 +1164,15 @@ window.GameEngine = (() => {
       f.vx *= Math.pow(0.25, dt);
     } else if (active && !world.clash) {
       // Controllable states
-      if ((inp.block || edge.block) && f.y >= GROUND_Y - 2) {
+      if (inp.block && eligible(f, opp, "block")) {
         faceOpponent(f, opp);
         f.vx *= Math.exp(-24 * dt);
         enterState(f, "block");
-      } else if (inp.charge && f.y >= GROUND_Y - 2) {
+      } else if (inp.charge && eligible(f, opp, "charge")) {
         faceOpponent(f, opp);
         f.vx *= Math.exp(-32 * dt);
         enterState(f, "charge");
-        f.energy = Math.min(f.maxEnergy, f.energy + dt * 32 * f.def.stats.energyGainMul);
+        f.energy = Math.min(f.maxEnergy, f.energy + dt * rules.charge * f.def.stats.energyGainMul);
         f.chargeTick += dt;
         if (f.chargeTick >= 0.14) {
           f.chargeTick = 0;
@@ -1223,7 +1277,7 @@ window.GameEngine = (() => {
       if (dx >= 0 && dx <= sample.x + 14 && Math.abs(opp.y - 68 - f.y - sample.height) <= 65) {
         f.strikeLimit = dx;
         f.moveHitDone = true;
-        queueHit(f, opp, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, !!m.heavy);
+        queueHit(f, opp, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, !!m.heavy, true);
       }
       return;
     }
@@ -1231,7 +1285,7 @@ window.GameEngine = (() => {
     const hitY = f.y + m.hitY;
     if (Math.abs(opp.x - hitX) < m.reach * 0.62 + 26 && Math.abs(opp.y - 60 - hitY) < 72) {
       f.moveHitDone = true;
-      queueHit(f, opp, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, !!m.heavy);
+      queueHit(f, opp, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, !!m.heavy, true);
     }
   }
 
@@ -1312,12 +1366,12 @@ window.GameEngine = (() => {
     if (world.clash) {
       const c = world.clash;
       c.timer -= dt;
-      if (edge1.attack || edge1.special || edge1.ult) {
+      if (edge1.attack || edge1.heavy || edge1.special || edge1.ult) {
         c.p1Power += 6.5;
         spawnParticles(c.x, c.y, world.fighters[0].def.colors.secondary, 4, 300);
         window.AudioFX.clashPulse();
       }
-      if (edge2.attack || edge2.special || edge2.ult) {
+      if (edge2.attack || edge2.heavy || edge2.special || edge2.ult) {
         c.p1Power -= 6.5;
         spawnParticles(c.x, c.y, world.fighters[1].def.colors.secondary, 4, 300);
         window.AudioFX.clashPulse();
@@ -1514,8 +1568,9 @@ window.GameEngine = (() => {
     if (actor.state !== "ult" || !actor.ultFired || m?.type !== "directed_strike" || actor.shotChecked) return;
     actor.shotChecked = true;
     const dx = (target.x - actor.x) * actor.facing;
-    if (world.shot || world.clash || target.invulnTimer > 0 || dx < 0 || dx > m.reach ||
+    if (world.shot || world.clash || dx < 0 || dx > m.reach ||
         Math.abs(target.y - actor.y) > m.tolerance) return;
+    if (target.invulnTimer > 0) { avoided(target); return; }
     actor.strikeLimit = dx;
     if (target.state === "block") {
       applyDamage(actor, target, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, true);
@@ -1608,6 +1663,7 @@ window.GameEngine = (() => {
     if (world.phase === "match_over") return;
     const [p1, p2] = world.fighters;
     world.inputTick++;
+    callbacks.onInputTick?.(world.inputTick);
     contacts.length = 0;
     const raw1 = p1.isAI ? updateAI(p1, p2, dt) : inputState.p1;
     const raw2 = p2.isAI ? updateAI(p2, p1, dt) : inputState.p2;
@@ -1616,6 +1672,7 @@ window.GameEngine = (() => {
 
     updateFighter(p1, p2, raw1, edge1, dt);
     updateFighter(p2, p1, raw2, edge2, dt);
+    approach(p1, p2, dt);
     for (const f of world.fighters) window.FighterRigs?.advance(f, dt);
 
     // Prevent exact body overlap on the ground
@@ -1679,21 +1736,35 @@ window.GameEngine = (() => {
   }
 
   // Held state belongs to each physical source. A short tap must outlive its keyup.
-  const buffered = new Set(["attack", "special", "special2", "special3", "ult", "dash", "overdrive", "up", "block"]);
-  function setAction(action, isDown, side = "p1", source = "direct") {
+  const buffered = new Set(["attack","heavy","speed",...Combat.slots,"ult","dash","overdrive","up"]);
+  function setAction(action, isDown, side = "p1", source = "direct", cancelled = false) {
     const target = inputState[side];
     if (!target || !Object.hasOwn(target, action) || world?.shot) return false;
     const held = sources[side];
     if (!held.has(action)) held.set(action, new Set());
     const keys = held.get(action);
     if (isDown && !keys.has(source)) {
+      if (action === "block" && !keys.size && world?.phase === "fighting") {
+        guardPress[side] = { tick: world.inputTick, used: false };
+      }
+      if (action === "dash" && guardPress[side]) guardPress[side].used = true;
       keys.add(source);
       if (buffered.has(action) && world && !world.paused && !world.demo && (side === "p1" || world.mode === "versus" || (world.mode === "tag" && !world.fighters[1]?.isAI)) &&
           (world.phase === "fighting" || (world.phase === "intro" && world.phaseTimer <= 0.12))) {
         const queue = pending[side];
-        if (queue.length < 8) queue.push({ action, expires: world.inputTick + 7 });
+        if (queue.length < 8) queue.push({ action, source, expires: world.inputTick + rules.bufferTicks });
       }
-    } else if (!isDown) keys.delete(source);
+    } else if (!isDown && keys.delete(source)) {
+      if (cancelled) pending[side] = pending[side].filter(t => t.source !== source);
+      if (action === "block" && !keys.size) {
+        const press = guardPress[side];
+        guardPress[side] = null;
+        if (!cancelled && press && !press.used && world.inputTick - press.tick <= rules.tapTicks) {
+          setAction("dash", true, side, "tap");
+          setAction("dash", false, side, "tap");
+        }
+      }
+    }
     target[action] = keys.size > 0;
     return true;
   }
@@ -1707,25 +1778,22 @@ window.GameEngine = (() => {
     }
     if (world.phase !== "fighting") return edge;
     const queue = pending[side];
-    while (queue.length && queue[0].expires < world.inputTick) queue.shift();
+    for (let i = queue.length - 1; i >= 0; i--) {
+      const tap = queue[i];
+      // Let a deliberate follow-up survive travel, but never carry it through a hit.
+      if ((f.state === "speed" || f.state === "dash") && (tap.action === "attack" || tap.action === "heavy")) {
+        tap.expires = world.inputTick + 1;
+      }
+      if (tap.expires < world.inputTick) queue.splice(i, 1);
+    }
     if (world.clash) {
       const tap = queue.shift();
       if (tap) edge[tap.action] = true;
       return edge;
     }
-    const index = queue.findIndex(({ action }) => {
-      if (action === "block") return canAct(f) && f.y >= GROUND_Y - 2;
-      if (action === "up") return canAct(f) && f.jumpsLeft > 0 && !raw.block && !raw.charge;
-      if (action === "dash" && f.dashCooldown > STEP) return false;
-      if (action === "ult" && f.ultCooldown > STEP) return false;
-      if (action.startsWith("special")) {
-        const slot = action === "special" ? 0 : Number(action.slice(-1)) - 1;
-        if (f.specialCooldowns[slot] > STEP) return false;
-      }
-      if (action === "overdrive") return canAct(f);
-      if (action === "attack" && f.state === "attack" && (f.comboBuffer || f.comboStep === f.def.combo.length - 1)) return false;
-      return canAct(f) || f.state === "attack";
-    });
+    const opp = world.fighters[1 - f.slot];
+    const index = queue.findIndex(({ action }) =>
+      !(action === "up" && (raw.block || raw.charge)) && eligible(f, opp, action));
     if (index >= 0) edge[queue.splice(index, 1)[0].action] = true;
     return edge;
   }
@@ -1734,11 +1802,11 @@ window.GameEngine = (() => {
     KeyA: "left", KeyD: "right", KeyW: "up", KeyS: "down",
     KeyQ: "charge", KeyE: "block", ShiftLeft: "dash", ShiftRight: "dash",
     KeyR: "special", KeyC: "special2", Space: "special3", KeyF: "ult", KeyT: "overdrive",
-    KeyZ: "attack",
+    KeyZ: "attack", KeyX: "heavy", KeyB: "speed",
   };
   const keys2 = {
     ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
-    KeyJ: "attack", KeyK: "block", KeyL: "dash", KeyU: "charge",
+    KeyJ: "attack", KeyH: "heavy", Comma: "speed", KeyK: "block", KeyL: "dash", KeyU: "charge",
     KeyI: "special", KeyY: "special2", KeyN: "special3", KeyO: "ult", KeyP: "overdrive",
   };
   function tagSwitch(slot, reason = "manual") {
@@ -1768,6 +1836,7 @@ window.GameEngine = (() => {
     team.activeIdx = nextIdx;
     team.tagCd = 8.0;
     world.fighters[slot] = incoming;
+    clearInputs();
     spawnRing(incoming.x, incoming.y - 60, incoming.def.colors.primary, 16, 128, 0.34, 10);
     spawnParticles(incoming.x, incoming.y - 60, incoming.def.colors.secondary, 18, 420);
     spawnText(incoming.x, incoming.y - 142, reason === "ko" ? "PARTNER IN!" : "TAG IN!", incoming.def.colors.secondary, 22);
@@ -1790,7 +1859,8 @@ window.GameEngine = (() => {
       if (code === "KeyV") { tagSwitch(0, "manual"); return; }
       if (code === "KeyM") { tagSwitch(1, "manual"); return; }
     }
-    const singleArrow = code.startsWith("Arrow") && world?.mode !== "versus";
+    const singleArrow = code.startsWith("Arrow") && world?.mode !== "versus" &&
+      !(world?.mode === "tag" && !world.fighters[1].isAI);
     if (keys1[code] || singleArrow) setAction(keys1[code] || keys2[code], isDown, "p1", code);
     else if (keys2[code]) setAction(keys2[code], isDown, "p2", code);
   }
@@ -1848,8 +1918,8 @@ window.GameEngine = (() => {
     setStickX(value) {
       stickX = Math.max(-1, Math.min(1, value));
     },
-    setAction(action, isDown, side = "p1", source) {
-      return setAction(action, isDown, side, source);
+    setAction(action, isDown, side = "p1", source, cancelled = false) {
+      return setAction(action, isDown, side, source, cancelled);
     },
     clearInputs() {
       clearInputs();

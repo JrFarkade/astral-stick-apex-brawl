@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-22 · Seven controls and elastic fighter review
+
+Baseline 772a0a6 (development-backup-01). See [the combat notes](COMBAT_FOUNDATION.md) and [controls](PROJECT_CONTEXT.md#current-desktop-bindings). Local review only.
+
+- Added shared eligibility and tuning, guarded tap vs hold, passive shield exhaustion, vulnerable approach, two free normal inputs and bounded routes. Preserved all equipped techniques and direct keys. Fixed CPU Tag lead selection, relay HUD refresh and the exact 85 EN threshold before upkeep. Invalid evolution requests leave the current form intact.
+- Updated desktop and touch HUD, help and Studio. Changed previous separate-button assertions to exercise the new mapping and replaced the Law slot-two tap with an actual swipe. Raised the guard-break test fixture from 1 to 5 shield so the hit lands before passive depletion. Added a separate passive break case.
+- Added proposed Coil Driver and stage changes only to Luffy, including pose, contact, synthesis and presentation changes. No new recording, game distribution, or Android build.
+
+### Browser verification
+
+Windows, installed Chrome 159.0.8154.110 via Playwright, existing Python preview server on ephemeral 127.0.0.1 ports. For a repeat run use python serve.py --port 8081 and run node tests/combat.cjs plus each named script in tests with Playwright available to Node. Browser assertions combine controlled simulation clocks, real Canvas rendering, DOM input, real-time Chrome checks and emulated touch. Default spire arena and existing mode-selected arenas. Local [Speed](reference-review/combat/speed.png), [Coil Driver](reference-review/combat/coil.png), [variant guide](reference-review/combat/variants.png) and [desktop](reference-review/combat/desktop.png) captures are excluded from Git.
+
+|Passed browser suite|Evidence and limits|
+|---|---|
+|combat.cjs|1280×720 keyboard and controlled match probes. Luffy against Ignis, including 1-1-1, 1-2, 1-1-2, aerial, dodge and Speed follow-ups, head-on and reversed approaches, guard, parry, charge, corner pressure and both evolution thresholds. Eight Final cases cover hit, guard, dodge and miss under FX on and off. Restart, blur, P2, AI and relay paths. Each of 30 fighters landed a free secondary normal, and 90 stage poses had finite coordinates. Studio preview controls and three resolved Luffy stages. CPU launch and keyboard Speed in Tournament, Survival and Tag. These are launch checks, not complete runs.|
+|combat.cjs touch|DPR 2, 900×450 input including simultaneous movement and attack, charge hold, release, cancelled gestures, dodge, guard, three Signature variants and single evolution. Control center and size checks at 900×450, 740×360, 640×320 and 568×320. Reviewed captures, moved the compact dummy selector and separated desktop hints from the action bar.|
+|phase4.cjs|Five-stage Arcade progression, timing, legacy and modern kits, beam clash, training dummy, Quick Battle, pause, restart, mouse, local Versus controls, DPR 3 rotation and touch cancellation.|
+|luffy.cjs, zoro.cjs, shanks.cjs|Existing individual attacks, rig and director checks, Web Audio signal, mobile emulation and Studio.|
+|roster20.cjs, expansion2.cjs, fighter-polish.cjs, guest-sockets.cjs|30-entry roster and Studio, 40 expansion attack cases, accent renders and socket regression including 10,500 poses and 678 grip checks.|
+
+### Static and Node checks
+
+Node syntax passed for 67 runtime, tool and test scripts. All 21 CLI specs passed. Compared Luffy's source fields with the runtime pack. A Node registry inspection confirmed three stages, 1 or 3 specials, and slower secondary startup than the opening normal across 30 kits. No separate Node match simulation claimed.
+
+### Pending
+
+Owner review for Luffy, real-device Android and audio feel, comprehensive matchup and balance checks, authored secondary moves and stage details for the other kits. A finite pose or successful automated hit does not certify visual quality. Guest review remains local.
+
 ## Development recovery checkpoint
 
 The development history and the first GitHub runtime snapshot share a merge commit. The checkpoint includes the outstanding authoring specs, tests, documentation and runtime work. See [recovery instructions](README.md) for the two tags and separate review archive. No gameplay changes in the merge.

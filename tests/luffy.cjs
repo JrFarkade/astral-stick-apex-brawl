@@ -98,7 +98,7 @@ const url=process.env.GAME_URL||"http://127.0.0.1:8081/";
     await touch.locator("#touch-controls [data-action]").first().waitFor({state:"visible"});
   await touch.waitForFunction(()=>GameEngine.getWorld().phase==="fighting");
   assert.equal(await touch.locator("#touch-controls [data-action]:visible").count(),7);
-  assert.equal(await touch.locator("#touch-controls [data-role^=atk] svg").count(),4);
+  assert.equal(await touch.locator("#touch-controls :is(.t-atk,.t-heavy,.t-signature,.t-ult) svg").count(),4);
   await touch.evaluate(()=>{const f=GameEngine.getWorld().fighters[0];f.x=625;f.energy=100;});
   await touch.tap(".t-ult");
   await touch.waitForFunction(()=>!!GameEngine.getWorld().shot);

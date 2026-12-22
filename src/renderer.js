@@ -51,7 +51,7 @@ window.Renderer = (() => {
       p.rKneeX = 20; p.rKneeY = up ? -36 : -28; p.rFootX = 12; p.rFootY = up ? -18 : -8;
       p.lElbowX = -16; p.lElbowY = up ? -76 : -92; p.lHandX = -26; p.lHandY = up ? -60 : -106;
       p.rElbowX = 22; p.rElbowY = up ? -96 : -80; p.rHandX = 32; p.rHandY = up ? -112 : -92;
-    } else if (state === "dash") {
+    } else if (state === "speed" || (state === "dash" && (f.invulnTimer ?? 1) > 0)) {
       p.hipX = -6; p.hipY = -46;
       p.shoulderX = 28; p.shoulderY = -74;
       p.headX = 42; p.headY = -90;
@@ -59,6 +59,11 @@ window.Renderer = (() => {
       p.rElbowX = 10; p.rElbowY = -62; p.rHandX = -22; p.rHandY = -48;
       p.lKneeX = -26; p.lKneeY = -30; p.lFootX = -52; p.lFootY = -18;
       p.rKneeX = -6; p.rKneeY = -28; p.rFootX = -28; p.rFootY = -8;
+    } else if (state === "dash") {
+      // Plant the lead foot and brake during the vulnerable exit.
+      p.hipY = -37; p.shoulderY = -69; p.headY = -91;
+      p.lKneeX = -21; p.rKneeX = 27; p.rFootX = 36; p.lFootX = -31;
+      p.rHandX = 38; p.rHandY = -54; p.lHandX = -18; p.lHandY = -47;
     } else if (state === "block") {
       p.hipX = -4; p.hipY = -44;
       p.shoulderX = 4; p.shoulderY = -80;
@@ -215,6 +220,24 @@ window.Renderer = (() => {
       p.lFootX = -18; p.rFootX = 20;
     }
 
+    // Blend the body before rig adaptation so hands, weapons and trails stay together.
+    if (state === "attack" && f.activeMove) {
+      const m = f.activeMove;
+      const wind = clamp(t / m.startup, 0, 1);
+      const exit = clamp((t - m.startup - m.active) / m.recovery, 0, 1);
+      const load = Math.sin(Math.PI * wind) * (f.normalKind === "heavy" ? 1 : .35);
+      const relax = exit * exit * (3 - 2 * exit);
+      p.hipX -= load*6; p.hipY += load*6;
+      p.shoulderX -= load*8; p.shoulderY += load*7;
+      p.headX -= load*7; p.headY += load*6;
+      p.rKneeX += load*6; p.lFootX -= load*5;
+      if (relax > 0 && !f.def.rig) {
+        const rest = getPose({...f, state:"idle"}, time);
+        for (const k of Object.keys(p)) {
+          if (typeof p[k] === "number") p[k] += (rest[k] - p[k]) * relax;
+        }
+      }
+    }
     if (f.def.rig) window.FighterRigs.pose(f, p, time);
     return p;
   }

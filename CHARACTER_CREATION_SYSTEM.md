@@ -2,6 +2,8 @@
 
 This file describes inherited tooling. See [production pipeline](CHARACTER_CREATION_PIPELINE.md) for proposed extensions and [visual direction](CHARACTER_VISUAL_SYSTEM.md) for the five founder palettes.
 
+For new work, see the [combat foundation](COMBAT_FOUNDATION.md) and optional normals fields in [the schema](pipeline/SCHEMA.md). The 30-fighter game resolves Normal 2 and form overrides in both Studio and combat. The ten entries below describe the inherited subset.
+
 Use CHARACTER_PROMPT_TEMPLATE.md for intake and pipeline/SCHEMA.md for the v2 data contract. PROJECT_CONTEXT.md records the active mappings.
 
 ## Existing sources

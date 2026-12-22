@@ -72,16 +72,20 @@
       <div class="chip-row" id="pose-chips">
         <button class="chip active" data-pose="idle">Idle</button>
         <button class="chip" data-pose="run">Run</button>
-        <button class="chip" data-pose="attack">Attack</button>
-        <button class="chip" data-pose="special">Special</button>
-        <button class="chip" data-pose="ult">Ult</button>
-        <button class="chip" data-pose="charge">Charge</button>
-        <button class="chip" data-pose="block">Block</button>
+        <button class="chip" data-pose="attack">Normal 1</button>
+        <button class="chip" data-pose="heavy">Normal 2</button>
+        <button class="chip" data-pose="special">Signature</button>
+        <button class="chip" data-pose="ult">Final</button>
+        <button class="chip" data-pose="charge">Stamina</button>
+        <button class="chip" data-pose="dash">Dodge</button>
+        <button class="chip" data-pose="block">Guard</button>
+        <button class="chip" data-pose="speed">Speed</button>
         <button class="chip" data-pose="transform">Transform</button>
         <button class="chip" data-pose="victory">Victory</button>
       </div>
 
-      <h2 style="width:100%;margin-top:4px;">Moves, Icons &amp; Audio Recipes (Click to Preview)</h2>
+      <h2 style="width:100%;margin-top:4px;">Moves, icons &amp; sound</h2>
+      <div class="status" style="width:100%">Hold Stamina to charge, swipe ↑ to evolve. Tap Dodge or hold to guard. Speed closes in for 12 EN. Chain Normal 1 into 2. Tap Signature or swipe ↑ / ← for equipped variants.</div>
       <div class="moves-grid" id="moves-grid"></div>
       <div class="status" id="preview-log" style="width:100%;">Click any move card to preview its pose, Web Audio synth recipe, and voice-line spec cue.</div>
     </section>
@@ -102,6 +106,7 @@
   <script src="src/data.js"></script>
   <script src="src/icons.js"></script>
   <script src="src/registry.js"></script>
+  <script src="src/combat.js"></script>
   <script src="src/fighter-schema.js"></script>
   <script src="src/parts.js"></script>
   <script src="src/characters/index.js"></script>
@@ -223,9 +228,23 @@
 
         const grid = document.getElementById("moves-grid");
         const cards = [];
-        (def.combo || []).forEach((m, i) => cards.push({ label: m.name, sub: `Basic #${i + 1} · ${m.dmg} DMG`, icon: m.icon || "attack", pose: "attack", step: i, sfx: m.sfx, fallback: "whoosh", voiceCue: "attack" }));
-        (def.specials || []).forEach((sp, i) => cards.push({ label: sp.name, sub: `SP${i + 1} · ${sp.cost} EN · ${sp.type}`, icon: sp.icon || sp.type, pose: "special", step: i, sfx: sp.sfx, fallback: "special", voiceCue: `special${i + 1}` }));
-        if (def.ult) cards.push({ label: def.ult.name || def.ultName, sub: `ULT · ${def.ult.cost} EN · ${def.ult.type}`, icon: def.ult.icon || def.ult.type, pose: "ult", step: 0, sfx: def.ult.sfx, fallback: "beamFire", voiceCue: "ult" });
+        const addNormal = (step, heavy) => {
+          const m = Combat.normal(def, activeStage, step, heavy);
+          const action = heavy ? "Normal 2" : "Normal 1 · " + (step + 1);
+          cards.push({ label: m.name, sub: action + " · " + m.dmg + " DMG · " + Math.round(m.startup*1000) + " ms",
+            icon: m.icon || "attack", pose: heavy ? "heavy" : "attack", step, sfx: m.sfx, fallback: "whoosh", voiceCue: "attack" });
+        };
+        def.combo.forEach((_, i) => addNormal(i, false));
+        addNormal(def.normals?.heavyStep ?? def.combo.length - 1, true);
+        const technique = (m, label, step, final) => {
+          if (!m) return;
+          cards.push({ label: m.name, sub: label + " · " + m.cost + " EN · " + (m.cooldown ?? (final ? Combat.rules.finalCooldown : Combat.rules.specialCooldowns[step])) +
+            " s CD · " + Math.round(m.startup*1000) + " ms" + (m.reach ? " · " + m.reach + " reach" : ""),
+            icon: m.icon || m.type, pose: final ? "ult" : "special", step, sfx: m.sfx,
+            fallback: final ? "beamFire" : "special", voiceCue: final ? "ult" : "special" + (step+1) });
+        };
+        ["Signature", "↑ SP2", "← SP3"].forEach((label,i) => technique(REG.getSpecial(def,i,activeStage),label,i,false));
+        technique(REG.getUlt(def,activeStage), "Final", 0, true);
         (def.evolutions || []).slice(1).forEach((e, i) => cards.push({ label: e.name, sub: `Stage ${i + 1} · ${e.energyCost} EN`, icon: "evolve", pose: "transform", stage: i + 1, sfx: e.sfx, fallback: "overdrive", voiceCue: `evolve${i + 1}` }));
 
         grid.innerHTML = "";
@@ -237,7 +256,7 @@
             AUDIO.unlock();
             activePose = c.pose;
             selectedSlot = c.pose === "special" ? c.step : 0;
-            comboStep = c.pose === "attack" ? c.step : 0;
+            comboStep = c.pose === "attack" || c.pose === "heavy" ? c.step : 0;
             stateTime = 0;
             if (c.stage !== undefined) { activeStage = c.stage; syncStageChips(); syncInspector(); }
             syncPoseChips();
@@ -251,7 +270,11 @@
       }
 
       document.querySelectorAll("#stage-chips .chip").forEach((c) => c.addEventListener("click", () => { activeStage = Number(c.dataset.stage); syncStageChips(); syncInspector(); }));
-      document.querySelectorAll("#pose-chips .chip").forEach((c) => c.addEventListener("click", () => { activePose = c.dataset.pose; stateTime = 0; syncPoseChips(); }));
+      document.querySelectorAll("#pose-chips .chip").forEach((c) => c.addEventListener("click", () => {
+        activePose = c.dataset.pose;
+        selectedSlot = comboStep = stateTime = 0;
+        syncPoseChips();
+      }));
 
       document.getElementById("btn-validate").addEventListener("click", () => {
         const statusEl = document.getElementById("studio-status");
@@ -327,7 +350,10 @@
         ctx.lineTo(480, 288);
         ctx.stroke();
 
-        const move = (def.combo && def.combo[comboStep]) || (def.combo && def.combo[0]);
+        const heavy = activePose === "heavy";
+        const step = heavy ? (def.normals?.heavyStep ?? def.combo.length - 1) : comboStep;
+        const move = Combat.normal(def, activeStage, step, heavy);
+        const normal = activePose === "attack" || heavy;
         const dummy = {
           def,
           slot: 0,
@@ -336,9 +362,11 @@
           facing: 1,
           vy: 0,
           energy: 85,
-          state: activePose,
-          stateTime: activePose === "attack" ? (stateTime % 0.4) : stateTime,
-          comboStep,
+          state: normal ? "attack" : activePose,
+          stateTime: normal ? stateTime % (move.startup + move.active + move.recovery) : stateTime,
+          comboStep: step,
+          normalKind: heavy ? "heavy" : "attack",
+          invulnTimer: activePose === "dash" ? Math.max(0, def.stats.dashDuration - stateTime % (def.stats.dashDuration + Combat.rules.dodgeRecovery)) : 0,
           activeMove: move,
           preview: true,
           activeSpecialDef: REG.getSpecial(def, selectedSlot, activeStage) || def.specials[0],
@@ -348,8 +376,10 @@
           flashTimer: 0,
         };
         if (def.rig && (activePose === "special" || activePose === "ult")) {
-          dummy.stateTime = stateTime % 1.8;
-          dummy.strikeLimit = 295;
+          const action = activePose === "ult" ? dummy.activeUltDef : dummy.activeSpecialDef;
+          const duration = action.cinematic ? action.cinematic.ticks / 60 : action.active || action.duration || 0;
+          dummy.stateTime = stateTime % (action.startup + duration + action.recovery);
+          dummy.strikeLimit = action.reach;
           if (activePose === "ult") dummy.shotPose = {pull: Math.min(1,dummy.stateTime*2), drive: Math.min(1,Math.max(0,(dummy.stateTime-.7)*5))};
         }
         // Replay the same shot without mutating combat state or spending energy.
@@ -363,7 +393,7 @@
           time,
           shot,
           arena: window.GAME_DATA.ARENAS[0],
-          cam: { x: 640, y: 495, zoom: 1.45, shakeX: 0, shakeY: 0 },
+          cam: { x: 640, y: 495, zoom: activePose === "special" && dummy.activeSpecialDef.reach > 350 ? 1.15 : 1.45, shakeX: 0, shakeY: 0 },
           ambient: [],
           afterimages: [],
           fighters: [Object.assign({}, dummy, { x: 640, y: 600 })],

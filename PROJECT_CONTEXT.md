@@ -24,12 +24,15 @@ The game and Studio load the generated Luffy and Zoro packs, sword-rig.js, techn
 | Action | P1 | P2 local |
 |---|---|---|
 | Move, jump, fast-fall | WASD | Arrows |
-| Combo | Left click or Z | J |
-| Charge, guard, dash | Q, E, Shift | U, K, L |
-| Specials 1–3 | Right click or R, C, Space | I, Y, N |
-| Ultimate, evolve | F, T | O, P |
+| Stamina | Q | U |
+| Dodge tap / hold guard | E | K |
+| Immediate dodge | Shift | L |
+| Speed approach | B | Comma |
+| Normal 1 / Normal 2 | Left click or Z / X | J / H |
+| Signature / variants | Right click or R / C / Space | I / Y / N |
+| Final / evolve | F / T | O / P |
 
-Escape toggles pause. Keep one joystick and seven action buttons. Hold Block and flick the centered stick horizontally to dash. Swipe up more than 40 CSS pixels from Charge and release to evolve.
+Escape pauses. Tag Relay keeps V and M. On touch, hold Stamina to charge or swipe it up more than 40 CSS pixels and release to evolve. Tap Dodge or hold for guard. A horizontal flick from a centered stick during guard retains the old dodge input. Tap Signature for slot one or swipe it up / left for slots two / three when equipped. Hold to see costs and cooldowns. See [the foundation and Luffy pilot](COMBAT_FOUNDATION.md) for the rules in src/combat.js.
 
 ## Browser regression routine
 

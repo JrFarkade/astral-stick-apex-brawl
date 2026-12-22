@@ -1,5 +1,7 @@
 # First ten fighter blueprints
 
+The [current combat foundation](COMBAT_FOUNDATION.md) supersedes the original button layout below. Luffy's proposed Coil Driver and form tuning await owner review. Historical technique tables remain for comparison.
+
 Local development review only. The supplied ten JPGs determine silhouette and costume. No reference pixels, game assets, music or voice performances are part of the runtime. The previously reviewed [selection sheet](reference-review/selected.jpg) informs proportions. [The attack ledger](CINEMATIC_ATTACK_ENGINE.md) informs shot changes and hit readability. License clearance has not been supplied. Exclude these identities, likenesses, names and associated content from public builds until licensed or independently redesigned and reviewed.
 
 ## Production rules

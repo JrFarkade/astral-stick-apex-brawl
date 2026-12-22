@@ -44,8 +44,8 @@
   }
   const TIPS = [
     "Tip: Block within 170ms to PARRY and gain +15 energy!",
-    "Tip: Hold Block + flick the stick sideways to blink-dodge on touch.",
-    "Tip: Swipe up from Charge on touch to evolve into Awakened or Apex.",
+    "Tip: Tap Dodge to evade, hold to guard. Speed closes the gap without striking.",
+    "Tip: Swipe Stamina up to evolve. Swipe Signature up or left for alternate techniques.",
     "Tip: In Tag Relay (2v2), press V (P1) or M (P2) — or click the partner badge — to tag!",
     "Tip: Fire opposing beam ultimates into each other to trigger a BEAM CLASH!",
     "Tip: Survival restores +28% HP and carries 50% energy into each new challenger.",
@@ -59,6 +59,7 @@
   const REG = window.CharacterRegistry;
 
   let resetPointers = () => {};
+  let advanceTouches = () => {};
   function showScreen(name) {
     if (state.screen !== name) {
       resetPointers();
@@ -330,101 +331,95 @@
     if (sub) sub.textContent = `Fast-paced combos • 3-stage evolutions • Energy clashes • ${DATA.FIGHTERS.length} fighters`;
   }
 
-  function buildHeroActionBar(p1Def) {
-    const bar = $("hero-action-bar");
-    if (!bar || !p1Def) return;
-    const ico = window.ActionIcons;
-    const col = p1Def.colors;
-    const specs = (p1Def.specials || []).slice(0, 3);
-    const spActions = ["special", "special2", "special3"];
-    const spLabels = ["RMB/R", "C", "SPC"];
-    const tierColors = ["#22c55e", "#3b82f6", "#f59e0b"];
-    const buttons = [
-      { id: "stamina", action: "charge", keyLabel: "Q", name: "Stamina", costLabel: "HOLD", icon: ico ? ico.render("charge", col, 22) : "", color: "#eab308" },
-      { id: "block", action: "block", keyLabel: "E", name: "Block", costLabel: "PARRY", icon: ico ? ico.render("block", col, 22) : "", color: "#3b82f6" },
-      { id: "hit", action: "attack", keyLabel: "LMB/Z", name: "Normal Hit", costLabel: "0 EN", icon: ico ? ico.render(p1Def.normalIcon || "attack", col, 22) : "", color: "#cbd5e1" },
-    ];
-
-    specs.forEach((sp, i) => {
-      if (!sp) return;
-      buttons.push({
-        id: `atk${i + 1}`,
-        action: spActions[i],
-        keyLabel: spLabels[i],
-        name: sp.name,
-        costLabel: `${sp.cost} EN`,
-        icon: ico ? ico.render(sp.icon, col, 22) : "",
-        color: tierColors[i] || col.primary,
-      });
-    });
-    if (p1Def.ult) {
-      buttons.push({
-        id: "atk4",
-        action: "ult",
-        keyLabel: "F",
-        name: p1Def.ult.name || p1Def.ultName,
-        costLabel: `${p1Def.ult.cost} EN`,
-        icon: ico ? ico.render(p1Def.ult.icon, col, 22) : "",
-        color: "#ef4444",
-      });
+  // Mount once. Replacing a held button on evolution/tag would lose pointer capture.
+  const controls = [
+    ["charge", "power", "Stamina", "Q", "#faca54"],
+    ["block", "blk", "Dodge", "E", "#74b8ff"],
+    ["speed", "speed", "Speed", "B", "#44e4dc"],
+    ["attack", "atk", "Normal 1", "Z", "#fafafa"],
+    ["heavy", "heavy", "Normal 2", "X", "#ffab55"],
+    ["special", "signature", "Signature", "R", "#9aee88"],
+    ["ult", "ult", "Final", "F", "#ff657b"]
+  ].map(([action, style, label, key, color]) => {
+    const mobile = document.createElement("button");
+    const desktop = document.createElement("button");
+    mobile.className = "t-circ t-" + style;
+    desktop.className = "hero-act-btn";
+    for (const btn of [mobile, desktop]) {
+      btn.dataset.action = action;
+      btn.style.setProperty("--btn-color", color);
+      btn.style.setProperty("--btn-glow", color + "77");
     }
+    mobile.innerHTML = '<span class="t-icon"></span><span class="t-cost"></span><span class="t-cd hidden"></span><span class="t-sub"></span>';
+    desktop.innerHTML = '<span class="act-icon"></span><span class="act-meta"><span class="act-name"></span><span class="act-cost"></span></span><span class="act-key"></span><span class="act-cd hidden"></span>';
+    desktop.querySelector(".act-name").textContent = mobile.querySelector(".t-sub").textContent = label;
+    desktop.querySelector(".act-key").textContent = key;
+    $(action === "charge" ? "stamina-slot" : "attack-slots").append(mobile);
+    $("hero-action-bar").append(desktop);
+    return { action, label, mobile, desktop, cost: mobile.querySelector(".t-cost"),
+      hint: desktop.querySelector(".act-cost"), timer: mobile.querySelector(".t-cd"), cd: desktop.querySelector(".act-cd") };
+  });
 
-    bar.innerHTML = buttons.map((b) => `
-      <button class="hero-act-btn" data-act="${b.id}" data-action="${b.action}" style="--btn-color:${b.color};--btn-glow:${b.color}66;">
-        ${b.icon}
-        <span class="act-meta">
-          <span class="act-name">${b.name}</span>
-          <span class="act-cost">${b.costLabel}</span>
-        </span>
-        <span class="act-key">${b.keyLabel}</span>
-        <span class="act-cd hidden"></span>
-      </button>
-    `).join("");
-
-    bar.querySelectorAll(".hero-act-btn").forEach((btn) => {
-      const action = btn.dataset.action;
-      const down = (e) => {
-        e.preventDefault();
-        btn.setPointerCapture(e.pointerId);
-        e.stopPropagation();
-        AudioFX.unlock();
-        Engine.setAction(action, true, "p1", e.pointerId);
-      };
-      const up = (e) => {
-        e.preventDefault();
-        Engine.setAction(action, false, "p1", e.pointerId);
-      };
-      btn.addEventListener("pointerdown", down);
-      btn.addEventListener("pointerup", up);
-      btn.addEventListener("pointercancel", up);
-      btn.addEventListener("lostpointercapture", up);
+  function syncKit(f, moves) {
+    const col = REG.resolveColors(f.def, f.stage);
+    const heavy = Combat.normal(f.def, f.stage, 0, true);
+    const icons = ["charge", "block", "dash", f.def.normalIcon || "attack", heavy.icon, moves[0].icon, moves[3].icon];
+    const descriptions = ["Hold to charge · Swipe up to evolve", "Tap dodge · Hold guard",
+      "Approach", f.def.combo[0].name, heavy.name, moves[0].name + (moves[1] ? " · ↑ " + moves[1].name + " · ← " + (moves[2]?.name || "—") : ""), moves[3].name];
+    controls.forEach(({mobile, desktop, label, cost, action}, i) => {
+      mobile.querySelector(".t-icon").innerHTML = ActionIcons.render(icons[i], col, action === "attack" ? 64 : 48);
+      desktop.querySelector(".act-icon").innerHTML = ActionIcons.render(icons[i], col, 22);
+      mobile.title = desktop.title = label + " · " + descriptions[i];
+      mobile.setAttribute("aria-label", mobile.title);
+      cost.classList.toggle("hidden", action === "attack" || action === "block" || action === "heavy");
     });
   }
 
-  function syncTouchIcons(p1Def) {
-    const ico = window.ActionIcons;
-    if (!ico || !p1Def) return;
-    const col = p1Def.colors;
-    const set = (id, preset, sz) => {
-      const el = $(id);
-      if (el) el.innerHTML = ico.render(preset, col, sz);
-    };
-    const setCost = (id, val) => {
-      const el = $(id);
-      if (el) el.textContent = val;
-    };
-    set("t-ico-stamina", "charge", 50);
-    set("t-ico-block", "block", 48);
-    set("t-ico-hit", p1Def.normalIcon || "attack", 70);
-    const sps = p1Def.specials || [];
-    set("t-ico-atk1", sps[0] ? sps[0].icon : "orb", 48);
-    set("t-ico-atk2", sps[1] ? sps[1].icon : "wave", 48);
-    set("t-ico-atk3", sps[2] ? sps[2].icon : "fan", 50);
-    set("t-ico-atk4", p1Def.ult ? p1Def.ult.icon : "beam", 54);
-    setCost("t-cost-atk1", sps[0] ? sps[0].cost : 20);
-    setCost("t-cost-atk2", sps[1] ? sps[1].cost : 35);
-    setCost("t-cost-atk3", sps[2] ? sps[2].cost : 55);
-    setCost("t-cost-atk4", p1Def.ult ? p1Def.ult.cost : 80);
+  function updateControls(f, moves) {
+    const next = f.def.evolutions[f.stage + 1];
+    const evolved = next && f.energy >= next.energyCost;
+    for (const {action, mobile, desktop, cost, hint, timer, cd} of controls) {
+      let price = 0, remaining = 0, note = "FREE";
+      switch (action) {
+        case "charge":
+          note = next ? (evolved ? "↑ EVO" : "↑ " + next.energyCost) : "MAX";
+          mobile.classList.toggle("evolve-ready", !!evolved);
+          desktop.classList.toggle("evolve-ready", !!evolved);
+          break;
+        case "block": remaining = f.dashCooldown; note = f.state === "block" ? "GUARD" : "HOLD"; break;
+        case "speed": price = Combat.rules.speedCost; remaining = f.speedCooldown; break;
+        case "special": price = moves[0].cost; remaining = f.specialCooldowns[0]; break;
+        case "ult": price = moves[3].cost; remaining = f.ultCooldown; break;
+      }
+      const time = remaining > 0 ? (Math.ceil(remaining * 10) / 10).toFixed(1) : "";
+      const short = price ? String(price) : note;
+      if (cost.textContent !== short) {
+        cost.textContent = short;
+        hint.textContent = price ? short + " EN" : note;
+      }
+      if (timer.textContent !== time) {
+        timer.textContent = cd.textContent = time;
+        timer.classList.toggle("hidden", !time);
+        cd.classList.toggle("hidden", !time);
+      }
+      const close = action === "speed" && Math.abs(Engine.getWorld().fighters[1].x - f.x) <= Combat.rules.spacing + 1;
+      const low = f.energy < price || close;
+      const ready = !time && !low;
+      mobile.classList.toggle("ready", ready);
+      desktop.classList.toggle("ready", ready);
+      mobile.classList.toggle("no-en", low);
+      desktop.classList.toggle("on-cd", !!time);
+      mobile.classList.toggle("on-cd", !!time);
+    }
+    const guide = $("variant-guide");
+    if (!guide.classList.contains("hidden")) {
+      guide.textContent = moves.slice(0,3).map((m,i) => {
+        if (!m) return "";
+        const cd = f.specialCooldowns[i];
+        const status = cd > 0 ? (Math.ceil(cd*10)/10).toFixed(1) + "s" : f.energy >= m.cost ? "READY" : "LOW";
+        return ["Tap","↑","←"][i] + "  " + m.name + "  ·  " + m.cost + " EN  " + status;
+      }).filter(Boolean).join("\n");
+    }
   }
 
   function shuffledIds(exclude = []) {
@@ -624,15 +619,15 @@
     el.innerHTML = html;
   }
 
-  // Cache each resolved kit until its fighter or form changes.
-  const hudKits = new WeakMap();
+  // Cache only currently displayed kits so a returning relay fighter refreshes the HUD.
+  const hudKits = {};
   function updateEnergy(f, prefix) {
-    let kit = hudKits.get(f);
-    if (!kit || kit.stage !== f.stage) {
+    let kit = hudKits[prefix];
+    if (!kit || kit.fighter !== f || kit.stage !== f.stage) {
       const specials = [0, 1, 2].map(i => REG.getSpecial(f.def, i, f.stage));
       const ult = REG.getUlt(f.def, f.stage);
-      kit = { stage: f.stage, moves: [...specials, ult] };
-      hudKits.set(f, kit);
+      kit = { fighter: f, stage: f.stage, moves: [...specials, ult] };
+      hudKits[prefix] = kit;
       $(prefix + "-energy").parentElement.querySelectorAll(".e-tick").forEach((tick, i) => {
         const move = kit.moves[i];
         tick.hidden = !move;
@@ -641,26 +636,13 @@
           tick.title = move.name + " (" + move.cost + ")";
         }
       });
-      if (prefix === "p1") {
-        const def = { ...f.def, specials, ult };
-        buildHeroActionBar(def);
-        syncTouchIcons(def);
-        kit.moves.forEach((move, i) => {
-          const btn = document.querySelector(`#touch-controls [data-role="atk${i+1}"]`);
-          btn.disabled = !move;
-          btn.title = move ? move.name : "Unavailable for this fighter";
-          if (!move) {
-            $("t-cost-atk" + (i+1)).textContent = "?";
-            $("t-cd-atk" + (i+1)).classList.add("hidden");
-            btn.classList.remove("ready", "on-cd", "pressed", "no-en");
-          }
-        });
-      }
+      if (prefix === "p1") syncKit(f, kit.moves);
     }
     const ready = kit.moves.findLastIndex((move, i) => move && f.energy >= move.cost &&
       (i === 3 ? f.ultCooldown : f.specialCooldowns[i]) <= 0);
     $(prefix + "-energy").classList.toggle("ready", ready === 3);
-    $(prefix + "-energy-lbl").textContent = ready < 0 ? "ENERGY" : `ATK ${ready+1} READY`;
+    const status = f.state === "charge" ? "CHARGING" : ["SIGNATURE", "SP2", "SP3", "FINAL"][ready];
+    $(prefix + "-energy-lbl").textContent = Math.floor(f.energy) + " EN" + (status ? " · " + status : "");
     return kit.moves;
   }
 
@@ -684,46 +666,7 @@
     if (p1Ev && p1Stage > 0) $("p1-form").textContent = p1Ev.name.toUpperCase();
     renderRoundPips("p1-rounds", p1.roundsWon);
 
-    const p1SpCds = p1.specialCooldowns || [0, 0, 0];
-    const p1UltCd = p1.ultCooldown || 0;
-
-    // Sync desktop 7-button hero action bar (energy readiness + cooldowns)
-    const bar = $("hero-action-bar");
-    if (bar && !bar.classList.contains("hidden")) {
-      bar.querySelectorAll(".hero-act-btn").forEach((btn) => {
-        const act = btn.dataset.act;
-        let ready = true;
-        let cd = 0;
-        const i = Number(act.slice(3)) - 1;
-        if (moves[i]) {
-          cd = i === 3 ? p1UltCd : p1SpCds[i];
-          ready = p1.energy >= moves[i].cost && cd <= 0;
-        }
-        btn.classList.toggle("ready", ready);
-        btn.classList.toggle("on-cd", cd > 0);
-        const cdEl = btn.querySelector(".act-cd");
-        if (cdEl) {
-          cdEl.classList.toggle("hidden", cd <= 0);
-          if (cd > 0) cdEl.textContent = cd.toFixed(1) + "s";
-        }
-      });
-    }
-
-    // Sync mobile 7-button touch controls (exact energy + cooldown overlays)
-    const touchSpecs = moves.map((move, i) => ["atk" + (i+1), move, i === 3 ? p1UltCd : p1SpCds[i]]);
-    touchSpecs.forEach(([role, move, cd]) => {
-      const btn = document.querySelector(`#touch-controls [data-role="${role}"]`);
-      if (!btn || !move) return;
-      const hasEn = p1.energy >= move.cost;
-      btn.classList.toggle("ready", hasEn && cd <= 0);
-      btn.classList.toggle("no-en", !hasEn && cd <= 0);
-      btn.classList.toggle("on-cd", cd > 0);
-      const cdEl = $(`t-cd-${role}`);
-      if (cdEl) {
-        cdEl.classList.toggle("hidden", cd <= 0);
-        if (cd > 0) cdEl.textContent = cd.toFixed(1);
-      }
-    });
+    updateControls(p1, moves);
 
     $("p2-hp").style.width = `${hp2}%`;
     $("p2-hp-ghost").style.width = `${Math.max(0, p2.hpGhost / p2.maxHp) * 100}%`;
@@ -1092,13 +1035,24 @@
       up = down = false;
       knob.style.transform = "translate(0px, 0px)";
       Engine.setStickX(0);
-      Engine.setAction("up", false, "p1", "stick");
-      Engine.setAction("down", false, "p1", "stick");
+      const cancel = e?.type === "pointercancel" || e?.type === "lostpointercapture";
+      Engine.setAction("up", false, "p1", "stick", cancel);
+      Engine.setAction("down", false, "p1", "stick", cancel);
     }
     resetPointers = () => {
       endJoy();
       touches.forEach(({btn}) => btn.classList.remove("pressed"));
+      $("variant-guide").classList.add("hidden");
       touches.clear();
+    };
+    // A quick upward flick must not earn energy before the transformation check.
+    advanceTouches = tick => {
+      for (const [id,t] of touches) {
+        if (!t.used && t.chargeAt && tick >= t.chargeAt) {
+          t.chargeAt = 0;
+          Engine.setAction("charge", true, "p1", id);
+        }
+      }
     };
     const pulse = action => {
       Engine.setAction(action, true, "p1", "gesture");
@@ -1152,25 +1106,47 @@
     }
 
     // Keep a finger bound to its original control until release or cancellation.
-    document.querySelectorAll("#touch-controls [data-action]").forEach(btn => {
+    document.querySelectorAll("#touch-controls [data-action], #hero-action-bar [data-action]").forEach(btn => {
       const action = btn.dataset.action;
+      const signature = action === "special";
       btn.addEventListener("pointerdown", e => {
         e.preventDefault();
-        if (btn.disabled || state.screen !== "playing") return;
+        if (state.screen !== "playing" || Engine.getWorld()?.shot ||
+            [...touches.values()].some(t => t.btn === btn)) return;
         AudioFX.unlock();
         btn.setPointerCapture(e.pointerId);
-        touches.set(e.pointerId, { btn, startY: e.clientY, armed: !horizontal, used: false });
+        const chargeAt = action === "charge" ? Engine.getWorld().inputTick + Combat.rules.chargeHoldTicks : 0;
+        touches.set(e.pointerId, { btn, x: e.clientX, y: e.clientY, chargeAt, armed: !horizontal, used: false });
         btn.classList.add("pressed");
-        Engine.setAction(action, true, "p1", e.pointerId);
+        if (signature) $("variant-guide").classList.remove("hidden");
+        else if (!chargeAt) Engine.setAction(action, true, "p1", e.pointerId);
       });
-      const release = e => {
+      function track(e) {
         const t = touches.get(e.pointerId);
-        if (!t) return;
+        if (!t || t.btn !== btn || t.used) return;
+        const up = t.y - e.clientY, left = t.x - e.clientX;
+        if (action === "charge" && up > Combat.rules.swipe && up > Math.abs(left)) {
+          t.used = true;
+          Engine.setAction("charge", false, "p1", e.pointerId);
+        } else if (signature && Math.max(up, left) > Combat.rules.variantSwipe) {
+          t.used = true;
+          t.variant = up >= left ? "special2" : "special3";
+        }
+      }
+      btn.addEventListener("pointermove", track);
+      function release(e) {
+        const t = touches.get(e.pointerId);
+        if (!t || t.btn !== btn) return;
+        const cancelled = e.type !== "pointerup";
+        if (!cancelled) track(e);
         touches.delete(e.pointerId);
-        if (![...touches.values()].some(other => other.btn === btn)) btn.classList.remove("pressed");
-        Engine.setAction(action, false, "p1", e.pointerId);
-        if (action === "charge" && e.type === "pointerup" && t.startY - e.clientY > 40) pulse("overdrive");
-      };
+        btn.classList.remove("pressed");
+        if (signature) $("variant-guide").classList.add("hidden");
+        else Engine.setAction(action, false, "p1", e.pointerId, cancelled);
+        if (cancelled) return;
+        if (action === "charge" && t.used) pulse("overdrive");
+        if (signature) pulse(t.variant || "special");
+      }
       for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) btn.addEventListener(type, release);
     });
   }
@@ -1186,6 +1162,8 @@
   bindEvents();
 
   Engine.init($("game-canvas"), {
+    onResetInputs: () => resetPointers(),
+    onInputTick: tick => advanceTouches(tick),
     onBanner: showBanner,
     onHudUpdate: updateHUD,
     onClashStart: () => $("clash-ui").classList.remove("hidden"),
