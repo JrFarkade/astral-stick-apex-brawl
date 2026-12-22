@@ -1,6 +1,6 @@
 # Project context
 
-Astral Stick: Apex Brawl is an existing local 1v1 browser fighter. Preserve the Antigravity implementation and improve responsiveness, combat readability and original character identity incrementally. The workspace instructions live in ../AGENTS.md. All paths below are relative to this folder.
+Astral Stick: Apex Brawl is an existing local 1v1 browser fighter. Preserve the Antigravity implementation and improve responsiveness, combat readability and original character identity incrementally. See [project instructions](AGENTS.md) and [recovery steps](README.md). All paths below are relative to this folder.
 
 ## Running the inherited game
 

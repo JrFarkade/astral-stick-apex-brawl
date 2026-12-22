@@ -1,5 +1,9 @@
 # Changelog
 
+## Development recovery checkpoint
+
+The development history and the first GitHub runtime snapshot share a merge commit. The checkpoint includes the outstanding authoring specs, tests, documentation and runtime work. See [recovery instructions](README.md) for the two tags and separate review archive. No gameplay changes in the merge.
+
 ## Guest motion refinement
 
 The two existing guest rigs now use the fixed simulation update for cloth and the existing move windows for grip changes. Idle previews sample movement without advancing the match. Color, clothing and weapon cues are original paths based on owner-supplied references. The revisions leave combat balance and inputs unchanged.
