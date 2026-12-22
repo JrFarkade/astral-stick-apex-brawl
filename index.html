@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Astral Stick: Apex Brawl</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden" aria-live="polite">
+      <div class="hud-top">
+        <!-- Player 1 Panel -->
+        <div class="fighter-hud p1">
+          <div class="hud-header">
+            <div class="portrait-badge" id="p1-portrait"></div>
+            <div class="hud-name-block">
+              <div class="hud-name-row">
+                <span class="fighter-name" id="p1-name">IGNIS</span>
+                <span class="form-badge hidden" id="p1-form">OVERDRIVE</span>
+              </div>
+              <div class="round-pips" id="p1-rounds"></div>
+              <button class="partner-chip hidden" id="p1-partner" type="button" title="Tag Partner (V)"></button>
+            </div>
+          </div>
+          <div class="bar-wrap hp-wrap">
+            <div class="bar-ghost" id="p1-hp-ghost"></div>
+            <div class="bar-fill hp-fill" id="p1-hp"></div>
+            <span class="bar-value" id="p1-hp-text">1000</span>
+          </div>
+          <div class="sub-bars">
+            <div class="bar-wrap energy-wrap">
+              <div class="bar-fill energy-fill" id="p1-energy"></div>
+              <span class="e-tick" style="left:20%" title="ATK 1 (20)"></span>
+              <span class="e-tick" style="left:35%" title="ATK 2 (35)"></span>
+              <span class="e-tick e-tick-ovr" style="left:55%" title="ATK 3 (55)"></span>
+              <span class="e-tick e-tick-ult" style="left:80%" title="ATK 4 Ultimate (80)"></span>
+              <span class="mini-label" id="p1-energy-lbl">ENERGY</span>
+            </div>
+            <div class="bar-wrap guard-wrap">
+              <div class="bar-fill guard-fill" id="p1-guard"></div>
+            </div>
+          </div>
+          <div class="combo-badge hidden" id="p1-combo">
+            <span class="combo-num" id="p1-combo-num">0</span>
+            <span class="combo-lbl">HITS</span>
+            <span class="combo-dmg" id="p1-combo-dmg"></span>
+          </div>
+        </div>
+
+        <!-- Center Clock & Mode -->
+        <div class="hud-center">
+          <div class="round-label" id="hud-round-label">ROUND 1</div>
+          <div class="timer-box" id="hud-timer">99</div>
+          <div class="mode-pill" id="hud-mode-pill">ARCADE</div>
+        </div>
+
+        <!-- Player 2 Panel -->
+        <div class="fighter-hud p2">
+          <div class="hud-header">
+            <div class="hud-name-block">
+              <div class="hud-name-row">
+                <span class="form-badge hidden" id="p2-form">OVERDRIVE</span>
+                <span class="fighter-name" id="p2-name">VOLT</span>
+              </div>
+              <div class="round-pips" id="p2-rounds"></div>
+              <button class="partner-chip hidden" id="p2-partner" type="button" title="Tag Partner (M)"></button>
+            </div>
+            <div class="portrait-badge" id="p2-portrait"></div>
+          </div>
+          <div class="bar-wrap hp-wrap">
+            <div class="bar-ghost" id="p2-hp-ghost"></div>
+            <div class="bar-fill hp-fill" id="p2-hp"></div>
+            <span class="bar-value" id="p2-hp-text">1000</span>
+          </div>
+          <div class="sub-bars">
+            <div class="bar-wrap guard-wrap">
+              <div class="bar-fill guard-fill" id="p2-guard"></div>
+            </div>
+            <div class="bar-wrap energy-wrap">
+              <div class="bar-fill energy-fill" id="p2-energy"></div>
+              <span class="e-tick" style="right:20%" title="ATK 1 (20)"></span>
+              <span class="e-tick" style="right:35%" title="ATK 2 (35)"></span>
+              <span class="e-tick e-tick-ovr" style="right:55%" title="ATK 3 (55)"></span>
+              <span class="e-tick e-tick-ult" style="right:80%" title="ATK 4 Ultimate (80)"></span>
+              <span class="mini-label" id="p2-energy-lbl">ENERGY</span>
+            </div>
+          </div>
+          <div class="combo-badge hidden" id="p2-combo">
+            <span class="combo-num" id="p2-combo-num">0</span>
+            <span class="combo-lbl">HITS</span>
+            <span class="combo-dmg" id="p2-combo-dmg"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div class="hud-corner-controls">
+        <button class="icon-btn" id="btn-audio-hud" title="Toggle Sound">🔊</button>
+        <button class="icon-btn sfx-toggle-btn" id="btn-sfx-hud" title="Special Effect: ON (separate cinematic window)" aria-pressed="true">FX</button>
+        <button class="icon-btn" id="btn-touch-toggle" title="Toggle Touch Controls">🎮</button>
+        <button class="icon-btn" id="btn-pause" title="Pause (Esc)">⏸</button>
+      </div>
+
+      <!-- Dynamic Fighter-Specific Action Bar (clickable on PC / tappable on mobile) -->
+      <div id="hero-action-bar" class="hero-action-bar hidden"></div>
+
+      <!-- Subtle Desktop Key Hints -->
+      <div id="key-hints" class="key-hints">
+        <span><b>WASD</b> Move</span>
+        <span><b>Q</b> Charge</span>
+        <span><b>E</b> Block</span>
+        <span><b>Shift</b> Dash</span>
+        <span><b>LMB/Z</b> Hit <em>(0)</em></span>
+        <span><b>RMB/R</b> ATK 1</span>
+        <span><b>C</b> ATK 2</span>
+        <span><b>Space</b> ATK 3</span>
+        <span><b>F</b> Ult</span>
+        <span><b>T</b> Evolve</span>
+      </div>
+
+      <!-- Center Banner (Fight / KO / Clash) -->
+      <div id="banner" class="banner hidden">
+        <div id="banner-text">FIGHT!</div>
+        <div id="banner-sub"></div>
+      </div>
+
+      <!-- Beam Clash Overlay -->
+      <div id="clash-ui" class="clash-ui hidden">
+        <div class="clash-title">⚡ BEAM CLASH! MASH [LMB / RMB / F / J]</div>
+        <div class="clash-bar">
+          <div class="clash-p1" id="clash-p1-bar"></div>
+          <div class="clash-p2" id="clash-p2-bar"></div>
+          <div class="clash-spark" id="clash-spark"></div>
+        </div>
+      </div>
+
+      <!-- Training Controls Strip -->
+      <div id="training-bar" class="training-bar hidden">
+        <span>DUMMY:</span>
+        <button class="chip-btn active" data-dummy="idle">Idle</button>
+        <button class="chip-btn" data-dummy="guard">Guard</button>
+        <button class="chip-btn" data-dummy="spar">Spar</button>
+        <span class="training-sep">|</span>
+        <span id="training-stats">Last Hit: — | Max Combo: 0</span>
+      </div>
+
+      <!-- Touch Controls: 1 Movement Joystick + EXACTLY 7 Action Buttons -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div class="touch-left">
+          <button class="t-circ t-power" data-action="charge" data-role="stamina" title="Hold to Charge Stamina/Energy">
+            <span class="t-icon" id="t-ico-stamina"></span>
+            <span class="t-sub">STAM</span>
+          </button>
+          <div class="touch-joystick" id="touch-joystick" aria-label="Movement Joystick">
+            <div class="joy-base"></div>
+            <div class="joy-knob" id="joy-knob"></div>
+          </div>
+        </div>
+        <div class="touch-right">
+          <button class="t-circ t-ult" data-action="ult" data-role="atk4" title="ATK 4 — Ultimate">
+            <span class="t-icon" id="t-ico-atk4"></span>
+            <span class="t-cost" id="t-cost-atk4">80</span>
+            <span class="t-cd hidden" id="t-cd-atk4"></span>
+            <span class="t-sub">ATK 4</span>
+          </button>
+          <button class="t-circ t-sp3" data-action="special3" data-role="atk3" title="ATK 3 — Powerful">
+            <span class="t-icon" id="t-ico-atk3"></span>
+            <span class="t-cost" id="t-cost-atk3">55</span>
+            <span class="t-cd hidden" id="t-cd-atk3"></span>
+            <span class="t-sub">ATK 3</span>
+          </button>
+          <button class="t-circ t-sp2" data-action="special2" data-role="atk2" title="ATK 2 — Stronger">
+            <span class="t-icon" id="t-ico-atk2"></span>
+            <span class="t-cost" id="t-cost-atk2">35</span>
+            <span class="t-cd hidden" id="t-cd-atk2"></span>
+            <span class="t-sub">ATK 2</span>
+          </button>
+          <button class="t-circ t-sp1" data-action="special" data-role="atk1" title="ATK 1 — Special">
+            <span class="t-icon" id="t-ico-atk1"></span>
+            <span class="t-cost" id="t-cost-atk1">20</span>
+            <span class="t-cd hidden" id="t-cd-atk1"></span>
+            <span class="t-sub">ATK 1</span>
+          </button>
+          <button class="t-circ t-blk" data-action="block" data-role="block" title="Block / Parry">
+            <span class="t-icon" id="t-ico-block"></span>
+            <span class="t-sub">BLOCK</span>
+          </button>
+          <button class="t-circ t-atk" data-action="attack" data-role="hit" title="Normal Attack / Combo">
+            <span class="t-icon" id="t-ico-hit"></span>
+            <span class="t-sub">HIT</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="screen-title" class="overlay-screen">
+      <div class="title-content">
+        <div class="eyebrow">ORIGINAL 2D ARENA FIGHTER</div>
+        <h1 class="game-title">
+          <span class="title-top">ASTRAL STICK</span>
+          <span class="title-bottom">APEX BRAWL</span>
+        </h1>
+        <p class="title-sub" id="title-roster-sub">Fast-paced combos • 3-stage evolutions • Energy clashes • Original heroes</p>
+        <div class="title-buttons">
+          <button class="menu-btn primary" data-mode="quick">QUICK BATTLE</button>
+          <button class="menu-btn" data-mode="arcade">ARCADE LADDER</button>
+          <button class="menu-btn" data-mode="versus">2P LOCAL VERSUS</button>
+          <button class="menu-btn" data-mode="training">TRAINING DOJO</button>
+          <button class="menu-btn" data-mode="tag">TAG RELAY (2v2)</button>
+          <button class="menu-btn" data-mode="tournament">TOURNAMENT CUP</button>
+          <button class="menu-btn" data-mode="survival">SURVIVAL GAUNTLET</button>
+        </div>
+        <div class="title-footer">
+          <button class="link-btn" id="btn-controls-open">Controls Guide</button>
+          <span class="dot">•</span>
+          <a class="link-btn" href="studio.html">Fighter Studio</a>
+          <span class="dot">•</span>
+          <button class="link-btn" id="btn-audio-title">Sound: ON</button>
+          <span class="dot">•</span>
+          <button class="link-btn" id="btn-sfx-title" aria-pressed="true">Special Effect: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fighter & Arena Select Overlay -->
+    <div id="screen-select" class="overlay-screen hidden">
+      <div class="select-shell">
+        <div class="select-topbar">
+          <button class="back-btn" id="btn-select-back">← Back</button>
+          <div class="select-heading">
+            <span id="select-mode-title">QUICK BATTLE</span>
+            <small id="select-mode-desc">Pick your fighter, rival, and arena</small>
+          </div>
+          <div class="difficulty-group" id="difficulty-group">
+            <span>AI:</span>
+            <button class="chip-btn" data-diff="novice">Novice</button>
+            <button class="chip-btn active" data-diff="rival">Rival</button>
+            <button class="chip-btn" data-diff="apex">Apex</button>
+          </div>
+        </div>
+
+        <div class="select-grid">
+          <!-- Fighter Preview Left -->
+          <div class="preview-card" id="preview-p1">
+            <div class="preview-tag p1-tag">P1</div>
+            <canvas id="canvas-preview-p1" width="220" height="220"></canvas>
+            <div class="stage-toggle" id="p1-stage-toggle">
+              <button class="stage-btn active" data-slot="1" data-stage="0">Base</button>
+              <button class="stage-btn" data-slot="1" data-stage="1">Awk</button>
+              <button class="stage-btn" data-slot="1" data-stage="2">Apex</button>
+            </div>
+            <div class="preview-info">
+              <h3 id="preview-p1-name">IGNIS</h3>
+              <p class="archetype" id="preview-p1-role">Solar Striker</p>
+              <div class="stat-list" id="preview-p1-stats"></div>
+              <p class="move-desc" id="preview-p1-moves"></p>
+            </div>
+          </div>
+
+          <!-- Center Roster + Stage -->
+          <div class="roster-column">
+            <div class="roster-label" id="roster-pick-label">CHOOSE YOUR FIGHTER</div>
+            <div class="roster-tools">
+              <input id="roster-search" class="roster-search" type="search" placeholder="Search fighters by name, role, or tag..." aria-label="Search fighters" />
+              <div class="roster-tags" id="roster-tags"></div>
+            </div>
+            <div class="roster-cards" id="roster-cards"></div>
+
+            <div class="roster-label arena-label">SELECT ARENA</div>
+            <div class="arena-cards" id="arena-cards"></div>
+
+            <button class="menu-btn primary fight-start-btn" id="btn-start-match">FIGHT!</button>
+          </div>
+
+          <!-- Fighter Preview Right -->
+          <div class="preview-card" id="preview-p2">
+            <div class="preview-tag p2-tag" id="preview-p2-tag">CPU</div>
+            <canvas id="canvas-preview-p2" width="220" height="220"></canvas>
+            <div class="stage-toggle" id="p2-stage-toggle">
+              <button class="stage-btn active" data-slot="2" data-stage="0">Base</button>
+              <button class="stage-btn" data-slot="2" data-stage="1">Awk</button>
+              <button class="stage-btn" data-slot="2" data-stage="2">Apex</button>
+            </div>
+            <div class="preview-info">
+              <h3 id="preview-p2-name">VOLT</h3>
+              <p class="archetype" id="preview-p2-role">Storm Lancer</p>
+              <div class="stat-list" id="preview-p2-stats"></div>
+              <p class="move-desc" id="preview-p2-moves"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pre-Match VS Face-Off Waiting Screen -->
+    <div id="screen-waiting" class="overlay-screen hidden">
+      <div class="wait-shell">
+        <div class="wait-top">
+          <span class="wait-mode" id="wait-mode-label">QUICK BATTLE</span>
+          <span class="wait-arena" id="wait-arena-label">SUNSET SPIRE</span>
+        </div>
+        <div class="wait-arena-bar" id="wait-arena-bar"></div>
+        <div class="wait-stage">
+          <div class="wait-side wait-left">
+            <canvas id="wait-canvas-p1" width="220" height="220"></canvas>
+            <h2 id="wait-p1-name">KUROGAMI</h2>
+            <p id="wait-p1-role">Darkness Assassin</p>
+            <div class="wait-partner hidden" id="wait-p1-partner"></div>
+          </div>
+          <div class="wait-vs">
+            <span>VS</span>
+            <small id="wait-sub-label">READY</small>
+          </div>
+          <div class="wait-side wait-right">
+            <canvas id="wait-canvas-p2" width="220" height="220"></canvas>
+            <h2 id="wait-p2-name">AKAGAMI</h2>
+            <p id="wait-p2-role">Explosive Fire Brawler</p>
+            <div class="wait-partner hidden" id="wait-p2-partner"></div>
+          </div>
+        </div>
+        <div class="wait-progress"><div class="wait-progress-fill" id="wait-progress-fill"></div></div>
+        <p class="wait-tip" id="wait-tip">Tip: Block within 170ms to Parry and earn +15 energy!</p>
+        <div class="wait-actions">
+          <button class="menu-btn primary" id="btn-wait-start">FIGHT NOW</button>
+          <button class="menu-btn" id="btn-wait-cancel">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tournament Cup Bracket Waiting Screen -->
+    <div id="screen-bracket" class="overlay-screen hidden">
+      <div class="bracket-shell">
+        <div class="select-topbar">
+          <button class="back-btn" id="btn-bracket-back">← Back</button>
+          <div class="select-heading">
+            <span id="bracket-title">TOURNAMENT CUP</span>
+            <small id="bracket-sub">Single-elimination bracket</small>
+          </div>
+          <div class="difficulty-group" id="bracket-size-group">
+            <span>SIZE:</span>
+            <button class="chip-btn active" data-bsize="4">4</button>
+            <button class="chip-btn" data-bsize="8">8</button>
+          </div>
+        </div>
+        <div class="bracket-grid" id="bracket-grid"></div>
+        <div class="wait-actions">
+          <button class="menu-btn primary" id="btn-bracket-next">NEXT MATCH</button>
+          <button class="menu-btn" id="btn-bracket-new">New Bracket</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="screen-pause" class="overlay-screen modal-dim hidden">
+      <div class="modal-card">
+        <h2>PAUSED</h2>
+        <div class="modal-actions">
+          <button class="menu-btn primary" id="btn-resume">Resume</button>
+          <button class="menu-btn" id="btn-restart-match">Restart Match</button>
+          <button class="menu-btn" id="btn-sfx-pause" aria-pressed="true">Special Effect: ON</button>
+          <button class="menu-btn" id="btn-controls-pause">Controls</button>
+          <button class="menu-btn" id="btn-quit-menu">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Overlay -->
+    <div id="screen-result" class="overlay-screen modal-dim hidden">
+      <div class="modal-card result-card">
+        <div class="result-eyebrow" id="result-eyebrow">VICTORY</div>
+        <h2 id="result-winner">IGNIS WINS</h2>
+        <div class="result-stats" id="result-stats"></div>
+        <div class="modal-actions">
+          <button class="menu-btn primary" id="btn-result-next">Rematch</button>
+          <button class="menu-btn" id="btn-result-select">Change Fighter</button>
+          <button class="menu-btn" id="btn-result-menu">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Modal -->
+    <div id="screen-controls" class="overlay-screen modal-dim hidden">
+      <div class="modal-card controls-card">
+        <h2>CONTROLS</h2>
+        <div class="controls-columns">
+          <div class="ctrl-col">
+            <h3 class="p1-accent">Player 1 (Keyboard &amp; Mouse)</h3>
+            <ul>
+              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move / Jump / Diagonal / Fast-fall</li>
+              <li><kbd>Q</kbd> Hold to Charge Stamina / Energy</li>
+              <li><kbd>E</kbd> Block / Parry (hold to guard)</li>
+              <li><kbd>Shift</kbd> Blink Dash / Dodge (i-frames)</li>
+              <li><kbd>Left Click</kbd> / <kbd>Z</kbd> Normal Attack / Combo (0 EN)</li>
+              <li><kbd>Right Click</kbd> / <kbd>R</kbd> ATK 1</li>
+              <li><kbd>C</kbd> ATK 2 (if equipped)</li>
+              <li><kbd>Space</kbd> ATK 3 (if equipped)</li>
+              <li><kbd>F</kbd> Ultimate ATK 4</li>
+              <li><kbd>T</kbd> Evolve (Awakened 50 / Apex 85)</li>
+            </ul>
+          </div>
+          <div class="ctrl-col">
+            <h3 class="p2-accent">Player 2 (2P Local)</h3>
+            <ul>
+              <li><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> Move / Jump / Fast-fall</li>
+              <li><kbd>J</kbd> Melee Combo (tap 3–4×)</li>
+              <li><kbd>K</kbd> Guard / Block</li>
+              <li><kbd>L</kbd> Blink Dash (i-frames)</li>
+              <li><kbd>U</kbd> Hold to Charge Energy</li>
+              <li><kbd>I</kbd><kbd>Y</kbd><kbd>N</kbd> ATK 1 / 2 / 3 (if equipped)</li>
+              <li><kbd>O</kbd> ATK 4 Ultimate</li>
+              <li><kbd>P</kbd> Evolve (Awakened 50 / Apex 85)</li>
+            </ul>
+          </div>
+        </div>
+        <p class="ctrl-tip">Touch: Hold Block and flick the centered stick sideways to dodge. Swipe up from Charge to evolve. Costs vary by fighter. Fire an Ultimate beam into an enemy beam to trigger a <strong>Beam Clash!</strong></p>
+        <button class="menu-btn primary" id="btn-controls-close">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/data.js"></script>
+  <script src="src/icons.js"></script>
+  <script src="src/registry.js"></script>
+  <script src="src/fighter-schema.js"></script>
+  <script src="src/parts.js"></script>
+  <script src="src/characters/index.js"></script>
+  <script src="src/characters/gami_roster.js"></script>
+  <script src="src/characters/kuro_gale.js"></script>
+  <script src="src/characters/luffy.js"></script>
+  <script src="src/characters/zoro.js"></script>
+  <script src="src/characters/shanks.js"></script>
+  <script src="src/characters/sanji.js"></script>
+  <script src="src/characters/whitebeard.js"></script>
+  <script src="src/characters/roger.js"></script>
+  <script src="src/characters/naruto.js"></script>
+  <script src="src/characters/sasuke.js"></script>
+  <script src="src/characters/law.js"></script>
+  <script src="src/characters/crocodile.js"></script>
+  <script src="src/characters/doffy.js"></script>
+  <script src="src/characters/ace.js"></script>
+  <script src="src/characters/blackbeard.js"></script>
+  <script src="src/characters/garp.js"></script>
+  <script src="src/characters/kaido.js"></script>
+  <script src="src/characters/bigmom.js"></script>
+  <script src="src/characters/mihawk.js"></script>
+  <script src="src/characters/rocks.js"></script>
+  <script src="src/characters/madara.js"></script>
+  <script src="src/characters/tobi.js"></script>
+  <script src="src/techniques.js"></script>
+  <script src="src/sword-rig.js"></script>
+  <script src="src/saber-rig.js"></script>
+  <script src="src/kick-rig.js"></script>
+  <script src="src/bisento-rig.js"></script>
+  <script src="src/roger-rig.js"></script>
+  <script src="src/naruto-rig.js"></script>
+  <script src="src/sasuke-rig.js"></script>
+  <script src="src/madara-rig.js"></script>
+  <script src="src/tobi-rig.js"></script>
+  <script src="src/fighter-polish.js"></script>
+  <script src="src/spatial-field.js"></script>
+  <script src="src/guest-faces.js"></script>
+  <script src="src/guest-body.js"></script>
+  <script src="src/law-rig.js"></script>
+  <script src="src/pirate-rig.js"></script>
+  <script src="src/rigs.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/ui.js"></script>
+</body>
+</html>
