@@ -85,7 +85,9 @@ function combat() {
   a.energy=100;tap("KeyT");tick(25);check(a.stage===1 && a.energy<100,"stage drain");
   a.energy=60;tap("KeyT");tick(9);check(a.stage===1,"ineligible keeps form");
   a.energy=85;tap("KeyT");tick(25);check(a.stage===2,"Apex");
-  tap("KeyT");tick(10);check(a.stage===2,"no accidental reversion");
+  tap("KeyT");tick(25);check(a.stage===0,"Apex reverts to Base");
+  a.energy=100;tap("KeyT");tick(25);check(a.stage===1,"re-evolve 1");
+  a.energy=100;tap("KeyT");tick(25);check(a.stage===2,"re-evolve 2");
   tap("KeyR");tick();check(a.activeSpecialDef.reach===390,"stage kit");
   reset(110);tap("KeyH");tick(20);check(b.normalKind==="heavy" && a.hp<a.maxHp,"P2 legacy heavy");
   for(const fx of [true,false]){

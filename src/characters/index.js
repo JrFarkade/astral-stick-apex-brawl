@@ -164,5 +164,11 @@ window.GAME_DATA.CHARACTER_MANIFEST = [
     "path": "src/characters/rocks.js",
     "schemaVersion": 2,
     "status": "prototype"
+  },
+  {
+    "id": "emperor_luffy",
+    "path": "src/characters/emperor_luffy.js",
+    "schemaVersion": 2,
+    "status": "prototype"
   }
 ];

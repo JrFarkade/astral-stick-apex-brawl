@@ -264,6 +264,8 @@ window.Renderer = (() => {
   function drawAura(ctx, f, time, intensity) {
     const reg = window.CharacterRegistry;
     const stage = f.stage || 0;
+    // Six Paths Sage Mode & Kurama Mode draw their own clean bespoke silhouette halos inside NarutoRig
+    if (f.def.rig === "wind_clone" && (stage === 1 || stage === 2)) return;
     const col = reg ? reg.resolveColors(f.def, stage) : f.def.colors;
     const auraCfg = reg ? reg.resolveAura(f.def, stage) : (f.def.appearance && f.def.appearance.aura);
     if (window.CharacterParts && window.CharacterParts.drawAuraStyle) {
@@ -522,9 +524,12 @@ window.Renderer = (() => {
     if (!isAfterimage && !options.noShadow) {
       const alt = Math.max(0, GROUND_Y - f.y);
       const s = clamp(1 - alt / 420, 0.25, 1);
-      ctx.fillStyle = `rgba(0,0,0,${0.42 * s})`;
+      const hoverScale = (f.def.rig === "emperor_straw" && stage === 1 && f.state !== "ko")
+        ? (0.92 - 0.07 * (0.5 + 0.5 * Math.sin(time * 4.4 + (f.slot || 0))))
+        : 1;
+      ctx.fillStyle = `rgba(0,0,0,${0.42 * s * hoverScale})`;
       ctx.beginPath();
-      ctx.ellipse(0, alt + 2, 34 * s * scale, 8 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, alt + 2, 34 * s * scale * hoverScale, 8 * s * hoverScale, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1276,17 +1281,63 @@ window.Renderer = (() => {
         ctx.restore();
         return;
       }
+      if (p.style === "tso_orb") {
+        const og = ctx.createRadialGradient(0, 0, p.radius * 0.55, 0, 0, p.radius * 1.9);
+        og.addColorStop(0, "rgba(255,148,30,0.82)");
+        og.addColorStop(0.5, "rgba(255,130,20,0.34)");
+        og.addColorStop(1, "rgba(255,120,10,0)");
+        ctx.fillStyle = og;
+        ctx.beginPath(); ctx.arc(0, 0, p.radius * 1.9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#151318";
+        ctx.strokeStyle = "#ff8c1a";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.arc(0, 0, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        return;
+      }
       if (p.style === "wind_disc") {
-        ctx.rotate(time * 28);
-        ctx.fillStyle = "#e0f7ff";
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2.2;
-        for (let i = 0; i < 4; i++) {
-          ctx.rotate(Math.PI / 2);
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(22, -12, 34, 4); ctx.quadraticCurveTo(16, 12, 0, 0); ctx.fill(); ctx.stroke();
+        if (window.NarutoRig?.drawRasenshuriken) {
+          window.NarutoRig.drawRasenshuriken(ctx, 0, 0, Math.max(24, p.radius * 0.68), time, false);
+        } else {
+          ctx.rotate(time * 28);
+          ctx.fillStyle = "rgba(56,189,248,0.28)";
+          ctx.beginPath(); ctx.arc(0, 0, p.radius * 1.35, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#e0f7ff";
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.4;
+          for (let i = 0; i < 4; i++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(22, -16, 40, 4); ctx.quadraticCurveTo(18, 12, 0, 0); ctx.fill(); ctx.stroke();
+          }
+          ctx.fillStyle = "#0ea5e9"; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "kaminari") {
+        // Jagged cyan-white / golden-white lightning spear hurled diagonally downward
+        const ang = Math.atan2(p.vy, p.vx);
+        ctx.rotate(ang);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 14;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "miter";
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.moveTo(-78, 0); ctx.lineTo(-42, -16); ctx.lineTo(-16, 12); ctx.lineTo(14, -14); ctx.lineTo(48, 0);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.moveTo(-78, 0); ctx.lineTo(-42, -16); ctx.lineTo(-16, 12); ctx.lineTo(14, -14); ctx.lineTo(48, 0);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-74, 0); ctx.lineTo(-42, -16); ctx.lineTo(-16, 12); ctx.lineTo(14, -14); ctx.lineTo(54, 0);
+        ctx.stroke();
         ctx.restore();
         return;
       }
@@ -1350,6 +1401,67 @@ window.Renderer = (() => {
       ctx.closePath();
       ctx.fill();
     } else {
+      // Also support standalone orb styles (Truth-Seeking Orb, Tailed Beast Bomb, Nine-Tail Rasengan)
+      if (p.style === "beast_bomb") {
+        // Blazing molten fiery orange-white Tailed Beast Bomb orb (matching Kurama bomb.jpg!)
+        const r = p.radius;
+        const g = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r * 2.15);
+        g.addColorStop(0, "rgba(255,255,235,0.95)");
+        g.addColorStop(0.32, "rgba(255,214,60,0.82)");
+        g.addColorStop(0.62, "rgba(255,95,0,0.52)");
+        g.addColorStop(1, "rgba(255,40,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, r * 2.15, 0, Math.PI * 2); ctx.fill();
+        // Fiery molten-orange sphere core
+        const bg = ctx.createRadialGradient(-r * 0.15, -r * 0.15, r * 0.1, 0, 0, r * 0.96);
+        bg.addColorStop(0, "#fffde0");
+        bg.addColorStop(0.45, "#fbbf24");
+        bg.addColorStop(0.82, "#c2410c");
+        bg.addColorStop(1, "#7c2d12");
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.fill();
+        // Swirling turbulent energy bands & molten veins
+        ctx.strokeStyle = "#fff8b0"; ctx.lineWidth = Math.max(1.8, r * 0.12);
+        const rot = time * 18;
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.86, r * 0.36, rot * 0.4, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,235,120,0.72)"; ctx.lineWidth = Math.max(1.4, r * 0.09);
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.78, r * 0.48, -rot * 0.35 + 1.0, 0, Math.PI * 2); ctx.stroke();
+        // Incandescent white-hot tilted equator ring flare
+        ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.lineWidth = Math.max(2.6, r * 0.22);
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 1.38, r * 0.24, -0.45, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "tail_rasengan") {
+        if (window.NarutoRig?.drawRasengan) {
+          window.NarutoRig.drawRasengan(ctx, 0, 0, p.radius, time, false);
+        } else {
+          ctx.fillStyle = "rgba(56,189,248,0.42)";
+          ctx.beginPath(); ctx.arc(0, 0, p.radius * 1.48, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#0ea5e9";
+          ctx.beginPath(); ctx.arc(0, 0, p.radius, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, 0, p.radius * 0.9, p.radius * 0.35, time * 24, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(0, 0, p.radius * 0.48, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+      if (p.style === "tso_orb") {
+        const og = ctx.createRadialGradient(0, 0, p.radius * 0.55, 0, 0, p.radius * 1.9);
+        og.addColorStop(0, "rgba(255,148,30,0.82)");
+        og.addColorStop(0.5, "rgba(255,130,20,0.34)");
+        og.addColorStop(1, "rgba(255,120,10,0)");
+        ctx.fillStyle = og;
+        ctx.beginPath(); ctx.arc(0, 0, p.radius * 1.9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#151318";
+        ctx.strokeStyle = "#ff8c1a";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.arc(0, 0, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        return;
+      }
       // Energy orb / quake boulder
       const grad = ctx.createRadialGradient(0, 0, p.radius * 0.2, 0, 0, p.radius * 1.5);
       grad.addColorStop(0, "#ffffff");
@@ -1438,6 +1550,31 @@ window.Renderer = (() => {
   function drawEffect(ctx, fx) {
     ctx.save();
     const p = 1 - fx.life / fx.maxLife;
+    if (fx.kind === "wind_vortex") {
+      const r = lerp(22, fx.radius, Math.pow(p, 0.52));
+      ctx.globalAlpha = (1 - p) * 0.9;
+      const g = ctx.createRadialGradient(fx.x, fx.y, r * 0.08, fx.x, fx.y, r);
+      g.addColorStop(0, "rgba(255,255,255,0.96)");
+      g.addColorStop(0.42, "rgba(125,211,252,0.68)");
+      g.addColorStop(0.76, "rgba(14,165,233,0.34)");
+      g.addColorStop(1, "rgba(14,165,233,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(fx.x, fx.y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#e0f7ff"; ctx.lineWidth = 3.6 * (1 - p * 0.45);
+      for (let i = 0; i < 6; i++) {
+        const a = p * 9 + i * (Math.PI / 3);
+        ctx.beginPath(); ctx.arc(fx.x, fx.y, r * (0.48 + (i % 2) * 0.28), a, a + 0.85); ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(56,189,248,0.85)"; ctx.lineWidth = 2.0 * (1 - p * 0.5);
+      ctx.beginPath(); ctx.arc(fx.x, fx.y, r * 0.94, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (fx.kind === "bajrang_drop" && window.EmperorLuffyRig?.drawBajrangDrop) {
+      window.EmperorLuffyRig.drawBajrangDrop(ctx, fx.x, fx.y, p, fx.maxLife - fx.life);
+      ctx.restore();
+      return;
+    }
     if (fx.kind === "ring") {
       const r = lerp(fx.rStart, fx.rEnd, p);
       ctx.globalAlpha = (1 - p) * 0.9;
@@ -1509,6 +1646,94 @@ window.Renderer = (() => {
     ctx.translate(-state.cam.x, -state.cam.y);
 
     drawArena(ctx, state.arena, state.time, state.cam.x);
+    // Lightweight Gear 5 Onigashima night-battle sky, glowing moon/sun & drifting violet-blue clouds
+    if (state.nikaAlpha > 0.02) {
+      const na = Math.min(1, state.nikaAlpha);
+      ctx.save();
+      ctx.globalAlpha = na * 0.88;
+      const skyG = ctx.createLinearGradient(0, -140, 0, GROUND_Y);
+      skyG.addColorStop(0, "#0b1130");
+      skyG.addColorStop(0.52, "#1f1d54");
+      skyG.addColorStop(1, "#3b2369");
+      ctx.fillStyle = skyG;
+      ctx.fillRect(-260, -160, WORLD_WIDTH + 520, GROUND_Y + 160);
+      // Glowing full moon / sun high center
+      const mx = 640 - (state.cam.x - 640) * 0.08, my = 215;
+      const mg = ctx.createRadialGradient(mx, my, 24, mx, my, 205);
+      mg.addColorStop(0, "rgba(255,252,240,0.95)");
+      mg.addColorStop(0.45, "rgba(186,230,253,0.45)");
+      mg.addColorStop(0.75, "rgba(139,92,246,0.18)");
+      mg.addColorStop(1, "rgba(11,17,48,0)");
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(mx, my, 205, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fbff";
+      ctx.beginPath(); ctx.arc(mx, my, 92, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(199,210,254,0.32)";
+      ctx.beginPath(); ctx.arc(mx - 22, my - 12, 22, 0, Math.PI * 2); ctx.arc(mx + 26, my + 18, 16, 0, Math.PI * 2); ctx.fill();
+      // Layered drifting fluffy bluish-white & deep-violet cloud banks
+      const drift = (state.time * 14) % 420;
+      for (let i = -1; i < 6; i++) {
+        const cx = i * 320 + drift * 0.4 - 160;
+        ctx.fillStyle = i % 2 ? "rgba(30, 27, 75, 0.72)" : "rgba(76, 29, 149, 0.52)";
+        ctx.beginPath();
+        ctx.arc(cx - 75, 515, 68, 0, Math.PI * 2);
+        ctx.arc(cx, 488, 86, 0, Math.PI * 2);
+        ctx.arc(cx + 82, 518, 66, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(224, 242, 254, 0.14)";
+        ctx.beginPath();
+        ctx.arc(cx - 18, 466, 48, 0, Math.PI * 2);
+        ctx.arc(cx + 42, 482, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Subtle low edge white cloud puffs (never obscuring fighter silhouettes)
+      ctx.fillStyle = "rgba(248, 250, 252, 0.46)";
+      for (const ex of [60, 145, 1135, 1220]) {
+        const bob = Math.sin(state.time * 2.1 + ex * 0.02) * 5;
+        ctx.beginPath(); ctx.ellipse(ex, GROUND_Y - 10 + bob, 44, 16, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // Wavy local rubberized ground line
+      if (state.rubberWaves && state.rubberWaves.length) {
+        ctx.globalAlpha = na * 0.9;
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let x = -80; x <= WORLD_WIDTH + 80; x += 24) {
+          let wy = GROUND_Y;
+          for (const rw of state.rubberWaves) {
+            const p = rw.life / rw.maxLife;
+            const d = Math.abs(x - rw.x);
+            if (d < 220) wy += Math.sin(d * 0.075 - (1 - p) * 18) * rw.amp * p * (1 - d / 220);
+          }
+          if (x === -80) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Bajrang Gun expanding ground warning shadow during startup telegraph
+    if (state.fighters) {
+      for (let i = 0; i < state.fighters.length; i++) {
+        const ft = state.fighters[i];
+        if (ft.def.rig === "emperor_straw" && ft.stage === 2 && ft.state === "ult" && !ft.ultFired) {
+          const opp = state.fighters[1 - i];
+          if (!opp) continue;
+          const prog = Math.min(1, ft.stateTime / Math.max(0.1, ft.activeUltDef?.startup || 0.45));
+          ctx.save();
+          ctx.fillStyle = `rgba(15, 7, 25, ${0.22 + prog * 0.42})`;
+          ctx.strokeStyle = `rgba(255, 56, 92, ${0.5 + prog * 0.45})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(opp.x, GROUND_Y + 4, 48 + prog * 110, 12 + prog * 24, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          // Looming giant Bajrang Gun fist emerging from clouds above target zone
+          if (window.EmperorLuffyRig?.drawBajrangDrop) {
+            window.EmperorLuffyRig.drawBajrangDrop(ctx, opp.x, GROUND_Y - 120 + (1 - prog) * -80, prog * 0.14, state.time);
+          }
+          ctx.restore();
+        }
+      }
+    }
     if (window.SpatialField) SpatialField.draw(ctx,state.fields,state.time);
 
     // Ground impact crack/scorch decals (Android-safe, capped at 8)

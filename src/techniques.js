@@ -37,6 +37,8 @@ window.Techniques = (() => {
 
   function render(ctx, w, h, world, draw) {
     const {actor, target, track, move, tick:t} = world.shot;
+    if (track.style === "bajrang") return EmperorLuffyRig.cinematicBajrang(ctx,w,h,world,draw);
+    if (track.style === "king_kong") return EmperorLuffyRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "pirate") return PirateRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "spatial") return LawRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "meridian") return SaberRig.cinematic(ctx,w,h,world,draw);
@@ -44,6 +46,8 @@ window.Techniques = (() => {
     if (track.style === "kiln") return KickRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "bell") return BisentoRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "longitude") return RogerRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "kurama_beam") return NarutoRig.cinematicKurama(ctx,w,h,world,draw);
+    if (track.style === "six_paths") return NarutoRig.cinematicSixPaths(ctx,w,h,world,draw);
     if (track.style === "confluence") return NarutoRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "sentinel") return SasukeRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "firmament") return MadaraRig.cinematic(ctx,w,h,world,draw);

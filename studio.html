@@ -113,6 +113,7 @@
   <script src="src/characters/gami_roster.js"></script>
   <script src="src/characters/kuro_gale.js"></script>
   <script src="src/characters/luffy.js"></script>
+  <script src="src/characters/emperor_luffy.js"></script>
   <script src="src/characters/zoro.js"></script>
   <script src="src/characters/shanks.js"></script>
   <script src="src/characters/sanji.js"></script>
@@ -148,6 +149,7 @@
   <script src="src/guest-body.js"></script>
   <script src="src/law-rig.js"></script>
   <script src="src/pirate-rig.js"></script>
+  <script src="src/emperor-luffy-rig.js"></script>
   <script src="src/rigs.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/renderer.js"></script>
@@ -164,6 +166,7 @@
       let activeStage = 0;
       let activePose = "idle";
       let comboStep = 0;
+      let activeContext = null;
       let selectedSlot = 0;
       let stateTime = 0;
 
@@ -186,6 +189,7 @@
             AUDIO.uiClick();
             activeId = f.id;
             selectedSlot = comboStep = stateTime = 0;
+            activeContext = null;
             activePose = "idle";
             syncPoseChips();
             activeStage = 0;
@@ -198,7 +202,17 @@
       }
 
       function syncStageChips() {
-        document.querySelectorAll("#stage-chips .chip").forEach((c) => c.classList.toggle("active", Number(c.dataset.stage) === activeStage));
+        const def = currentDef();
+        document.querySelectorAll("#stage-chips .chip").forEach((c) => {
+          const stg = Number(c.dataset.stage);
+          const ev = def.evolutions?.[stg];
+          const locked = stg > 0 && window.Combat?.isEvolutionLocked(ev);
+          c.disabled = !!locked;
+          c.style.opacity = locked ? "0.45" : "";
+          c.style.cursor = locked ? "not-allowed" : "";
+          c.textContent = stg === 0 ? "Base" : locked ? `${ev?.name || "Stage " + stg} [Locked]` : (ev?.name || (stg === 1 ? "Awakened" : "Apex"));
+          c.classList.toggle("active", stg === activeStage);
+        });
       }
 
       function syncPoseChips() {
@@ -234,8 +248,18 @@
           cards.push({ label: m.name, sub: action + " · " + m.dmg + " DMG · " + Math.round(m.startup*1000) + " ms",
             icon: m.icon || "attack", pose: heavy ? "heavy" : "attack", step, sfx: m.sfx, fallback: "whoosh", voiceCue: "attack" });
         };
-        def.combo.forEach((_, i) => addNormal(i, false));
+        const comboLen = ev?.comboLength ?? def.combo.length;
+        def.combo.slice(0, comboLen).forEach((_, i) => addNormal(i, false));
         addNormal(def.normals?.heavyStep ?? def.combo.length - 1, true);
+        if (def.normals?.contextual) {
+          for (const [key, cm] of Object.entries(def.normals.contextual)) {
+            if (activeStage < (cm.minStage ?? 0)) continue;
+            const resolved = Combat.normal(def, activeStage, 0, true, key);
+            const ctxLabel = key === "speedHeavy" ? "Ctx · Speed→N2" : key === "airCloseHeavy" ? "Ctx · Air Close N2" : "Ctx · N1→N1→N2";
+            cards.push({ label: resolved.name, sub: `${ctxLabel} · ${resolved.dmg} DMG · ${Math.round(resolved.startup * 1000)} ms`,
+              icon: resolved.icon || "attack", pose: "heavy", step: 0, context: key, sfx: resolved.sfx, fallback: "whoosh", voiceCue: "attack" });
+          }
+        }
         const technique = (m, label, step, final) => {
           if (!m) return;
           cards.push({ label: m.name, sub: label + " · " + m.cost + " EN · " + (m.cooldown ?? (final ? Combat.rules.finalCooldown : Combat.rules.specialCooldowns[step])) +
@@ -245,18 +269,25 @@
         };
         ["Signature", "↑ SP2", "← SP3"].forEach((label,i) => technique(REG.getSpecial(def,i,activeStage),label,i,false));
         technique(REG.getUlt(def,activeStage), "Final", 0, true);
-        (def.evolutions || []).slice(1).forEach((e, i) => cards.push({ label: e.name, sub: `Stage ${i + 1} · ${e.energyCost} EN`, icon: "evolve", pose: "transform", stage: i + 1, sfx: e.sfx, fallback: "overdrive", voiceCue: `evolve${i + 1}` }));
+        (def.evolutions || []).slice(1).forEach((e, i) => {
+          const locked = window.Combat?.isEvolutionLocked(e);
+          cards.push({ label: e.name, sub: locked ? "Locked · Future stage (unavailable)" : `Stage ${i + 1} · ${e.energyCost} EN`, icon: "evolve", pose: "transform", stage: i + 1, locked: !!locked, sfx: e.sfx, fallback: "overdrive", voiceCue: `evolve${i + 1}` });
+        });
 
         grid.innerHTML = "";
         cards.forEach((c) => {
           const el = document.createElement("button");
           el.className = "m-card";
+          el.disabled = !!c.locked;
+          if (c.locked) el.style.opacity = "0.45";
           el.innerHTML = `${ICONS.render(c.icon, def.colors, 32)}<div class="m-meta"><strong>${c.label}</strong><small>${c.sub}</small></div>`;
           el.addEventListener("click", () => {
+            if (c.locked) return;
             AUDIO.unlock();
             activePose = c.pose;
             selectedSlot = c.pose === "special" ? c.step : 0;
             comboStep = c.pose === "attack" || c.pose === "heavy" ? c.step : 0;
+            activeContext = c.context || null;
             stateTime = 0;
             if (c.stage !== undefined) { activeStage = c.stage; syncStageChips(); syncInspector(); }
             syncPoseChips();
@@ -269,10 +300,18 @@
         });
       }
 
-      document.querySelectorAll("#stage-chips .chip").forEach((c) => c.addEventListener("click", () => { activeStage = Number(c.dataset.stage); syncStageChips(); syncInspector(); }));
+      document.querySelectorAll("#stage-chips .chip").forEach((c) => c.addEventListener("click", () => {
+        const stg = Number(c.dataset.stage);
+        const def = currentDef();
+        if (stg > 0 && window.Combat?.isEvolutionLocked(def.evolutions?.[stg])) return;
+        activeStage = stg;
+        syncStageChips();
+        syncInspector();
+      }));
       document.querySelectorAll("#pose-chips .chip").forEach((c) => c.addEventListener("click", () => {
         activePose = c.dataset.pose;
         selectedSlot = comboStep = stateTime = 0;
+        activeContext = null;
         syncPoseChips();
       }));
 
@@ -352,7 +391,7 @@
 
         const heavy = activePose === "heavy";
         const step = heavy ? (def.normals?.heavyStep ?? def.combo.length - 1) : comboStep;
-        const move = Combat.normal(def, activeStage, step, heavy);
+        const move = Combat.normal(def, activeStage, step, heavy, activeContext);
         const normal = activePose === "attack" || heavy;
         const dummy = {
           def,
@@ -380,7 +419,9 @@
           const duration = action.cinematic ? action.cinematic.ticks / 60 : action.active || action.duration || 0;
           dummy.stateTime = stateTime % (action.startup + duration + action.recovery);
           dummy.strikeLimit = action.reach;
-          if (activePose === "ult") dummy.shotPose = {pull: Math.min(1,dummy.stateTime*2), drive: Math.min(1,Math.max(0,(dummy.stateTime-.7)*5))};
+        if (activePose === "ult" && dummy.activeUltDef) {
+          dummy.shotPose = { pull: Math.min(1, dummy.stateTime * 2), drive: Math.min(1, Math.max(0, (dummy.stateTime - 0.7) * 5)) };
+        }
         }
         // Replay the same shot without mutating combat state or spending energy.
         const track = activePose === "ult" && dummy.activeUltDef?.cinematic;

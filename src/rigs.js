@@ -17,6 +17,7 @@ window.FighterRigs = (() => {
   ];
   const paths = hatHead.map(([d]) => new Path2D(d));
   function portrait(def,stage) {
+    if (def.rig === "emperor_straw") return EmperorLuffyRig.portrait(def,stage);
     if (def.rig === "pirate_profile") return PirateRig.portrait(def,stage);
     if (def.rig === "spatial_surgeon") return LawRig.portrait(def,stage);
     if (def.rig === "red_saber") return SaberRig.portrait(def,stage);
@@ -36,6 +37,7 @@ window.FighterRigs = (() => {
       <g transform="rotate(-7)">${layers}</g></svg>`;
   }
   function pose(f,p,time) {
+    if (f.def.rig === "emperor_straw") return EmperorLuffyRig.pose(f,p,time);
     if (f.def.rig === "pirate_profile") return PirateRig.pose(f,p,time);
     if (f.def.rig === "spatial_surgeon") return LawRig.pose(f,p,time);
     if (f.def.rig === "red_saber") return SaberRig.pose(f,p,time);
@@ -137,6 +139,7 @@ window.FighterRigs = (() => {
   }
 
   function draw(ctx,f,p,time,scale) {
+    if (f.def.rig === "emperor_straw") return EmperorLuffyRig.draw(ctx,f,p,time,scale);
     if (f.def.rig === "pirate_profile") return PirateRig.draw(ctx,f,p,time,scale);
     if (f.def.rig === "spatial_surgeon") return LawRig.draw(ctx,f,p,time,scale);
     if (f.def.rig === "red_saber") return SaberRig.draw(ctx,f,p,time,scale);
@@ -277,16 +280,18 @@ window.FighterRigs = (() => {
   }
   function advance(f, dt) {
     const r = f.def.rig;
+    if (r === "emperor_straw") return EmperorLuffyRig.advance(f, dt);
     if (r === "pirate_profile" || r === "spatial_surgeon") return GuestBody.advance(f, dt);
     if (r === "three_blade") return SwordRig.advance(f, dt);
     if (r === "red_saber") return SaberRig.advance(f, dt);
     if (r === "quake_bisento") return BisentoRig.advance(f, dt);
     if (r === "king_saber") return RogerRig.advance(f, dt);
+    if (r === "wind_clone") return NarutoRig.advance?.(f, dt);
     if (r === "lightning_blade") return SasukeRig.advance(f, dt);
     if (r === "armor_titan") return MadaraRig.advance(f, dt);
     if (r === "spiral_mask") return TobiRig.advance(f, dt);
   }
-  const TIP_RIGS = new Set(["pirate_profile","spatial_surgeon","three_blade", "red_saber", "black_leg", "quake_bisento", "king_saber", "wind_clone", "lightning_blade", "armor_titan", "spiral_mask"]);
+  const TIP_RIGS = new Set(["emperor_straw","pirate_profile","spatial_surgeon","three_blade", "red_saber", "black_leg", "quake_bisento", "king_saber", "wind_clone", "lightning_blade", "armor_titan", "spiral_mask"]);
   function usesTipSampling(def) {
     return !!(def.elastic || TIP_RIGS.has(def.rig));
   }

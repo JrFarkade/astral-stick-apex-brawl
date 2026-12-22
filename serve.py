@@ -19,6 +19,13 @@ class GameFiles(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def end_headers(self):
+        # Prevent browsers from serving stale cached JS/CSS/HTML across local dev iterations.
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
+        super().end_headers()
+
     def send_head(self):
         path = Path(self.translate_path(self.path)).resolve()
         if path != ROOT and path not in (ROOT / "index.html", ROOT / "studio.html", ROOT / "styles.css"):

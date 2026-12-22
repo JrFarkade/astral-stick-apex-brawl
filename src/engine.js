@@ -73,6 +73,7 @@ window.GameEngine = (() => {
       flashTimer: 0,
       dashCooldown: 0,
       speedCooldown: 0,
+      recentSpeedTimer: 0,
       normalKind: "attack",
       normalPressure: 0,
       jumpsLeft: 2,
@@ -96,6 +97,7 @@ window.GameEngine = (() => {
       activeUltDef: null,
       ultCooldown: 0,
       beamRef: null,
+      recentDashTimer: 0,
     };
   }
 
@@ -167,6 +169,8 @@ window.GameEngine = (() => {
       particles: [],
       effects: [],
       decals: [],
+      rubberWaves: [],
+      nikaAlpha: 0,
       afterimages: [],
       ambient: makeAmbient(arena),
       cam: { x: 640, y: 400, zoom: 1.0, shake: 0, shakeX: 0, shakeY: 0 },
@@ -311,6 +315,8 @@ window.GameEngine = (() => {
     world.particles = [];
     world.effects = [];
     world.decals = [];
+    world.rubberWaves = [];
+    world.nikaAlpha = 0;
     world.afterimages = [];
     world.timer = DATA.ROUND_TIME;
     world.phase = "intro";
@@ -325,6 +331,7 @@ window.GameEngine = (() => {
 
   function guardBreak(f) {
     f.guard = f.maxGuard * .5;
+    if (f.def.rig === "wind_clone" && f.stage === 1) window.NarutoRig?.scatterOrbs?.(f);
     enterState(f, "guardbreak");
     f.hitstunDuration = .72;
     spawnRing(f.x, f.y - 66, "#ff476e", 16, 120, .35, 10);
@@ -380,6 +387,14 @@ window.GameEngine = (() => {
       defender.guard = Math.max(0, defender.guard - (guardDmg || 12));
       defender.vx = Math.sign(defender.x - attacker.x || attacker.facing) * kbX * 0.45;
       spawnParticles(defender.x + defender.facing * 20, defender.y - 68, defender.def.colors.secondary, 8, 220);
+      if (defender.def.rig === "wind_clone" && defender.stage === 1) {
+        spawnRing(defender.x + defender.facing * 26, defender.y - 68, "#ff9f1c", 10, 56, 0.2, 6);
+        spawnSparks(defender.x + defender.facing * 26, defender.y - 68, "#18141c", 7, 320);
+      }
+      if (defender.def.rig === "emperor_straw" && defender.stage === 2 && world.rubberWaves) {
+        if (world.rubberWaves.length >= 6) world.rubberWaves.shift();
+        world.rubberWaves.push({ x: defender.x, life: 0.45, maxLife: 0.45, amp: Math.min(22, 8 + (guardDmg || 12) * 0.45) });
+      }
       spawnSparks(defender.x + defender.facing * 22, defender.y - 68, defender.def.colors.secondary, 5, 300);
       spawnText(defender.x, defender.y - 118, "BLOCKED", "#93c5fd", 17);
       if (!world.demo) AudioFX.playRecipe(defender.def.sounds?.block, "block");
@@ -435,6 +450,7 @@ window.GameEngine = (() => {
       spiral_mask: ["#fb923c", "#fde68a"],
       three_blade: ["#45ffae", "#deffeb"],
       straw_hat: ["#ff4534", "#ffdb79"],
+      emperor_straw: ["#ff2442", "#fff2f2"],
     }[attacker.def.rig];
     const sparkColor = rigSparks ? rigSparks[0] : aCol.secondary;
     const ringColor = rigSparks ? rigSparks[1] : aCol.primary;
@@ -450,6 +466,13 @@ window.GameEngine = (() => {
         if (world.decals.length >= 8) world.decals.shift();
         world.decals.push({ x: defender.x, r: 28 + Math.random() * 18, color: ringColor, life: 4.0, maxLife: 4.0 });
       }
+    }
+    const moveForHit = attacker.state === "attack" ? attacker.activeMove :
+      attacker.state === "special" ? attacker.activeSpecialDef :
+      attacker.state === "ult" ? attacker.activeUltDef : null;
+    if (attacker.def.rig === "wind_clone" && (moveForHit?.pose === "rasengan" || moveForHit?.pose === "rasengan_rush")) {
+      spawnRing(defender.x, defender.y - 68, "#e0f7ff", 10, 84, 0.22, 6);
+      spawnRing(defender.x, defender.y - 68, "#38bdf8", 14, 112, 0.28, 5);
     }
     spawnText(defender.x + (Math.random() - 0.5) * 26, defender.y - 110, `${rawDmg}`, heavy ? "#ffd166" : "#ffffff", heavy ? 28 : 20);
     if (!world.demo) {
@@ -504,25 +527,17 @@ window.GameEngine = (() => {
     AudioFX.playRecipe(loser.def.sounds?.ko, "ko");
   }
 
-  function startAttack(f, opp, action) {
-    if (f.state === "attack") {
-      f.comboBuffer = action;
-      return;
-    }
-    faceOpponent(f, opp);
-    f.comboStep = 0;
-    beginComboStep(f, action);
-  }
-
-  function beginComboStep(f, action) {
+  function beginComboStep(f, action, context = null) {
     f.normalKind = action;
     const heavy = action === "heavy";
     if (heavy) f.comboStep = f.def.normals?.heavyStep ?? f.def.combo.length - 1;
-    const move = Combat.normal(f.def, f.stage, f.comboStep, heavy);
+    const move = Combat.normal(f.def, f.stage, f.comboStep, heavy, context);
     enterState(f, "attack");
     // Chained attacks stay in the same state but have independent active windows.
     f.stateTime = 0;
     f.strikeLimit = null;
+    f.strikeBeat = -1;
+    f.soundedBeat = -1;
     f.activeMove = move;
     f.moveHitDone = false;
     f.comboBuffer = false;
@@ -536,6 +551,109 @@ window.GameEngine = (() => {
       if (window.AudioFX.playRecipe) window.AudioFX.playRecipe(move.sfx, "whoosh");
       else window.AudioFX.whoosh();
     }
+    if (f.def.rig === "wind_clone" && f.stage === 1 && !world.demo && (move.pose === "rasengan" || move.pose === "rasengan_rush")) {
+      spawnRing(f.x + f.facing * 52, f.y - 72, "#38bdf8", 8, 42, 0.2, 4);
+    }
+    if (move.spawnOrbs && f.def.rig === "wind_clone" && f.stage === 1) {
+      const cnt = Math.min(2, window.NarutoRig?.spendOrbs?.(f, move.spawnOrbs) || move.spawnOrbs);
+      for (let i = 0; i < cnt; i++) {
+        world.projectiles.push({
+          owner: f.slot,
+          kind: "orb",
+          style: "tso_orb",
+          x: f.x + f.facing * (44 - i * 16),
+          y: f.y - 76 + (i === 0 ? -12 : 12),
+          vx: f.facing * (move.orbSpeed || 960),
+          vy: 0,
+          radius: 17,
+          dmg: Math.round((move.dmg || 88) * 0.55),
+          kbX: move.kbX || 380,
+          kbY: move.kbY || -160,
+          guardDmg: Math.round((move.guardDmg || 22) * 0.6),
+          heavy: true,
+          colors: { primary: "#ff8c1a", secondary: "#ffd166" },
+          life: 1.35,
+          hitIds: [],
+        });
+      }
+    }
+    if (move.spawnBeastBomb && f.def.rig === "wind_clone" && f.stage === 2) {
+      const aerial = !!move.aerialBomb;
+      const spd = move.bombSpeed || (aerial ? 920 : 880);
+      const vx = f.facing * spd * (aerial ? 0.88 : 1);
+      const vy = aerial ? spd * 0.44 : 0;
+      world.projectiles.push({
+        owner: f.slot,
+        kind: "orb",
+        style: "beast_bomb",
+        x: f.x + f.facing * 86,
+        y: aerial ? f.y - 128 : f.y - 92,
+        vx,
+        vy,
+        radius: move.bombRadius || (aerial ? 32 : 28),
+        dmg: move.dmg || 110,
+        kbX: move.kbX || 480,
+        kbY: move.kbY || -240,
+        guardDmg: move.guardDmg || 30,
+        heavy: true,
+        colors: { primary: "#ff5500", secondary: "#fff3b0" },
+        life: 1.65,
+        hitIds: [],
+      });
+      spawnRing(f.x + f.facing * 82, aerial ? f.y - 128 : f.y - 92, "#ff8800", 12, 68, 0.24, 7);
+      addShake(10);
+    }
+    if (move.spawnBeam && f.def.rig === "wind_clone" && f.stage === 2) {
+      const originX = f.x + f.facing * 88;
+      const bLen = f.facing > 0 ? STAGE_RIGHT + 180 : STAGE_LEFT - 180;
+      const beam = {
+        owner: f.slot,
+        dir: f.facing,
+        originX,
+        endX: bLen,
+        y: f.y - 92,
+        thickness: 64,
+        colors: { beamOuter: "#ff4500", beamCore: "#fffde0" },
+        life: move.beamLife || 0.45,
+        tickTimer: 0,
+        tickInterval: 0.11,
+        tickDmg: Math.round((move.dmg || 136) / 4),
+        kbX: move.kbX || 520,
+        kbY: move.kbY || -220,
+      };
+      f.beamRef = beam;
+      world.beams.push(beam);
+      spawnRing(originX, f.y - 92, "#ff9900", 16, 110, 0.28, 9);
+      addShake(16);
+    }
+  }
+
+  function startAttack(f, opp, action) {
+    if (f.state === "attack") {
+      f.comboBuffer = action;
+      return;
+    }
+    faceOpponent(f, opp);
+    f.comboStep = 0;
+    const ctxMap = f.def.normals?.contextual;
+    let ctx = null;
+    if (action === "heavy" && ctxMap) {
+      if (f.y < GROUND_Y - 12 && opp && Math.abs(opp.x - f.x) < 135 && ctxMap.airCloseHeavy && (f.stage || 0) >= (ctxMap.airCloseHeavy.minStage ?? 0)) {
+        ctx = "airCloseHeavy";
+      } else if (ctxMap.dodgeHeavy && (f.stage || 0) >= (ctxMap.dodgeHeavy.minStage ?? 0) && (f.recentDashTimer || 0) > 0) {
+        ctx = "dodgeHeavy";
+        f.recentDashTimer = 0;
+      } else if (ctxMap.speedHeavy && (f.stage || 0) >= (ctxMap.speedHeavy.minStage ?? 0) && (f.recentSpeedTimer > 0 || f.y < GROUND_Y - 12)) {
+        ctx = "speedHeavy";
+        f.recentSpeedTimer = 0;
+      }
+    } else if (action === "attack" && ctxMap) {
+      if (ctxMap.speedLight && (f.stage || 0) >= (ctxMap.speedLight.minStage ?? 0) && (f.recentSpeedTimer || 0) > 0) {
+        ctx = "speedLight";
+        f.recentSpeedTimer = 0;
+      }
+    }
+    beginComboStep(f, action, ctx);
   }
 
   function startDash(f, inp) {
@@ -582,6 +700,7 @@ window.GameEngine = (() => {
       if ((opp.x - f.x) * f.facing > 0) f.x += f.facing * distance;
       if (distance >= share || f.stateTime + dt >= rules.speedDuration ||
           (opp.x - f.x) * f.facing <= 0) {
+        f.recentSpeedTimer = 0.35;
         enterState(f, f.y < GROUND_Y ? "fall" : "idle");
         if (f.y >= GROUND_Y) spawnDust(f.x, f.y, f.facing, 3);
       }
@@ -594,14 +713,15 @@ window.GameEngine = (() => {
     const nextStage = f.stage + 1;
     const nextEv = nextStage <= maxStage ? evs[nextStage] : null;
 
-    if (nextEv && f.energy >= nextEv.energyCost) {
+    if (nextEv && !Combat.isEvolutionLocked(nextEv) && f.energy >= nextEv.energyCost) {
       f.stage = nextStage;
       f.overdrive = f.stage > 0;
       const col = getCols(f);
+      const tDur = nextEv.transformDuration || 0.36;
       enterState(f, "transform");
       f.vx = 0;
       f.vy = Math.min(0, f.vy * 0.2);
-      f.invulnTimer = 0.42;
+      f.invulnTimer = nextEv.transformDuration ? Math.min(0.32, tDur * 0.56) : 0.42;
       world.screenFlash = (nextEv.transformFx && nextEv.transformFx.flash) || 0.48;
       world.cam.zoom = Math.max(world.cam.zoom, (nextEv.transformFx && nextEv.transformFx.zoom) || 1.16);
       addShake(nextStage >= 2 ? 18 : 12);
@@ -613,10 +733,38 @@ window.GameEngine = (() => {
         opp.vx = Math.sign(opp.x - f.x || f.facing) * (nextStage >= 2 ? 420 : 320);
         opp.vy = -190;
       }
+      if (nextEv.transformDuration && (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone") && nextStage >= 1) {
+        world.afterimages = world.afterimages.filter((img) => img.slot !== f.slot);
+      }
       if (!world.demo) {
         if (window.AudioFX.playRecipe) window.AudioFX.playRecipe(nextEv.sfx, "overdrive");
         else window.AudioFX.overdrive();
         if (window.AudioFX.playVoice) window.AudioFX.playVoice(f.def, `evolve${nextStage}`);
+      }
+      return;
+    }
+
+    // At max unlocked form: allow transforming smoothly back to Base Form (stage 0) while preserving energy.
+    if (f.stage > 0 && (!nextEv || Combat.isEvolutionLocked(nextEv))) {
+      f.stage = 0;
+      f.overdrive = false;
+      f.beamRef = null;
+      world.beams = world.beams.filter((b) => b.owner !== f.slot);
+      world.projectiles = world.projectiles.filter((p) => !(p.owner === f.slot && (p.style === "tail_rasengan" || p.style === "beast_bomb" || p.style === "tso_orb")));
+      if (f.def.rig === "wind_clone") window.NarutoRig?.resetOrbs?.(f);
+      const col = getCols(f);
+      enterState(f, "transform");
+      f.vx = 0;
+      f.vy = Math.min(0, f.vy * 0.2);
+      f.invulnTimer = 0.24;
+      world.screenFlash = 0.22;
+      addShake(6);
+      spawnRing(f.x, f.y - 60, col.secondary, 180, 18, 0.34, 8);
+      spawnParticles(f.x, f.y - 60, col.primary, 18, 320);
+      spawnText(f.x, f.y - 146, "BASE FORM", col.secondary, 20);
+      if (!world.demo) {
+        if (window.AudioFX.playRecipe) window.AudioFX.playRecipe(evs[0]?.sfx, "dash");
+        else window.AudioFX.dash();
       }
       return;
     }
@@ -703,15 +851,67 @@ window.GameEngine = (() => {
         returning: false,
       });
     } else if (sp.type === "shockwave" || sp.type === "wave") {
+      if (sp.vfx?.projStyle === "nine_rasengan") {
+        const opp = world.fighters[f.slot === 0 ? 1 : 0];
+        const tx = opp ? opp.x : f.x + f.facing * 380;
+        const ty = opp ? opp.y - 68 : GROUND_Y - 68;
+        const count = sp.count || 9;
+        for (let i = 0; i < count; i++) {
+          const fanAng = -Math.PI * 0.92 + (i / (count - 1)) * Math.PI * 0.84;
+          const rX = f.x + Math.cos(fanAng) * 142 * -f.facing;
+          const rY = f.y - 108 + Math.sin(fanAng) * 116;
+          const dx = tx - rX;
+          const dy = ty - rY;
+          const d = Math.hypot(dx, dy) || 1;
+          const spd = (sp.speed || 940) * (0.9 + (i % 3) * 0.08);
+          world.projectiles.push({
+            owner: f.slot,
+            kind: "orb",
+            style: "tail_rasengan",
+            x: rX,
+            y: rY,
+            vx: (dx / d) * spd,
+            vy: (dy / d) * spd,
+            radius: 17,
+            dmg: Math.round((sp.dmg || 26) * 1.0),
+            kbX: sp.kbX || 190,
+            kbY: sp.kbY || -120,
+            guardDmg: sp.guardDmg || 8,
+            heavy: false,
+            colors: { primary: "#0ea5e9", secondary: "#ffffff" },
+            life: 1.55,
+            hitIds: [],
+          });
+        }
+        spawnRing(f.x, f.y - 104, "#38bdf8", 24, 210, 0.36, 9);
+        addShake(12);
+        return;
+      }
+      const isKaminari = sp.vfx?.projStyle === "kaminari";
+      let pOx = ox, pOy = sp.ground ? GROUND_Y - 26 : oy;
+      let pVx = (sp.speed || 760) * f.facing, pVy = 0;
+      if (isKaminari) {
+        const opp = world.fighters[f.slot === 0 ? 1 : 0];
+        pOx = f.x + f.facing * 36;
+        pOy = Math.max(120, f.y - 165);
+        const tx = opp ? opp.x : pOx + f.facing * 360;
+        const ty = opp ? opp.y - 36 : GROUND_Y - 20;
+        const dx = (tx - pOx) * f.facing > 40 ? tx - pOx : f.facing * 340;
+        const dy = Math.max(140, ty - pOy);
+        const dist = Math.hypot(dx, dy) || 1;
+        const spd = sp.speed || 980;
+        pVx = (dx / dist) * spd;
+        pVy = (dy / dist) * spd;
+      }
       world.projectiles.push({
         owner: f.slot,
         kind: "wave",
         crossed: sp.pose === "split",
         style: sp.vfx?.projStyle || null,
-        x: ox,
-        y: sp.ground ? GROUND_Y - 26 : oy,
-        vx: (sp.speed || 760) * f.facing,
-        vy: 0,
+        x: pOx,
+        y: pOy,
+        vx: pVx,
+        vy: pVy,
         radius: sp.radius || 30,
         dmg: sp.dmg,
         kbX: sp.kbX,
@@ -720,7 +920,7 @@ window.GameEngine = (() => {
         heavy: !!sp.heavy,
         pierce: !!sp.pierce,
         colors: col,
-        life: 1.4,
+        life: isKaminari ? 1.2 : 1.4,
         hitIds: [],
       });
     } else if (sp.type === "dash_strike") {
@@ -938,7 +1138,8 @@ window.GameEngine = (() => {
       f.aiTimer = diff.reactRate * (0.65 + Math.random() * 0.75);
       const r = Math.random();
       const available = f.def.specials.map((_, i) => i).filter(i => eligible(f, opp, Combat.slots[i]));
-      if (eligible(f, opp, "overdrive") && r < .14 * diff.aggression) {
+      const aiNextEv = f.def.evolutions?.[f.stage + 1];
+      if (aiNextEv && !Combat.isEvolutionLocked(aiNextEv) && eligible(f, opp, "overdrive") && r < .14 * diff.aggression) {
         out.overdrive = true;
         return out;
       }
@@ -1021,6 +1222,8 @@ window.GameEngine = (() => {
     f.stateTime += dt;
     f.dashCooldown = Math.max(0, f.dashCooldown - dt);
     f.speedCooldown = Math.max(0, f.speedCooldown - dt);
+    f.recentSpeedTimer = Math.max(0, (f.recentSpeedTimer || 0) - dt);
+    f.recentDashTimer = Math.max(0, (f.recentDashTimer || 0) - dt);
     if (f.state !== "hitstun") f.normalPressure = 0;
     if (f.specialCooldowns) {
       for (let ci = 0; ci < f.specialCooldowns.length; ci++) {
@@ -1059,19 +1262,23 @@ window.GameEngine = (() => {
 
     const active = world.phase === "fighting";
 
-    // Dash afterimages
+    // Dash afterimages (disabled for Emperor Luffy Gear 4 & 5 and Naruto Six Paths & Kurama Mode)
+    const noAfterimage = (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone") && f.stage >= 1;
     if (f.state === "speed" || (f.state === "dash" && f.invulnTimer > 0) ||
         (f.overdrive && Math.abs(f.vx) > 360 && Math.random() < 0.35)) {
-      world.afterimages.push({
-        def: f.def, stage: f.stage, overdrive: f.overdrive, stateTime: f.stateTime, vx: f.vx,
-        slot: f.slot,
-        x: f.x,
-        y: f.y,
-        facing: f.facing,
-        state: f.state,
-        pose: window.Renderer.getPose(f, world.time),
-        alpha: 0.42,
-      });
+      if (!noAfterimage) {
+        world.afterimages.push({
+          def: f.def, stage: f.stage, overdrive: f.overdrive, stateTime: f.stateTime, vx: f.vx,
+          slot: f.slot,
+          _afterimage: true,
+          x: f.x,
+          y: f.y,
+          facing: f.facing,
+          state: f.state,
+          pose: window.Renderer.getPose(f, world.time),
+          alpha: 0.42,
+        });
+      }
       if ((f.state === "dash" || f.state === "speed") && Math.random() < 0.65) {
         world.effects.push({ kind: "spark", x: f.x - f.facing * 20, y: f.y - 40 - Math.random() * 52, vx: -f.facing * 320, vy: 0, len: 26, color: f.def.colors.secondary, life: 0.14, maxLife: 0.14 });
       }
@@ -1106,8 +1313,15 @@ window.GameEngine = (() => {
       f.vx *= Math.pow(0.06, dt);
       if (f.stateTime >= m.startup + m.active + m.recovery) {
         if (f.comboBuffer) {
+          let ctx = null;
+          const ctxMap = f.def.normals?.contextual;
+          if (f.normalKind === "attack" && f.comboStep === 1 && f.comboBuffer === "heavy" && ctxMap?.comboHeavy) {
+            if ((f.stage || 0) >= (ctxMap.comboHeavy.minStage ?? 0)) ctx = "comboHeavy";
+          } else if (f.normalKind === "attack" && f.comboStep === 0 && f.comboBuffer === "heavy" && ctxMap?.singleHitHeavy) {
+            if ((f.stage || 0) >= (ctxMap.singleHitHeavy.minStage ?? 0)) ctx = "singleHitHeavy";
+          }
           f.comboStep += 1;
-          beginComboStep(f, f.comboBuffer);
+          beginComboStep(f, f.comboBuffer, ctx);
         } else {
           enterState(f, f.y < GROUND_Y ? "fall" : "idle");
         }
@@ -1117,11 +1331,12 @@ window.GameEngine = (() => {
     } else if (f.state === "dash") {
       if (f.stateTime >= f.def.stats.dashDuration) f.vx = 0;
       if (f.stateTime >= f.def.stats.dashDuration + rules.dodgeRecovery) {
+        f.recentDashTimer = 0.38;
         enterState(f, f.y < GROUND_Y ? "fall" : "idle");
       }
     } else if (f.state === "transform") {
       f.vx *= Math.pow(0.02, dt);
-      if (f.stateTime >= 0.36) {
+      if (f.stateTime >= (getEvo(f)?.transformDuration || 0.36)) {
         enterState(f, f.y < GROUND_Y ? "fall" : "idle");
       }
     } else if (f.state === "special") {
@@ -1177,6 +1392,22 @@ window.GameEngine = (() => {
         if (f.chargeTick >= 0.14) {
           f.chargeTick = 0;
           spawnParticles(f.x + (Math.random() - 0.5) * 44, f.y - 12, f.def.colors.secondary, 2, 160);
+          if (f.def.rig === "emperor_straw" && f.stage === 2) {
+            f.chargeBeat = ((f.chargeBeat || 0) + 1) % 3;
+            if (f.chargeBeat === 0) {
+              // Drums of Liberation heartbeat ring + slight rhythmic energy pulse
+              f.energy = Math.min(f.maxEnergy, f.energy + 1.5);
+              spawnRing(f.x, f.y - 68, "#fff9d6", 14, 96, 0.34, 4);
+              spawnRing(f.x, f.y - 68, "#fde047", 8, 66, 0.28, 3);
+            }
+          }
+          if (f.def.rig === "wind_clone" && f.stage === 2) {
+            f.chargeBeat = ((f.chargeBeat || 0) + 1) % 3;
+            if (f.chargeBeat === 0) {
+              spawnRing(f.x, f.y - 96, "#ff7700", 22, 138, 0.34, 6);
+              addShake(2.5);
+            }
+          }
           if (!world.demo) AudioFX.playRecipe(f.def.sounds?.charge, "chargePulse");
         }
       } else {
@@ -1211,6 +1442,10 @@ window.GameEngine = (() => {
 
         if (f.y >= GROUND_Y - 2 && Math.abs(f.vx) > 180 && Math.random() < 0.28) {
           spawnDust(f.x, GROUND_Y, Math.sign(f.vx), 1);
+          if (f.def.rig === "wind_clone" && f.stage === 2) {
+            addShake(1.6);
+            spawnParticles(f.x, GROUND_Y - 6, "#ff8800", 2, 160);
+          }
         }
 
         if (f.y < GROUND_Y - 1) enterState(f, f.vy < 0 ? "jump" : "fall");
@@ -1238,6 +1473,10 @@ window.GameEngine = (() => {
         addShake(7);
       } else if (f.vy > 280) {
         spawnDust(f.x, GROUND_Y, 0, 4);
+        if (f.def.rig === "emperor_straw" && f.stage === 2 && world.rubberWaves) {
+          if (world.rubberWaves.length >= 6) world.rubberWaves.shift();
+          world.rubberWaves.push({ x: f.x, life: 0.42, maxLife: 0.42, amp: 14 });
+        }
       }
       f.y = GROUND_Y;
       f.vy = 0;
@@ -1268,8 +1507,26 @@ window.GameEngine = (() => {
       queueHit(f, opp, m.dmg, last ? m.kbX : 38, last ? m.kbY : -35, m.hitstop, m.guardDmg, last && m.heavy);
       return;
     }
-    if (f.state !== "attack" || f.moveHitDone) return;
+    if (f.state !== "attack") return;
     const m = f.activeMove;
+    if (m.hits > 1 && window.FighterRigs?.usesTipSampling(f.def)) {
+      const sample = Techniques.sample(m, f.stateTime);
+      if (sample.beat !== f.strikeBeat) f.strikeLimit = null;
+      if (sample.live && f.soundedBeat !== sample.beat) {
+        f.soundedBeat = sample.beat;
+        if (!world.demo) AudioFX.playRecipe(m.impact || f.def.sounds?.pulse);
+      }
+      if (!sample.live || sample.beat === f.strikeBeat) return;
+      const dx = (opp.x - f.x) * f.facing;
+      if (dx >= 0 && dx <= sample.x + 14 && Math.abs(opp.y - 68 - f.y - sample.height) <= (m.tolerance || 68)) {
+        f.strikeBeat = sample.beat;
+        f.strikeLimit = dx;
+        const last = sample.beat === m.hits - 1;
+        queueHit(f, opp, last ? (m.finalDmg || m.dmg) : m.dmg, last ? m.kbX : 34, last ? m.kbY : -32, m.hitstop, m.guardDmg, last && !!m.heavy, true);
+      }
+      return;
+    }
+    if (f.moveHitDone) return;
     if (f.stateTime < m.startup || f.stateTime > m.startup + m.active) return;
     if (m.pose && window.FighterRigs?.usesTipSampling(f.def)) {
       const sample = Techniques.sample(m, f.stateTime);
@@ -1330,6 +1587,15 @@ window.GameEngine = (() => {
       const alreadyHit = Array.isArray(p.hitIds) && p.hitIds.includes(opp.slot);
       if (hitDist < p.radius + 32 && (p.kind !== "boomerang" || p.hitTimer <= 0) && !alreadyHit) {
         queueHit(world.fighters[p.owner], opp, p.dmg, p.kbX, p.kbY, p.heavy ? 0.08 : 0.045, p.guardDmg, !!p.heavy);
+        if (p.style === "wind_disc") {
+          world.effects.push({ kind: "wind_vortex", x: p.x, y: p.y, radius: 112, color: "#38bdf8", life: 0.46, maxLife: 0.46 });
+          spawnRing(p.x, p.y, "#e0f7ff", 14, 138, 0.34, 8);
+          spawnRing(p.x, p.y, "#38bdf8", 22, 104, 0.28, 5);
+          spawnParticles(p.x, p.y, "#bae6fd", 14, 420);
+        } else if (p.style === "tso_orb") {
+          spawnRing(p.x, p.y, "#ff8c1a", 10, 74, 0.28, 8);
+          spawnParticles(p.x, p.y, "#18141c", 10, 300, false);
+        }
         if (p.kind === "boomerang") {
           p.hitTimer = 0.4;
         } else if (p.pierce) {
@@ -1341,7 +1607,29 @@ window.GameEngine = (() => {
         }
       }
 
+      if (p.style === "beast_bomb" && p.y >= GROUND_Y - 24) {
+        spawnRing(p.x, GROUND_Y - 10, "#ff5500", 16, 138, 0.36, 10);
+        spawnRing(p.x, GROUND_Y - 10, "#fff3b0", 10, 88, 0.28, 6);
+        spawnParticles(p.x, GROUND_Y - 12, "#ff8800", 22, 460);
+        addShake(14);
+        world.projectiles.splice(i, 1);
+        continue;
+      }
+      if (p.style === "kaminari" && p.y >= GROUND_Y - 8) {
+        spawnRing(p.x, GROUND_Y - 6, "#bae6fd", 14, 118, 0.32, 7);
+        spawnRing(p.x, GROUND_Y - 6, "#fef08a", 8, 76, 0.26, 4);
+        spawnSparks(p.x, GROUND_Y - 12, "#e0f7ff", 14, 480);
+        if (world.decals) {
+          if (world.decals.length >= 8) world.decals.shift();
+          world.decals.push({ x: p.x, r: 42, color: "#38bdf8", life: 4.5, maxLife: 4.5 });
+        }
+        world.projectiles.splice(i, 1);
+        continue;
+      }
       if (p.life <= 0 || p.x < STAGE_LEFT - 140 || p.x > STAGE_RIGHT + 140) {
+        if (p.style === "wind_disc" && p.life <= 0) {
+          world.effects.push({ kind: "wind_vortex", x: p.x, y: p.y, radius: 88, color: "#38bdf8", life: 0.36, maxLife: 0.36 });
+        }
         world.projectiles.splice(i, 1);
       }
     }
@@ -1414,8 +1702,9 @@ window.GameEngine = (() => {
       const b = world.beams[i];
       const owner = world.fighters[b.owner];
       if (owner && owner.beamRef === b) {
-        b.originX = owner.x + owner.facing * 56;
-        b.y = owner.y - 76;
+        const isKurama = owner.def.rig === "wind_clone" && owner.stage === 2;
+        b.originX = owner.x + owner.facing * (isKurama ? 88 : 56);
+        b.y = owner.y - (isKurama ? 92 : 76);
         b.dir = owner.facing;
       }
       b.life -= dt;
@@ -1487,6 +1776,15 @@ window.GameEngine = (() => {
         if (world.decals[i].life <= 0) world.decals.splice(i, 1);
       }
     }
+    if (world.rubberWaves) {
+      for (let i = world.rubberWaves.length - 1; i >= 0; i--) {
+        world.rubberWaves[i].life -= dt;
+        if (world.rubberWaves[i].life <= 0) world.rubberWaves.splice(i, 1);
+      }
+    }
+    const nikaActive = world.fighters.some((ft) => ft.def.rig === "emperor_straw" && ft.stage === 2);
+    const nikaTarget = nikaActive ? 1 : 0;
+    world.nikaAlpha = (world.nikaAlpha || 0) + (nikaTarget - (world.nikaAlpha || 0)) * Math.min(1, dt * 3.2);
 
     world.screenFlash = Math.max(0, world.screenFlash - dt * 2.4);
   }
@@ -1496,7 +1794,9 @@ window.GameEngine = (() => {
     const midX = (p1.x + p2.x) * 0.5;
     const midY = Math.min(410, (p1.y + p2.y) * 0.5 - 110);
     const dist = Math.abs(p1.x - p2.x);
-    const targetZoom = world.clash ? 1.18 : Math.max(0.95, Math.min(1.22, 1.24 - dist / 1650));
+    const baseZoom = world.clash ? 1.18 : Math.max(0.95, Math.min(1.22, 1.24 - dist / 1650));
+    const kuramaActive = world.fighters.some((ft) => ft.def.rig === "wind_clone" && ft.stage === 2);
+    const targetZoom = world.clash ? baseZoom : (kuramaActive ? Math.min(baseZoom, 0.84) : baseZoom);
 
     world.cam.x += (Math.max(430, Math.min(850, midX)) - world.cam.x) * Math.min(1, dt * 6);
     world.cam.y += (midY - world.cam.y) * Math.min(1, dt * 6);
@@ -1531,6 +1831,16 @@ window.GameEngine = (() => {
 
   function resolveShotImpact(actor, target, m) {
     applyDamage(actor, target, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, true);
+    if (m.groundCrack && world.decals) {
+      if (world.decals.length >= 8) world.decals.shift();
+      world.decals.push({ x: target.x, r: m.groundBounce ? 82 : 58, color: m.groundBounce ? "#ffffff" : "#ff2442", life: 5.5, maxLife: 5.5, crack: true });
+      spawnDust(target.x, GROUND_Y, actor.facing, m.groundBounce ? 14 : 9);
+    }
+    if (m.groundBounce && world.rubberWaves) {
+      if (world.rubberWaves.length >= 6) world.rubberWaves.shift();
+      world.rubberWaves.push({ x: target.x, life: 0.78, maxLife: 0.78, amp: 34 });
+      spawnRing(target.x, GROUND_Y - 8, "#ffffff", 22, 230, 0.5, 10);
+    }
     if (m.id === "doffy_ult") {
       world.fields ||= [];
       world.fields.push({
@@ -1580,6 +1890,15 @@ window.GameEngine = (() => {
       const col = getCols(actor);
       actor.shotReturned = true;
       resolveShotImpact(actor, target, m);
+      if (m.cinematic?.style === "bajrang") {
+        world.effects.push({
+          kind: "bajrang_drop",
+          x: target.x,
+          y: GROUND_Y,
+          life: 0.78,
+          maxLife: 0.78,
+        });
+      }
       if (!world.demo && m.cinematic?.swing) AudioFX.playRecipe(m.cinematic.swing);
       spawnRing(target.x, target.y - 68, col.secondary, 16, 175, 0.38, 12);
       spawnSparks(target.x, target.y - 68, col.primary, 22, 580);

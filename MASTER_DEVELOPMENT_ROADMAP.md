@@ -1,6 +1,8 @@
 # Astral Stick: Apex Brawl — master roadmap
 
-**Current checkpoint · 2026-12-22.** Owner-directed [combat foundation A–F](COMBAT_FOUNDATION.md) now connects the Phase 4 engine, Phase 5 motion, Phase 6 move selection and Phase 7 director. The historical milestones below remain the longer-term plan. The four equipped technique slots are retained through Signature gestures and Final.
+**Current checkpoint · 2026-12-22.** Completed **Emperor Luffy** (Base → Gear 4: Boundman → Gear 5: Sun God Nika; cyclic Form 3 → Base toggle; zero Gear 4/5 body afterimages; live-arena Bajrang Gun sky-drop) and **Naruto Uzumaki** (`Base` → **`Six Paths Sage Mode`** → **`Kurama Mode`** — all 10 Kurama combo rows, 9-tail black-striped rig, `Nine-Tail Rasengan` barrage, `Super Tailed Beast Bomb Beam` cinematic, zoom-out `0.84` + clean revert; Node tests `11/11`, `9/9`, `15/15` passed). Pending: live Chrome visual verification of Kurama Mode (subagent `flash` hit 429 quota), owner visual/balance sign-off, physical Android multitouch/performance checks, and recorded voice lines.
+
+Owner-directed [combat foundation A–F](COMBAT_FOUNDATION.md) now connects the Phase 4 engine, Phase 5 motion, Phase 6 move selection and Phase 7 director. The historical milestones below remain the longer-term plan. The four equipped technique slots are retained through Signature gestures and Final.
 
 1. Review Luffy in Training, then Versus. Compare guard timing, vulnerable Speed and Coil Driver punishes across the three forms.
 2. Test physical Android multitouch, thumb reach, timing and frame pacing. Recheck low-height screens and pressure at the arena edges. Tune shared defaults before individual expansion.

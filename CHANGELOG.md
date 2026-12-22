@@ -7,6 +7,181 @@
 - Played Training using Chrome touch emulation at 900×450, checked the stage cards and playback in Fighter Studio and measured nonzero Web Audio during Eclipse. Reviewed local captures under `reference-review/zoro-combat/`. Adjusted the close-up to clear the face and ground, then reran. The existing test also exercised 1280×720 Versus and 900×450 DPR 2 touch.
 - Browser regressions `tests/combat.cjs`, `tests/phase4.cjs` and `tests/luffy.cjs` passed in the working tree with concurrent roster edits. Coverage included Quick Battle, Versus, Training, Tag, Tournament, Survival, mouse, multitouch, rotation and Studio. Local static checks passed on 73 scripts and 22 specs, including source-to-runtime field comparison for Zoro. Script counts reflect the workspace at test time. No physical Android test, voice recording, full matchup balance pass or release approval.
 
+## 2026-12-22 · Naruto Uzumaki — Kurama Mode Visual & VFX Enhancement [Evolution 2 / Apex]
+
+Local review only. Preserved Naruto `Base` (`stage: 0`), `Six Paths Sage Mode` (`stage: 1`), `luffy`, and `emperor_luffy` intact.
+
+- **Kurama Mode rig, tails & portrait (`src/naruto-rig.js`)**:
+  - Upgraded `kuramaPortrait()` SVG with sweeping curved black-striped flame tails, tall curved pointed fox ears, cheek fur tufts, shoulder ring seals, and black nose.
+  - Upgraded `drawKurama()` (`~2.4×` height) to **9 broad sweeping curved flame-plume tails** with soft fiery orange-red halo, yellow-gold body gradient, and bold curved matte-black center stripes; added rising chakra wisps, athletic tapered torso with solid black stomach seal ring + radiating leg/ankle/collarbone/shoulder/wrist seal markings, 4-toed clawed feet & 3-clawed hands, tall swept pointed fox ears, cheek fur tufts, nose, layered fangs, and pulsing warning ring around jaw-charged Bijūdama.
+  - Upgraded `block` **9-Tail Flame Shield** to pull **4 broad curved tails** forward behind a curved yellow-orange barrier arc.
+  - Upgraded `nineRasenHold` to render **9 pulsing electric cyan-blue `drawRasengan()` orbs + recognizable mini golden Naruto chakra silhouettes** at every tail tip.
+  - Upgraded `cinematicKurama()` with **inward wind suction streaks** during charge, **blazing yellow-white beam bordered by angled crimson shock streaks**, **spiraling white wind vortex rings**, and **sharp angular rock debris with glowing yellow cracks**.
+- **Tailed Beast Bomb, aura cleanup & heavy feel (`src/renderer.js`, `src/engine.js`)**:
+  - Upgraded `beast_bomb` projectile to a **blazing molten-gold / fiery orange-white energy orb** with incandescent white-hot tilted equator ring and swirling molten bands.
+  - Skipped generic small `apex_storm` aura in `drawAura()` for `wind_clone && stage === 2` so Kurama's bespoke towering flame halo stays clean.
+  - Added lightweight **Kurama Roar** charge ring pulses (`Q`) and heavy-stride micro-shake + fiery orange dust sparks on ground `run`.
+- **Verification**:
+  - `node --check`: passed on `naruto-rig.js`, `renderer.js`, `engine.js`.
+  - `tests/naruto_kurama_sim.cjs`: `11/11` passed; `tests/naruto_six_paths_sim.cjs`: `9/9` passed; `tests/emperor_luffy_sim.cjs`: `15/15` passed.
+  - Live Chrome (`http://127.0.0.1:8081/?cb=kurv2`, `0` console errors, `0` failed requests across `50/50` requests): verified Fighter Select Apex preview, Six Paths Phase 1 eye cut-in banner (now cleanly on top of fighters), Kurama idle + zoomed-out camera + dynamic Kurama HUD portrait, `E` 4-tail Flame Shield, `X` jaw-charge + molten `beast_bomb` (`143 DMG`), `Space` Nine-Tail Rasengan windup (all 9 orbs + mini Naruto silhouettes) & converging volley (`198 DMG` / 6 hits), `F` Super Tailed Beast Bomb Beam charge + blast (`445 DMG`), and clean `T` revert back to Base Form.
+- **Pending / Minor notes**:
+  - Fighter Select P1 preview box slightly crops the very top tip of Kurama's tall ears/tails (`step_134.png`).
+  - `tests/combat.cjs` blocked locally (`playwright` missing). Physical Android touch/perf testing and recorded voice lines remain open.
+
+
+## 2026-12-22 · Naruto Uzumaki — Six Paths Sage Mode Visual Polish & HUD Portrait Fix
+
+Local review only. Preserved Naruto `Base` (`stage: 0`), `Kurama Mode` (`stage: 2`), `luffy`, and `emperor_luffy` intact.
+
+- **Six Paths rig & silhouette polish (`src/naruto-rig.js`)**:
+  - Added dark matte-black inner collar/coat lining, layered soft orange-gold ambient aura & rising chakra embers (Android-safe radial gradients/strokes, no `ctx.filter`), 6 comma/tomoe (`9`-shaped) golden chest magatama (`drawMagatama()`), glowing open oval abdominal seal, left-sleeve black/yellow ring crest with shoulder bars, headband Konoha spiral emblem (`drawSpiralPlateEmblem()`), tapered glowing headband ribbons, expressive mouths (calm grin / shouting / tense), and open-toe glowing yellow-orange ninja sandals.
+  - Balanced the 6 matte-black Truth-Seeking Orbs with warm orange-gold bloom and moved the resting primary black rod diagonally behind the torso/head during `idle`/`victory` so it never cuts across the face.
+  - Added `drawRasengan()` (bright white-hot core, cyan-blue radial body, 5 swirling threads, escaping wind wisps) and shared `drawRasenshuriken()` (4 broad curved glowing cyan-white wind blades + dense core, optional Truth-Seeking ring infusion).
+  - Upgraded `cinematicSixPaths()` with kinetic sky lines, inward-converging Truth-Seeking Orb streams, and a slanted full-bleed anime cross-eye cut-in banner drawn cleanly over the fighters (`0..44` ticks).
+  - Adjusted raised cast arm clearance on `shuriken` / `cinematic` poses; suppressed embers/glow/orbs on `_afterimage` copies for crisp speed afterimages.
+- **Renderer, engine & HUD sync (`src/renderer.js`, `src/engine.js`, `src/ui.js`)**:
+  - Reused `NarutoRig.drawRasenshuriken()` for `wind_disc` projectiles, `NarutoRig.drawRasengan()` for `tail_rasengan`, upgraded `tso_orb` bloom and `wind_vortex` detonation, and skipped generic blue `wind_vortex` body aura while in Six Paths (`stage === 1`).
+  - Added cyan Rasengan impact shockwave rings and extra Rasenshuriken hit particles/rings; fixed an accidentally dropped `if (move.spawnOrbs ...)` guard and tagged afterimages with `_afterimage: true`.
+  - Fixed `src/ui.js` so `#p1-portrait` / `#p2-portrait` stay synced on every evolution, revert, and Tag Relay swap via `dataset.portraitKey`.
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors.`
+  - `node --check`: passed on `naruto-rig.js`, `renderer.js`, `engine.js`, `ui.js`.
+  - `tests/naruto_six_paths_sim.cjs`: `9/9` passed; `tests/naruto_kurama_sim.cjs`: `11/11` passed; `tests/emperor_luffy_sim.cjs`: `15/15` passed.
+  - Live Chrome (`http://127.0.0.1:8081/?cb=sp6v2` and `?cb=sp6v3`, `0` console errors, `0` failed requests across `50/50` requests): verified Fighter Select Awk preview, Fighter Studio, Training Dojo Six Paths idle/combo/Rasengan/guard orb shield/TSO launch (`214 DMG`)/Rasenshuriken (`183 DMG`)/Ult (`346 DMG`), Kurama Mode evolution, and dynamic top-left HUD portrait switching.
+- **Pending / Follow-ups**:
+  - Final `cinematicSixPaths` Phase 1 eye cut-in layer-order reorder (moved on top of fighters with clean gradient) passed Node syntax & sim checks; needs one quick visual glance after hard reload.
+  - `studio.html?fighter=naruto` query param does not yet auto-select Naruto (defaults to `KUROGAMI`).
+  - `tests/combat.cjs` blocked (`MODULE_NOT_FOUND: 'playwright'`). Physical Android testing and recorded voice lines remain open.
+
+
+## 2026-12-22 · Naruto polish: no Six Paths/Kurama afterimages & Base Twin Clone Rasengan
+
+- **Removed body afterimages for Naruto evolved forms (`src/engine.js`)**:
+  - Extended `noAfterimage` and evolve-time `world.afterimages` purge to cover `f.def.rig === "wind_clone" && f.stage >= 1` (Six Paths Sage Mode & Kurama Mode), matching Emperor Luffy Gear 4 & 5. Speed sparks and other fighters remain unchanged.
+- **Replaced Base Naruto finisher (`src/naruto-rig.js`, `src/icons.js`, `pipeline/specs/naruto/character.spec.json`, `src/characters/naruto.js`)**:
+  - Removed `|| f.shotPose` from `drawKuramaShroud()` in `drawBody()` and changed Base `cinematic()` from `stage: 2` golden Kurama to **`stage: 0` Base Naruto Twin Clone Rasengan**: deep-blue/cyan wind backdrop, smoke puff rings, Base Naruto + flanking Shadow Clone converging from both sides with two electric cyan-blue Rasengans (`golden: false`).
+  - With **Special Effect OFF**, Base Naruto's finisher displays his live flanking Shadow Clone (`cloneOffset`) with matching cyan-blue Rasengans and zero Kurama shroud.
+  - Added `twin_rasengan` SVG icon in `src/icons.js`; updated `ult` in `character.spec.json` (`twin_clone_rasengan`, same `274 DMG` / `80 EN` / `86` ticks) and rebuilt `src/characters/naruto.js`. Six Paths (`stage: 1`) and Kurama Mode (`stage: 2`) ultimates remain untouched.
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors.`; `build_character_js.mjs`: `27` manifest entries.
+  - `node --check`: passed on `engine.js`, `icons.js`, `naruto-rig.js`, `characters/naruto.js`.
+  - `tests/naruto_kurama_sim.cjs`: `13/13` passed (added check 12: zero afterimages in stages 1 & 2 across run/dash/speed; check 13: Base ult is `Twin Clone Rasengan` with `stage: 0` and zero Kurama in both FX ON & FX OFF).
+  - `tests/naruto_six_paths_sim.cjs`: `9/9` passed; `tests/emperor_luffy_sim.cjs`: `15/15` passed.
+- **Local port check**: both `127.0.0.1:8080` (`PID 20632`) and `127.0.0.1:8081` (`PID 16596`) are running `apex-stick-arena/serve.py` with `Cache-Control: no-store`. If `8080` looked older, it was stale browser cache (`Ctrl+Shift+R`).
+- **Pending**: live Chrome visual check (browser subagent `flash` previously hit 429 quota), physical Android touch testing, and recorded voice lines.
+
+## 2026-12-22 · Naruto Uzumaki — Kurama Mode (Tailed Beast Avatar) [Evolution 2 / Apex]
+
+Local review only. Preserved Naruto `Base` (`stage: 0`), **`Six Paths Sage Mode`** (`stage: 1`), original `Monkey D. Luffy` (`luffy`), and `Emperor Luffy` (`emperor_luffy`) intact. No Android build or public distribution.
+
+- **New Kurama Mode rig & cinematic (`src/naruto-rig.js`)**:
+  - Added `kuramaPortrait()` SVG, `poseKurama()`, `drawKurama()`, and `cinematicKurama()` (`216` ticks / `3.6s`).
+  - Towering `~2.25×` neon yellow-gold bipedal fox beast outlined in fiery orange-red flames, solid matte-black circular stomach ring seal + radiating leg/ankle/shoulder/wrist/collarbone seal lines, pointed fox ears, sharp snout, red-rimmed eyes, 3 cheek whiskers, roaring fanged mouth, clawed hands & feet, **9 curved flame-shaped undulating tails with thick matte-black center stripes**, front **9-Tail Flame Shield** on `block`, jaw-condensing black orb during bomb/beam startup, and **9 cyan-blue Rasengans + tiny golden chakra silhouette dots** at tail tips during `nine_rasengan`.
+- **Engine, renderer, techniques, icons & spec**:
+  - `src/engine.js`: added `recentDashTimer` (`0.38s`) for `dodgeHeavy`, `speedLight`, `singleHitHeavy` (`N1 → N2`), `spawnBeastBomb` (incl. `aerialBomb` diagonal descent), `spawnBeam` horizontal laser, **`nine_rasengan`** 9-orb converging volley, `beast_bomb` fiery ground-impact detonation, smooth camera zoom-out (`0.84` when `wind_clone && stage === 2`), and owner beam/projectile cleanup on revert to Base.
+  - `src/renderer.js`: added `beast_bomb` and `tail_rasengan` projectile styles.
+  - `src/techniques.js`: routed `track.style === "kurama_beam"` to `NarutoRig.cinematicKurama`.
+  - `src/icons.js`: added 5 SVG icons (`kur_claw`, `kur_bomb`, `kur_beam`, `kur_nine_rasen`, `kur_super_beam`).
+  - `pipeline/specs/naruto/character.spec.json` & rebuilt `src/characters/naruto.js`: updated `evolutions[2]` to **`Kurama Mode`** (`85 EN`, `9.5 EN/s` drain, `1.28×` ATK) with all 10 combo-table moves and `evolve2` voice cue spec (`spec_only`).
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors.`; `build_character_js.mjs`: updated manifest (`27` entries / `31` fighters).
+  - `node --check`: passed on `engine.js`, `renderer.js`, `techniques.js`, `icons.js`, `naruto-rig.js`, `characters/naruto.js`.
+  - `tests/naruto_kurama_sim.cjs` (new): `11/11` passed covering all 10 combo-table rows, 9-orb barrage count & cleanup, beam hitbox, zoom-out `<= 0.86` & smooth revert restoration, portrait, 15 states × 2 facings, and `216`-tick cinematic single hit / miss bypass.
+  - `tests/naruto_six_paths_sim.cjs` (updated `evolutions[2].name` assertion `"Kurama Link"` → `"Kurama Mode"`): `9/9` passed.
+  - `tests/emperor_luffy_sim.cjs`: `15/15` passed.
+- **Blocked / Pending**:
+  - `tests/combat.cjs` could not run (`MODULE_NOT_FOUND: 'playwright'`).
+  - Live Chrome visual verification (`browser` subagent, `Model: "flash"`) failed with `RESOURCE_EXHAUSTED (code 429)` quota exhaustion (resets in ~1h28m); preview server restarted at `http://127.0.0.1:8080/` for manual check or retry.
+  - Physical Android touch/perf testing and recorded voice lines remain open.
+
+## 2026-12-22 · Naruto Uzumaki — Six Paths Sage Mode [Evolution 1 / Awk]
+
+Local review only. Preserved Naruto `Base` (`stage: 0`) and `Evolution 2: Kurama Link` (`stage: 2`) intact. No Android build or public distribution.
+
+- **New Six Paths Sage Mode rig & orb manager (`src/naruto-rig.js`)**:
+  - Added `advance`, `spendOrbs`, `scatterOrbs`, `resetOrbs`, `sixPathsPortrait()` SVG, `poseSixPaths()`, `drawSixPaths()`, and `cinematicSixPaths()` (`216` ticks / `3.6s`).
+  - Matches all 5 supplied reference images: pale-yellow open chakra coat w/ high popped collar & orange-amber trim, left shoulder black/yellow ring emblem, solid matte-black bodysuit, 6 golden collar magatama, glowing abdominal circle seal, spiky yellow-gold hair, headband w/ 2 cloth-physics ribbon ties, golden cross-shaped eyes, thick cheek whiskers, glowing yellow-orange sandals, 6 matte-black orange-rimmed floating Truth-Seeking Orbs (tighten on `charge`, 3 snap forward on `block`, scatter on `guardbreak`, reform after launch), twin black chakra rods, and soft orange-gold outer aura.
+- **Engine, renderer, icons & spec**:
+  - `src/rigs.js`, `src/techniques.js`: routed `NarutoRig.advance()` and `track.style === "six_paths"`.
+  - `src/engine.js`: Truth-Seeking Guard flash & scatter on `guardbreak`, `spawnOrbs` projectile launch on `Speed → N2` (`tso_orb`), `wind_vortex` detonation on `wind_disc` hit/expiry, and `NarutoRig.resetOrbs()` on revert to Base.
+  - `src/renderer.js`: added `tso_orb` projectile rendering, upgraded 4-bladed cyan-white `wind_disc` Rasenshuriken, and added `wind_vortex` dome effect.
+  - `src/icons.js`: added 5 SVG icons (`sp6_rod`, `sp6_rasengan`, `sp6_shuriken`, `sp6_tso`, `sp6_ultra`).
+  - `pipeline/specs/naruto/character.spec.json` & rebuilt `src/characters/naruto.js`: updated `evolutions[1]` to **`Six Paths Sage Mode`** (`50 EN`, `6.5 EN/s` drain, `1.16×` ATK, `4`-stage rod combo, contextual `Truth-Seeking Orb Launch` & `Rasengan Rush Finisher`, `Wind Release: Rasenshuriken`, `Six Paths: Ultra-Big Ball Rasenshuriken`).
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors.`
+  - `node --check`: passed on all 7 modified JS files.
+  - `tests/naruto_six_paths_sim.cjs`: `9/9` passed; `tests/emperor_luffy_sim.cjs`: `15/15` regression passed.
+  - Live Chrome (`1280×720` at `http://127.0.0.1:8080`, `0` console errors, `0` failed requests across 50 requests each on `/studio.html` and `/`): Studio shows `VALID Blueprint ✓`, all Six Paths move cards, intact Base & Kurama Link; Training Dojo verified `SIX PATHS SAGE MODE` badge, `KeyQ` tightened orbs, `KeyE` Truth-Seeking Orb Shield, `KeyX` Rasengan `90 DMG`, `Space`/`KeyA+KeyR` Rasenshuriken `183 DMG` with wind vortex, `KeyF` Ultra-Big Ball Rasenshuriken `346 DMG`, `Kurama Link` evolution, and clean `↑ BASE` revert with zero leaked orbs.
+- **Pending**: physical Android touch/perf testing, recorded voice lines, and optional emblem contrast bump on left shoulder at wide zoom.
+
+## 2026-12-22 · Gear 5 Bajrang Gun live-arena sky-drop (Special Effect: OFF)
+
+- Replaced Gear 5's `ult` `pose: "king_kong"` (horizontal straight-line stretch) with dedicated **`pose: "bajrang"`**: when **Special Effect is OFF**, Emperor Luffy leaps high into the air (`hoverY` arc up to `-135px`) while a **giant black/dark-red Haki fist with crimson/gold lightning descends vertically from the sky** straight onto the opponent inside the ground warning ring, matching the cinematic choreography on the live arena.
+- **Changes**:
+  - `src/emperor-luffy-rig.js`: added leaping `bajrang` pose in `nikaPose()` (no horizontal stretch) and exported reusable `drawBajrangDrop(ctx, x, groundY, p, time)` renderer (expanding shadow, jagged crimson/gold Haki lightning, colossal downward fist, shockwave rings).
+  - `src/engine.js`: spawned `kind: "bajrang_drop"` effect in `confirmShot()` when `!specialEffectEnabled && m.cinematic?.style === "bajrang"`.
+  - `src/renderer.js`: rendered both the looming overhead telegraph fist during startup and the falling impact `bajrang_drop` fist in `drawEffect()`.
+  - `pipeline/specs/emperor_luffy/character.spec.json` & rebuilt `src/characters/emperor_luffy.js`: set Gear 5 `ult.pose` to `"bajrang"`.
+  - `tests/emperor_luffy_sim.cjs`: added `FX OFF` assertions checking `pose === "bajrang"`, `hoverY < -80`, `bajrang_drop` effect, `394 DMG`, and rubber floor bounce wave.
+- **Verified**: `validate_character.mjs` (`0` errors), `node --check`, `tests/emperor_luffy_sim.cjs` (`15/15` passed), and live Chrome `1280×720` (`0` console errors, `0` failed requests across 50 requests; airborne Gear 5 Luffy + descending sky-fist + `394 DMG` rubber floor bounce with `FX` OFF).
+
+## 2026-12-22 · Removed body afterimages from Emperor Luffy Gear 4 & Gear 5
+
+- Disabled `world.afterimages` spawning for **Emperor Luffy** in **Gear 4: Boundman** (`stage: 1`) and **Gear 5: Sun God Nika** (`stage: 2`) in `src/engine.js` so thick steam/cloud loops stay crisp with zero stacked ghost copies during run, dash, or speed burst (also purges leftover slot afterimages when evolving into stage 1/2). Directional speed sparks and all other fighters remain unchanged.
+- Added regression check in `tests/emperor_luffy_sim.cjs` (`0` slot-0 afterimages across run/dash/speed for both stages).
+- **Verified**: `node --check src/engine.js`, `tests/emperor_luffy_sim.cjs` (`15/15` passed), and live Chrome `1280×720` (`0` console errors, `0` failed requests across 50 requests; visually clean during run/dash/speed burst in both Gear 4 and Gear 5).
+
+## 2026-12-22 · Cyclic transformation toggle (Form 3 → Base)
+
+- Enabled the transformation button (`KeyT` / `KeyP` / swipe up Stamina) to cycle cleanly from the highest unlocked form back to **Base Form (`stage 0`)** across all fighters while preserving energy for rapid form switching: `Base (0) → Form 2 (1) → Form 3 (2) → Base (0) → Form 2 (1) → Form 3 (2)`.
+- **Changes**:
+  - `src/combat.js`: `Combat.eligible(..., "overdrive")` now allows reverting from `stage > 0` when no next unlocked evolution exists (while keeping Form 2 safe below Form 3's cost).
+  - `src/engine.js`: `toggleOverdrive()` reverts `stage` to `0`, clears `overdrive`, plays a brief `0.36s` transform transition with `"BASE FORM"` callout & revert SFX, and preserves energy. Added an AI guard in `updateAI()` so CPU fighters evolve forward without randomly reverting themselves out of Apex forms.
+  - `src/ui.js`: Stamina/Transform button displays **`↑ BASE`** (glowing `.evolve-ready`) instead of `MAX` when ready to revert to Base.
+  - `tests/combat.cjs` & `tests/emperor_luffy_sim.cjs`: updated old Stage 2 no-revert check and added full cycle assertions (`Gear 5 → Base → Boundman → Gear 5`, energy preservation, Boundman `<85 EN` no accidental revert, AI stays in Gear 5).
+- **Verified**: `node --check` on all 5 edited files, `tests/emperor_luffy_sim.cjs` (`15/15` passed), and live Chrome `1280×720` (`0` console errors, `0` failed requests across 50 requests) on both **Emperor Luffy** (`Base → Boundman → Gear 5 [↑ BASE] → Base [Onigashima sky cleared] → Boundman`) and original **Monkey D. Luffy** (`Base → Wake Current → Storm Crown [↑ BASE] → Base → Wake Current`). Physical Android touch testing remains open.
+
+## 2026-12-22 · Emperor Luffy — Gear 5 (Sun God Nika) [Evolution 2 / Apex]
+
+Local review only. Original **Monkey D. Luffy** (`luffy`) and **Emperor Luffy** `Base` / `Gear 4: Boundman` (`stage: 0/1`) were preserved intact. No Android build or public distribution.
+
+- **New Gear 5 visual rig & cinematic (`src/emperor-luffy-rig.js`)**:
+  - Dedicated `nikaPortrait()` SVG and `stage === 2` rig: pure white flame-like wavy hair, white swirling eyebrows, crimson/pink-red ringed eyes, grin/focus/damage expressions, open white short-sleeve shirt with gold buttons, bare chest X-scar, white cuffed shorts, dark brown sandals, back-socketed straw hat, draped bright purple waist sash/obi, and continuous pure white Hagoromo cloud scarf with lavender-blue underside shading.
+  - Toon animations: buoyant idle, figure-8 spinning leg run, Drums of Liberation charge stance, squash-and-stretch dodge, elastic trampoline block sheet, Sky-Grab speed burst, 4-stage `Dawn Whip & Flurry`, `Dawn Pistol` (with miss-recovery wobble), sky-lightning **`Kaminari`** grab/aim pose, giant-foot **`Gigant Stamp`**, slingshot **`Dawn Rocket`**, twin-palm **`Dawn Cymbal`**, and chaotic 6-hit **`Dawn Gatling`**.
+  - Dedicated **`cinematicBajrang`** (`222` ticks / `3.7s`, `release: 118, impact: 146, return: 182`): stormy Onigashima night sky, expanding ground warning shadow, island-sized glossy black/dark-red Haki fist descending straight down onto target, tiny grinning Gear 5 Luffy perched beside fist, crimson/gold Conqueror's Haki lightning arcs, radial wavy rubberized floor bounce, billowing white clouds, and rapid shrink/return.
+- **Engine, renderer, icons & spec**:
+  - `src/engine.js`: `world.nikaAlpha` smooth cross-fade & clean auto-revert at `0 EN`, `world.rubberWaves[]` ripples on land/block/Bajrang impact, rhythmic Drums of Liberation `charge` ring bursts (`+1.5 EN` per beat), diagonal downward **`kaminari`** projectile aim + ground scorch/spark detonation, `airCloseHeavy` (`Dawn Cymbal`) contextual hook, and `groundBounce` Bajrang impact wave.
+  - `src/renderer.js`: lightweight Onigashima night sky + glowing full moon/sun + drifting fluffy bluish-white/violet clouds + low edge puffs + local wavy rubberized floor line + Bajrang expanding ground warning shadow + jagged cyan-white/golden-white **`kaminari`** lightning spear projectile.
+  - `src/techniques.js`, `src/icons.js` (7 new SVG icons: `g5_dawn_pistol`, `g5_kaminari`, `g5_dawn_gatling`, `g5_gigant_stamp`, `g5_dawn_rocket`, `g5_dawn_cymbal`, `g5_bajrang`), `pipeline/specs/emperor_luffy/character.spec.json` (`evolutions[2]` unlocked at `85 EN`, `8 EN/s` drain, `1.24×` ATK), rebuilt `src/characters/emperor_luffy.js`, `studio.html` (stage-resolved contextual move cards).
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors.`
+  - `node --check`: passed on all modified JS files.
+  - `tests/emperor_luffy_sim.cjs`: passed all 15 checks covering Base + Boundman regression + Gear 5 (Onigashima fade-in/revert, 15 states × 2 facings, portrait, 4-stage Dawn combo, diagonal Kaminari, Gigant Stamp, Dawn Rocket, Dawn Cymbal, Drums of Liberation charge, 222-tick Bajrang Gun single hit/miss bypass/rubber bounce wave, legacy fighters).
+  - Live Chrome (`http://127.0.0.1:8080/`, `1280×720`): `0` console errors, `0` failed requests across Studio (`ROSTER (31)`, `VALID Blueprint ✓`) and Training Dojo (`KeyT` → Boundman → `KeyT` → Gear 5 + Onigashima sky, `KeyQ` Drums charge rings, `KeyC` Kaminari `144 DMG`, `KeyF` Bajrang Gun cinematic `394 DMG` returning cleanly).
+  - Post-browser polish **re-verified in Chrome (`1280×720`, `0` console errors, `0` failed requests across 50 requests each on `/studio.html` and `/`)**: Studio contextual cards show `Gigant Stamp`, `Dawn Rocket`, and `Dawn Cymbal` under Gear 5; `ult` and `evolve2` voice cues match; Onigashima horizon clouds render as fluffy overlapping arcs; Gear 5 purple sash drapes in a curved ribbon; `Bajrang Gun` sky hold is solid with no faint grounded duplicate Luffy peeking through (`394 DMG`).
+- **Pending**: owner visual/balance sign-off, Boundman Slot 3 choice (`Kong Organ` vs. adapted `Culverin`), physical Android touch/perf testing, and recorded voice assets.
+
+## 2026-12-22 · Emperor Luffy — Gear 4: Boundman review checkpoint
+
+Local review only. Original **Monkey D. Luffy** (`id: "luffy"`) was NOT modified; **Emperor Luffy** (`id: "emperor_luffy"`) is an independent 31st fighter. **Gear 5: Sun God Nika** (`stage: 2`) is locked/reserved only. No Android build or public distribution.
+
+- **Minimal backward-compatible engine/schema guards**:
+  - `src/combat.js`: added `Combat.isEvolutionLocked(ev)`, guarded `Combat.eligible(..., "overdrive")` against `locked` / `available: false` / `reserved` stages, added optional per-evolution `comboLength`/`routes` and `def.normals.contextual` (`speedHeavy` / `comboHeavy`) support in `Combat.normal()`.
+  - `src/engine.js`: guarded `toggleOverdrive()`, supported optional `ev.transformDuration`, tracked `f.recentSpeedTimer` (`0.35s`) after `speed` approach, enabled `N1 → N1 → N2` (`comboHeavy`) and `Speed → N2` / air `N2` (`speedHeavy`), enabled finite multi-hit `combo[]` attacks via `Techniques.sample()`, added `groundCrack` decal support on `resolveShotImpact()`, and added `emperor_straw` impact spark palette.
+  - `src/renderer.js`: subtle ground shadow breathing scale for hovering Boundman while keeping shadow anchored to `GROUND_Y`.
+  - `src/ui.js` & `studio.html`: locked/reserved evolution stages display `LOCKED` / `[Locked]`, disable select/Studio buttons, and cannot be triggered; Studio displays contextual move cards for Boundman.
+- **New fighter & rig**:
+  - `src/emperor-luffy-rig.js` (`window.EmperorLuffyRig`): Stage 0 safely delegates to `"straw_hat"` without mutation; Stage 1 renders dedicated inflated Boundman anatomy, physical X chest scar, Armament Haki forearms & oversized knuckle fists, red open vest, blue shorts with white fluffy cuffs, yellow waist sash, back-socketed straw hat + chin cord, dynamic curling white steam ribbons, visual-only hover offset, `0.56s` inflation transformation, 4-stage combo poses, Kong Gun, Rhino Schneider (double-foot kick), Leo Bazooka (two-handed blast), Kong Organ (connected multi-hit flurry with fist afterimages), and `king_kong` cinematic (`204` ticks / `3.4s`).
+  - `src/rigs.js`, `src/techniques.js`, `src/icons.js` (5 new SVG icons: `emp_kong_gun`, `emp_rhino`, `emp_kong_organ`, `emp_leo`, `emp_king_kong`), `pipeline/specs/emperor_luffy/character.spec.json`, generated `src/characters/emperor_luffy.js`, `src/characters/index.js` (27 manifest entries / 31 fighters), `index.html`, `studio.html`.
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors.` on `pipeline/specs/emperor_luffy/character.spec.json`.
+  - `node --check`: passed on all 10 new/edited JS files.
+  - `tests/emperor_luffy_sim.cjs`: `15/15` checks passed (original `luffy` regression, 31 fighters, Base composition, Boundman inflation, locked Gear 5 human+AI block, visual-only hover & ground attack hits, 15 states × 2 facings, 4-stage combo, Kong Gun miss/hit, Rhino Schneider via `Speed → N2`, Leo Bazooka via `N1 → N1 → N2`, Kong Organ range/CD/multi-hit, King Kong Gun single hit/miss bypass/FX ON-OFF/ground crack decal, guard & dodge, pause/restart/P2 slot, AI legality & 6 legacy fighter regressions).
+  - Live Chrome (`http://127.0.0.1:8080/`, `1280×720`): `0` console errors, `0` failed requests across Fighter Studio (`ROSTER (31)`, `VALID Blueprint ✓`, Stage 2 locked) and Training Dojo (`Emperor Luffy` vs `Monkey D. Luffy`, `KeyT` → `GEAR 4: BOUNDMAN` & `LOCKED` hint, `KeyX` Kong Gun `107 DMG`, `KeyF` King Kong Gun cinematic `322 DMG` cleanly returned to combat).
+  - Post-browser 1-line visual polish: reduced non-cinematic `king_kong` recovery fist scale (`1.6 + 0.8` → `1.28 + drive * 1.5`) so Boundman's chest/face stay clearer after returning to the live arena (re-verified with `node --check` + `tests/emperor_luffy_sim.cjs`).
+- **Pending owner review**: **Culverin vs. Kong Organ** slot 3 decision (shipped pure Boundman `Kong Organ`, `Culverin` reserved for future Snakeman), HUD portrait refresh on evolution, steam loop opacity tuning, physical Android touch/perf tests, and Gear 5 instructions.
+
 ## 2026-12-22 · Seven controls and elastic fighter review
 
 Baseline 772a0a6 (development-backup-01). See [the combat notes](COMBAT_FOUNDATION.md) and [controls](PROJECT_CONTEXT.md#current-desktop-bindings). Local review only.

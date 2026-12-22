@@ -287,6 +287,19 @@
 
     const f1 = DATA.FIGHTERS.find((f) => f.id === state.p1Id) || DATA.FIGHTERS[0];
     const f2 = DATA.FIGHTERS.find((f) => f.id === state.p2Id) || DATA.FIGHTERS[1] || f1;
+    if (Combat.isEvolutionLocked(f1.evolutions?.[state.p1Stage])) state.p1Stage = 0;
+    if (Combat.isEvolutionLocked(f2.evolutions?.[state.p2Stage])) state.p2Stage = 0;
+    document.querySelectorAll(".stage-btn").forEach((btn) => {
+      const slot = Number(btn.dataset.slot);
+      const stg = Number(btn.dataset.stage);
+      const f = slot === 1 ? f1 : f2;
+      const ev = f.evolutions?.[stg];
+      const locked = stg > 0 && Combat.isEvolutionLocked(ev);
+      btn.disabled = locked;
+      btn.classList.toggle("locked", locked);
+      btn.title = locked ? `${ev?.name || "Stage " + stg} (Reserved — locked)` : (ev?.name || `Stage ${stg}`);
+      btn.classList.toggle("active", stg === (slot === 1 ? state.p1Stage : state.p2Stage));
+    });
     const ev1 = REG ? REG.getEvolution(f1, state.p1Stage) : null;
     const ev2 = REG ? REG.getEvolution(f2, state.p2Stage) : null;
     const sp1List = (f1.specials || [f1.special]).filter(Boolean).map((s) => s.name).join(" / ");
@@ -364,7 +377,7 @@
     const col = REG.resolveColors(f.def, f.stage);
     const heavy = Combat.normal(f.def, f.stage, 0, true);
     const icons = ["charge", "block", "dash", f.def.normalIcon || "attack", heavy.icon, moves[0].icon, moves[3].icon];
-    const descriptions = ["Hold to charge · Swipe up to evolve", "Tap dodge · Hold guard",
+    const descriptions = ["Hold to charge · Swipe up to evolve / revert", "Tap dodge · Hold guard",
       "Approach", f.def.combo[0].name, heavy.name, moves[0].name + (moves[1] ? " · ↑ " + moves[1].name + " · ← " + (moves[2]?.name || "—") : ""), moves[3].name];
     controls.forEach(({mobile, desktop, label, cost, action}, i) => {
       mobile.querySelector(".t-icon").innerHTML = ActionIcons.render(icons[i], col, action === "attack" ? 64 : 48);
@@ -377,14 +390,16 @@
 
   function updateControls(f, moves) {
     const next = f.def.evolutions[f.stage + 1];
-    const evolved = next && f.energy >= next.energyCost;
+    const nextLocked = next && Combat.isEvolutionLocked(next);
+    const canRevert = (!next || nextLocked) && f.stage > 0;
+    const evolved = next && !nextLocked && f.energy >= next.energyCost;
     for (const {action, mobile, desktop, cost, hint, timer, cd} of controls) {
       let price = 0, remaining = 0, note = "FREE";
       switch (action) {
         case "charge":
-          note = next ? (evolved ? "↑ EVO" : "↑ " + next.energyCost) : "MAX";
-          mobile.classList.toggle("evolve-ready", !!evolved);
-          desktop.classList.toggle("evolve-ready", !!evolved);
+          note = canRevert ? "↑ BASE" : !next ? "MAX" : nextLocked ? "LOCKED" : (evolved ? "↑ EVO" : "↑ " + next.energyCost);
+          mobile.classList.toggle("evolve-ready", !!(evolved || canRevert));
+          desktop.classList.toggle("evolve-ready", !!(evolved || canRevert));
           break;
         case "block": remaining = f.dashCooldown; note = f.state === "block" ? "GUARD" : "HOLD"; break;
         case "speed": price = Combat.rules.speedCost; remaining = f.speedCooldown; break;
@@ -511,6 +526,8 @@
     state.pendingMatch = null;
     const p1Def = DATA.FIGHTERS.find((f) => f.id === opts.p1Id) || DATA.FIGHTERS[0];
     const p2Def = DATA.FIGHTERS.find((f) => f.id === opts.p2Id) || DATA.FIGHTERS[1] || p1Def;
+    $("p1-portrait").dataset.portraitKey = `${p1Def.id}:0`;
+    $("p2-portrait").dataset.portraitKey = `${p2Def.id}:0`;
     Renderer.renderPortrait($("p1-portrait"), p1Def, 0);
     Renderer.renderPortrait($("p2-portrait"), p2Def, 0);
     $("p1-name").textContent = p1Def.name;
@@ -699,17 +716,25 @@
     $("hud-timer").textContent = timerVal;
     $("hud-timer").classList.toggle("urgent", w.mode !== "training" && w.timer <= 15);
 
-    // Keep portraits & names synced during Tag Relay swaps
+    // Keep portraits & names synced during evolutions, reverts, and Tag Relay swaps
+    for (let s = 0; s < 2; s++) {
+      const pre = s === 0 ? "p1" : "p2";
+      const cur = w.fighters[s];
+      const portEl = $(pre + "-portrait");
+      const nameEl = $(pre + "-name");
+      const stageNow = cur.stage || 0;
+      const pKey = `${cur.def.id}:${stageNow}`;
+      if (nameEl && nameEl.textContent !== cur.def.name) nameEl.textContent = cur.def.name;
+      if (portEl && portEl.dataset.portraitKey !== pKey) {
+        portEl.dataset.portraitKey = pKey;
+        Renderer.renderPortrait(portEl, cur.def, stageNow);
+      }
+    }
     if (w.teams) {
       for (let s = 0; s < 2; s++) {
         const pre = s === 0 ? "p1" : "p2";
-        const cur = w.fighters[s];
         const team = w.teams[s];
         const alt = team.members[1 - team.activeIdx];
-        if ($(pre + "-name").textContent !== cur.def.name) {
-          $(pre + "-name").textContent = cur.def.name;
-          Renderer.renderPortrait($(pre + "-portrait"), cur.def, cur.stage || 0);
-        }
         const chip = $(pre + "-partner");
         if (chip && alt) {
           chip.classList.remove("hidden");
@@ -859,9 +884,11 @@
     }
     document.querySelectorAll(".stage-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        AudioFX.uiClick();
         const slot = Number(btn.dataset.slot);
         const stg = Number(btn.dataset.stage);
+        const f = DATA.FIGHTERS.find((x) => x.id === (slot === 1 ? state.p1Id : state.p2Id));
+        if (stg > 0 && f && Combat.isEvolutionLocked(f.evolutions?.[stg])) return;
+        AudioFX.uiClick();
         if (slot === 1) state.p1Stage = stg;
         else state.p2Stage = stg;
         const wrap = btn.parentElement;

@@ -13,7 +13,7 @@
     "originalityTransformations": [
       "Custom NarutoRig with visual shadow-clone flank and golden Kurama fox-shroud geometry",
       "Spinning 4-vane Rasenshuriken wind-disc projectile style",
-      "Original Kurama Rasengan cinematic and wind-turbine audio recipes"
+      "Original Twin Clone Rasengan cinematic and wind-turbine audio recipes"
     ]
   },
   "rig": "wind_clone",
@@ -39,7 +39,14 @@
   },
   "traits": {},
   "animations": { "status": "procedural", "stance": "crossed arms" },
-  "voice": { "status": "spec_only", "lines": [{ "cue": "ult", "text": "All together!", "status": "spec_only" }] },
+  "voice": {
+    "status": "spec_only",
+    "lines": [
+      { "cue": "ult", "text": "Double Rasengan! / Six Paths: Ultra-Big Ball Rasenshuriken! / Super Tailed Beast Bomb Beam!", "status": "spec_only" },
+      { "cue": "evolve1", "text": "Six Paths Sage Mode!", "status": "spec_only" },
+      { "cue": "evolve2", "text": "Kurama! Full power!", "status": "spec_only" }
+    ]
+  },
   "assetManifest": {
     "generatedAt": "2026-12-21",
     "items": [
@@ -49,31 +56,213 @@
       { "type": "voice", "status": "spec_only" }
     ]
   },
+  "normals": {
+    "heavyStep": 2,
+    "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+    "aiHeavy": 0.28,
+    "contextual": {
+      "speedHeavy": {
+        "minStage": 1,
+        "id": "tso_launch",
+        "name": "Truth-Seeking Orb Launch",
+        "pose": "tso_launch",
+        "icon": "sp6_tso",
+        "spawnOrbs": 2,
+        "orbSpeed": 960,
+        "startup": 0.14,
+        "active": 0.12,
+        "recovery": 0.26,
+        "reach": 165,
+        "dmg": 88,
+        "kbX": 420,
+        "kbY": -190,
+        "lunge": 140,
+        "guardDmg": 22,
+        "hitstop": 0.06,
+        "haki": 0.7,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 520, "f2": 140, "dur": 0.18, "vol": 0.12 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "wave": "sine", "f1": 160, "f2": 48, "dur": 0.22, "vol": 0.18 }] }
+      },
+      "comboHeavy": {
+        "minStage": 1,
+        "id": "rasengan_rush",
+        "name": "Rasengan Rush Finisher",
+        "pose": "rasengan_rush",
+        "icon": "sp6_rasengan",
+        "startup": 0.16,
+        "active": 0.12,
+        "recovery": 0.3,
+        "reach": 175,
+        "dmg": 96,
+        "kbX": 540,
+        "kbY": -240,
+        "lunge": 240,
+        "guardDmg": 28,
+        "hitstop": 0.088,
+        "haki": 0.75,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "wave": "sine", "f1": 480, "f2": 1420, "dur": 0.2, "vol": 0.13 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 220, "f2": 54, "dur": 0.26, "vol": 0.18 }] }
+      },
+      "speedLight": {
+        "minStage": 2,
+        "id": "kur_pounce_slam",
+        "name": "Heavy Pouncing Claw Slam",
+        "pose": "kur_claw_r",
+        "icon": "kur_claw",
+        "startup": 0.12,
+        "active": 0.12,
+        "recovery": 0.26,
+        "reach": 228,
+        "dmg": 78,
+        "kbX": 430,
+        "kbY": -210,
+        "lunge": 260,
+        "guardDmg": 24,
+        "hitstop": 0.075,
+        "haki": 0.8,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 160, "f2": 48, "dur": 0.22, "vol": 0.16 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 120, "f2": 36, "dur": 0.26, "vol": 0.2 }] }
+      },
+      "singleHitHeavy": {
+        "minStage": 2,
+        "id": "kur_bomb_snap",
+        "name": "Tailed Beast Bomb Snap",
+        "pose": "kur_bomb",
+        "icon": "kur_bomb",
+        "spawnBeastBomb": true,
+        "bombSpeed": 940,
+        "startup": 0.16,
+        "active": 0.12,
+        "recovery": 0.28,
+        "reach": 210,
+        "dmg": 108,
+        "kbX": 480,
+        "kbY": -230,
+        "lunge": 140,
+        "guardDmg": 30,
+        "hitstop": 0.085,
+        "haki": 0.88,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 140, "f2": 42, "dur": 0.28, "vol": 0.18 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 96, "f2": 28, "dur": 0.34, "vol": 0.22 }] }
+      },
+      "dodgeHeavy": {
+        "minStage": 2,
+        "id": "kur_tail_parry",
+        "name": "Armored Tail Parry Counter",
+        "pose": "kur_bomb",
+        "icon": "kur_bomb",
+        "spawnBeastBomb": true,
+        "bombSpeed": 980,
+        "startup": 0.14,
+        "active": 0.12,
+        "recovery": 0.26,
+        "reach": 215,
+        "dmg": 114,
+        "kbX": 520,
+        "kbY": -260,
+        "lunge": 160,
+        "guardDmg": 32,
+        "hitstop": 0.09,
+        "haki": 0.9,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 180, "f2": 52, "dur": 0.28, "vol": 0.18 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 110, "f2": 32, "dur": 0.34, "vol": 0.22 }] }
+      }
+    }
+  },
   "evolutions": [
     {
-      "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0,
+      "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0, "comboLength": 3,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], []],
       "statMul": { "atk": 1, "speed": 1, "dash": 1, "energyGain": 1 },
       "colorOverrides": {}, "auraOverride": { "style": "wind", "streaks": 4 }, "moveOverrides": {},
       "transformFx": { "zoom": 1.15, "flash": 0.25 },
       "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 540, "f2": 260, "dur": 0.28, "vol": 0.09, "wave": "triangle" }] }
     },
     {
-      "name": "Wind Mantle", "stage": 1, "energyCost": 50, "drainRate": 6,
-      "statMul": { "atk": 1.12, "speed": 1.12, "dash": 1.1, "energyGain": 1 },
-      "colorOverrides": { "primary": "#fb923c", "aura": "rgba(251, 146, 60, 0.62)" },
-      "auraOverride": { "style": "wind_vortex", "streaks": 7 },
-      "moveOverrides": { "rasengan": { "speed": 1220 } },
-      "transformFx": { "zoom": 1.24, "flash": 0.35 },
-      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 420, "f2": 1080, "dur": 0.36, "vol": 0.11, "wave": "sawtooth" }] }
+      "name": "Six Paths Sage Mode", "stage": 1, "energyCost": 50, "drainRate": 6.5, "transformDuration": 0.52,
+      "comboLength": 4,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], ["attack"], []],
+      "statMul": { "atk": 1.16, "speed": 1.16, "dash": 1.15, "energyGain": 1.04 },
+      "colorOverrides": { "primary": "#ff8c1a", "secondary": "#fff078", "aura": "rgba(255, 183, 3, 0.52)" },
+      "auraOverride": { "style": "wind_vortex", "streaks": 8, "sparks": true },
+      "moveOverrides": {
+        "crouch_jab": { "name": "Primary Rod Swipe", "pose": "rod_1", "icon": "sp6_rod", "reach": 146, "dmg": 33, "kbX": 78, "kbY": -28 },
+        "sliding_palm": { "name": "Cross Rod Slash", "pose": "rod_2", "icon": "sp6_rod", "reach": 158, "dmg": 41, "kbX": 106, "kbY": -42 },
+        "aerial_knee": { "name": "Dual-Rod Whirl", "pose": "rod_3", "icon": "sp6_rod", "reach": 168, "dmg": 48, "kbX": 195, "kbY": -135, "heavy": false },
+        "heavy": { "name": "Rasengan", "pose": "rasengan", "icon": "sp6_rasengan", "startup": 0.17, "active": 0.11, "recovery": 0.34, "reach": 195, "dmg": 78, "kbX": 430, "kbY": -190, "lunge": 240, "guardDmg": 26, "hitstop": 0.082 },
+        "twin_bluff": { "name": "Twin Truth-Seeking Strike", "description": "Slash rapidly with both matte-black chakra rods.", "pose": "rod_4", "icon": "sp6_rod", "reach": 198, "dmg": 36 },
+        "rasengan": { "name": "Rasengan", "description": "Spin up an electric cyan-blue sphere and lunge straight into the target.", "pose": "rasengan", "icon": "sp6_rasengan", "speed": 1240, "dmg": 104 },
+        "rasenshuriken": { "name": "Wind Release: Rasenshuriken", "description": "Hurl a four-bladed spinning cyan-white shuriken that expands into a wind vortex.", "pose": "shuriken", "icon": "sp6_shuriken", "speed": 980, "radius": 44, "dmg": 158 },
+        "ult": {
+          "name": "Six Paths: Ultra-Big Ball Rasenshuriken",
+          "description": "Draw all 6 Truth-Seeking Orbs inward to hurl a colossal infused Rasenshuriken.",
+          "pose": "shuriken",
+          "icon": "sp6_ultra",
+          "reach": 560,
+          "startup": 0.44,
+          "active": 1.6,
+          "recovery": 0.5,
+          "dmg": 298,
+          "kbX": 780,
+          "kbY": -400,
+          "tolerance": 105,
+          "cinematic": {
+            "style": "six_paths",
+            "ticks": 216,
+            "release": 110,
+            "impact": 140,
+            "return": 176,
+            "windup": { "status": "synthesized_recipe", "recipe": [{ "wave": "sine", "f1": 240, "f2": 1180, "dur": 0.72, "vol": 0.14 }, { "type": "noise", "freq": 2800, "dur": 0.65, "vol": 0.1, "q": 2.2 }] },
+            "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3200, "dur": 0.4, "vol": 0.16, "q": 1.8 }, { "wave": "sawtooth", "f1": 180, "f2": 52, "dur": 0.36, "vol": 0.16 }] }
+          }
+        }
+      },
+      "transformFx": { "zoom": 1.28, "flash": 0.45 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 1080, "dur": 0.42, "vol": 0.12, "wave": "triangle" }, { "type": "noise", "freq": 2100, "dur": 0.36, "vol": 0.09, "q": 1.6 }] }
     },
     {
-      "name": "Kurama Link", "stage": 2, "energyCost": 85, "drainRate": 9,
-      "statMul": { "atk": 1.25, "speed": 1.18, "dash": 1.16, "energyGain": 1.05 },
-      "colorOverrides": { "primary": "#ffb703", "secondary": "#fff3b0", "aura": "rgba(255, 183, 3, 0.7)" },
-      "auraOverride": { "style": "apex_storm", "streaks": 10, "sparks": true },
-      "moveOverrides": { "rasenshuriken": { "speed": 1040 }, "ult": { "reach": 520 } },
-      "transformFx": { "zoom": 1.32, "flash": 0.46 },
-      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 190, "f2": 72, "dur": 0.48, "vol": 0.14, "wave": "sawtooth" }, { "f1": 880, "f2": 1440, "dur": 0.36, "vol": 0.08, "wave": "sine" }] }
+      "name": "Kurama Mode", "stage": 2, "energyCost": 85, "drainRate": 9.5, "transformDuration": 0.56,
+      "comboLength": 3,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+      "statMul": { "atk": 1.28, "speed": 1.08, "dash": 1.12, "energyGain": 1.02 },
+      "colorOverrides": { "primary": "#ff4500", "secondary": "#ffdf20", "aura": "rgba(255, 85, 0, 0.72)" },
+      "auraOverride": { "style": "apex_storm", "streaks": 12, "sparks": true },
+      "moveOverrides": {
+        "crouch_jab": { "name": "Kurama Claw Swipe", "pose": "kur_claw_l", "icon": "kur_claw", "reach": 205, "dmg": 46, "kbX": 120, "kbY": -45, "guardDmg": 14 },
+        "sliding_palm": { "name": "Kurama Claw Cross", "pose": "kur_claw_r", "icon": "kur_claw", "reach": 215, "dmg": 56, "kbX": 165, "kbY": -62, "guardDmg": 16 },
+        "aerial_knee": { "name": "Nine-Tail Sweeping Whip", "pose": "kur_tail_whip", "icon": "kur_claw", "reach": 268, "dmg": 74, "kbX": 460, "kbY": -250, "guardDmg": 24, "heavy": true },
+        "heavy": { "name": "Tailed Beast Bomb", "pose": "kur_bomb", "icon": "kur_bomb", "spawnBeastBomb": true, "bombSpeed": 880, "startup": 0.2, "active": 0.14, "recovery": 0.34, "reach": 230, "dmg": 112, "kbX": 500, "kbY": -240, "lunge": 80, "guardDmg": 30, "hitstop": 0.09 },
+        "speedHeavy": { "name": "Aerial Tailed Beast Orb", "pose": "kur_bomb", "icon": "kur_bomb", "spawnBeastBomb": true, "aerialBomb": true, "bombSpeed": 920, "spawnOrbs": 0, "startup": 0.16, "active": 0.12, "recovery": 0.3, "reach": 225, "dmg": 116, "kbX": 490, "kbY": -250, "guardDmg": 32 },
+        "comboHeavy": { "name": "Tailed Beast Beam", "pose": "kur_beam", "icon": "kur_beam", "spawnBeam": true, "beamLife": 0.48, "startup": 0.24, "active": 0.22, "recovery": 0.36, "reach": 580, "dmg": 148, "kbX": 540, "kbY": -260, "lunge": 40, "guardDmg": 38, "hitstop": 0.1 },
+        "twin_bluff": { "name": "Twin Beast Claw", "description": "Rake forward twice with massive flaming fox claws.", "pose": "kur_claw_l", "icon": "kur_claw", "reach": 235, "dmg": 48, "guardDmg": 16 },
+        "rasengan": { "name": "Beast Lunge Fang", "description": "Charge forward across the arena wrapped in blazing Kurama flames.", "pose": "kur_claw_r", "icon": "kur_bomb", "speed": 1160, "reach": 168, "dmg": 118 },
+        "rasenshuriken": { "name": "Nine-Tail Rasengan", "description": "Fan all nine tails wide and fire 9 converging cyan-blue Rasengans.", "type": "wave", "pose": "nine_rasengan", "icon": "kur_nine_rasen", "count": 9, "speed": 940, "radius": 20, "dmg": 26, "kbX": 190, "kbY": -120, "startup": 0.34, "active": 0.16, "recovery": 0.36, "cost": 55, "cooldown": 3.0, "vfx": { "preset": "nine_rasengan", "projStyle": "nine_rasengan", "callout": true } },
+        "ult": {
+          "name": "Super Tailed Beast Bomb Beam",
+          "description": "Condense a colossal dark-core Tailed Beast Bomb and unleash a screen-spanning golden-white laser.",
+          "pose": "kur_beam",
+          "icon": "kur_super_beam",
+          "reach": 640,
+          "startup": 0.46,
+          "active": 1.6,
+          "recovery": 0.54,
+          "dmg": 348,
+          "kbX": 820,
+          "kbY": -420,
+          "tolerance": 115,
+          "cinematic": {
+            "style": "kurama_beam",
+            "ticks": 216,
+            "release": 108,
+            "impact": 140,
+            "return": 176,
+            "windup": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 110, "f2": 48, "dur": 0.85, "vol": 0.18 }, { "type": "noise", "freq": 1600, "dur": 0.72, "vol": 0.12, "q": 1.4 }] },
+            "swing": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 160, "f2": 36, "dur": 0.58, "vol": 0.2 }, { "type": "noise", "freq": 2600, "dur": 0.46, "vol": 0.16, "q": 1.2 }] }
+          }
+        }
+      },
+      "transformFx": { "zoom": 0.88, "flash": 0.55 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 135, "f2": 48, "dur": 0.62, "vol": 0.18, "wave": "sawtooth" }, { "f1": 720, "f2": 1440, "dur": 0.42, "vol": 0.08, "wave": "sine" }] }
     }
   ],
   "combo": [
@@ -97,6 +286,13 @@
       "hitstop": 0.055, "heavy": true, "kbX": 395, "kbY": -250, "lunge": 180, "guardDmg": 14, "energy": 8, "haki": 0.45,
       "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 180, "dur": 0.18, "vol": 0.11, "wave": "sawtooth" }] },
       "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 310, "f2": 105, "dur": 0.2, "vol": 0.12, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "rod_thrust", "name": "Truth-Seeking Thrust", "pose": "rod_4", "icon": "sp6_rod",
+      "startup": 0.15, "active": 0.1, "recovery": 0.24, "dmg": 64, "reach": 195, "hitY": -68,
+      "hitstop": 0.072, "heavy": true, "kbX": 430, "kbY": -210, "lunge": 190, "guardDmg": 20, "energy": 8, "haki": 0.72,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 420, "f2": 130, "dur": 0.16, "vol": 0.12, "wave": "sawtooth" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 52, "dur": 0.22, "vol": 0.16, "wave": "triangle" }] }
     }
   ],
   "specials": [
@@ -132,14 +328,14 @@
     }
   ],
   "ult": {
-    "id": "kurama_rasengan", "name": "Kurama Rasengan", "description": "Channel the golden Nine-Tails shroud to compress and slam a colossal Rasengan.",
-    "type": "directed_strike", "slot": 4, "pose": "kurama", "icon": "dawn_confluence",
+    "id": "twin_clone_rasengan", "name": "Twin Clone Rasengan", "description": "Summon a shadow clone to pincer the target with two spiraling cyan-blue Rasengans.",
+    "type": "directed_strike", "slot": 4, "pose": "twin_rasengan", "icon": "twin_rasengan",
     "reach": 460, "startup": 0.42, "active": 1.6, "recovery": 0.5, "dmg": 274,
     "kbX": 680, "kbY": -410, "cost": 80, "cooldown": 5.0, "hits": 1, "interval": 0,
     "hitY": -68, "tolerance": 84, "hitstop": 0.14, "guardDmg": 50, "heavy": true, "haki": 1, "duration": 0,
-    "vfx": { "preset": "kurama_rasengan", "callout": false },
-    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 220, "f2": 640, "dur": 0.48, "vol": 0.13, "wave": "sawtooth" }] },
-    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 160, "f2": 42, "dur": 0.54, "vol": 0.17, "wave": "sawtooth" }, { "type": "noise", "freq": 2200, "dur": 0.32, "vol": 0.13, "q": 1.8 }] },
+    "vfx": { "preset": "twin_clone_rasengan", "callout": false },
+    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 1240, "dur": 0.44, "vol": 0.13, "wave": "sine" }, { "type": "noise", "freq": 2400, "dur": 0.3, "vol": 0.09, "q": 2.4 }] },
+    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 52, "dur": 0.48, "vol": 0.17, "wave": "sawtooth" }, { "type": "noise", "freq": 2600, "dur": 0.34, "vol": 0.13, "q": 2.0 }] },
     "cinematic": {
       "style": "confluence", "ticks": 86, "release": 46, "impact": 58, "return": 72,
       "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 260, "f2": 1120, "dur": 0.6, "vol": 0.12, "wave": "sawtooth" }] },
