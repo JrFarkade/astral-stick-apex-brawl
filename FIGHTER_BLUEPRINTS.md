@@ -27,6 +27,8 @@ Cut from hat close-up into a dark vermilion wind tunnel. Pull the fist behind th
 
 ## 02 · Roronoa Zoro · Zoro.jpg
 
+**Live review kit.** Follow [Zoro sword combat](COMBAT_FOUNDATION.md#zoro-sword-combat) and the [source pack](pipeline/specs/zoro/character.spec.json) for current timing, damage and form changes. The table below records the earlier pitch.
+
 Green topknot, closed scarred left eye, gold ear detail, white wrap robe, dark border and curling green hem, patterned green cloak and sandals. Owner override confirmed: replace the image’s purple tie with a green sash and add the black bandana. Keep green hair visible at the edges. Obtain a rear scabbard close-up. Three persistent blade IDs, three hip sockets. Draw right first, leave two visibly seated. Transfer the second to left and third via hand to jaw at timed markers. Reverse on recovery, including interruption. Never render a fourth copy. Low draw → reverse cut → advancing diagonal. [Official three-sword profile](https://one-piece.com/character/zoro/index.html).
 
 |Technique|Damage · S/A/R · reach · KB|Action|Icon · effect · sound|

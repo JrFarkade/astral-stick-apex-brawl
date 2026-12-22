@@ -52,6 +52,20 @@ These are game proposals. Keep the supplied outfit and existing elastic rig. Exi
 
 Review whether approach distance, tap timing, launch height and the difference between speed and reach feel right. No founder abilities are finalized. Future reviews can assign dedicated Normal 2 moves, sound and form choreography one fighter at a time.
 
+## Zoro sword combat
+
+Select Roronoa Zoro in Training. Use Z → Z → Z for Downcut, Returning Edge and Keel Splitter. X alone or after the first or second Z ends the chain. Try B → Z and jump → X. P2 uses J and H. Both normals are free and use the right-hand blade, with the other two sheathed. A buffered route is a choice of follow-up. Opponents can defend during gaps.
+
+|Form|Normal 1 and Normal 2|Signature · R / P2 I|Final · F / P2 O|
+|---|---|---|---|
+|Base|83 ms opening cut, reverse cut, advancing finish. Rising Keel loads low and launches with 220 ms startup, 335 ms recovery and 61 damage.|Reed Draw steps into a single cut. 130 ms startup, 136 reach, 66 damage.|Threefold Eclipse has 520 ms startup, 455 reach and 258 damage.|
+|Tempered Edge|Low stance, 67 ms opening thrust and faster return. Rising Keel starts in 180 ms and launches higher with less push. 63 damage.|100 ms counter, stronger step, 150 reach and 73 damage.|450 ms startup, 490 reach, accelerated pass with echo, higher launch and 284 damage.|
+|Triune Wake|Wide stance, second-beat thrust, stronger finish. Rift Cleaver trades launch for 32 guard pressure and long knockback. 255 ms startup, 365 ms recovery and 81 damage.|190 ms draw, 147 reach, two crossing cuts 150 ms apart. 47 damage each. Guard through both.|520 ms startup, 535 reach, arcing pass, two echoes, 317 damage.|
+
+Damage includes form scaling and rounding per clean hit. Reach is the authored distance before movement and contact tolerance. Tempered Edge and Triune Wake require 50 and 85 EN respectively. Outside Training they drain 6 and 9 EN/s. Use T or swipe Stamina up. Signature costs 20 EN with 0.7 s cooldown. C and Space or Signature swipes up and left keep Split Current and Millstone Spiral. Final costs 80 EN with 5 s cooldown.
+
+The left hand seats a blade in the jaw before drawing its own. A confirmed Eclipse uses an 86-tick track, releases at 52, hits once at 63 and fades from 75. FX off shows the slash path in the arena. Guard, invulnerability or a miss bypass the cut-in. The rig follows the simulation draw fraction back to the belt after a hit interrupt. Review the two-beat timing and launcher recovery against a human opponent before broader tuning.
+
 ## Verification
 
 Run [the browser routine](PROJECT_CONTEXT.md#browser-regression-routine) with Playwright and Chrome. Run node tests/combat.cjs with GAME_URL set to the server root including its trailing slash. An optional CAPTURE directory under reference-review stores local screenshots. See [the test log](CHANGELOG.md) for runs and limitations.

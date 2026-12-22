@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 · Zoro sword combat
+
+- Added Zoro's dedicated single-blade normal routes, Rising Keel and Rift Cleaver, two new icons, Web Audio recipes and form-specific Reed Draw. Kept both secondary techniques. Updated the Eclipse director, blade paths, hand positions, planted and aerial poses. See [the kit and timings](COMBAT_FOUNDATION.md#zoro-sword-combat).
+- Ran Chrome 159.0.8154.113 on a loopback Python server with Playwright. Both `tests/zoro-combat.cjs` and `tests/zoro.cjs` passed. Controlled browser frames covered four normal routes per form, P2, guard, whiff, Speed, airborne pose, evolution, Signature costs, draws and interrupts. Across 24 Final cases (3 forms × FX on/off × hit/guard/dodge/miss), the hit tick, damage, pause, cleanup and return passed. Also checked restart from a shot. The test now reads the fresh fighter on restart.
+- Played Training using Chrome touch emulation at 900×450, checked the stage cards and playback in Fighter Studio and measured nonzero Web Audio during Eclipse. Reviewed local captures under `reference-review/zoro-combat/`. Adjusted the close-up to clear the face and ground, then reran. The existing test also exercised 1280×720 Versus and 900×450 DPR 2 touch.
+- Browser regressions `tests/combat.cjs`, `tests/phase4.cjs` and `tests/luffy.cjs` passed in the working tree with concurrent roster edits. Coverage included Quick Battle, Versus, Training, Tag, Tournament, Survival, mouse, multitouch, rotation and Studio. Local static checks passed on 73 scripts and 22 specs, including source-to-runtime field comparison for Zoro. Script counts reflect the workspace at test time. No physical Android test, voice recording, full matchup balance pass or release approval.
+
 ## 2026-12-22 · Seven controls and elastic fighter review
 
 Baseline 772a0a6 (development-backup-01). See [the combat notes](COMBAT_FOUNDATION.md) and [controls](PROJECT_CONTEXT.md#current-desktop-bindings). Local review only.

@@ -19,6 +19,8 @@ Run PLAY_ON_PC.bat on Windows or use `python serve.py` (Python 3.9+) here. Open 
 
 The game and Studio load the generated Luffy and Zoro packs, sword-rig.js, techniques.js and rigs.js. The rig adapts the existing skeleton and shares the same contact timeline as the engine. Cinematics borrow the match and suspend its clocks. The pilot uses no external runtime files. Only ship guest identities after permission or replacement. See FIGHTER_BLUEPRINTS.md and tests/luffy.cjs.
 
+Zoro’s [combat notes](COMBAT_FOUNDATION.md#zoro-sword-combat) describe his single-blade branches, multi-blade draws and form overrides. Run `node tests/zoro.cjs` and `node tests/zoro-combat.cjs` with Playwright, Chrome and GAME_URL pointing to the local server root including the trailing slash. Optionally set ZORO_CAPTURE to `reference-review/zoro-combat` for Training screenshots. Keep these out of source and distribution.
+
 ## Current desktop bindings
 
 | Action | P1 | P2 local |

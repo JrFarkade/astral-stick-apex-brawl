@@ -4,7 +4,7 @@
   "name": "Roronoa Zoro",
   "title": "Threefold Edge",
   "role": "Sword Duelist",
-  "summary": "Step in with one blade, cross two for a cutting wave, or draw all three for Eclipse.",
+  "summary": "Chain three single-sword cuts or launch with Rising Keel. Tempered Edge favors quick counters. Triune Wake splits Reed Draw into two crossing cuts.",
   "rarity": "guest",
   "productionStatus": "prototype",
   "tags": [
@@ -66,7 +66,7 @@
   "traits": {},
   "animations": {
     "status": "procedural",
-    "stance": "low guard"
+    "stance": "Open guard, low draw, wide anchor"
   },
   "voice": {
     "status": "spec_only",
@@ -164,8 +164,98 @@
         "streaks": 7
       },
       "moveOverrides": {
+        "cut0": {
+          "pose": "point",
+          "startup": 0.067,
+          "recovery": 0.1,
+          "lunge": 143
+        },
+        "cut1": {
+          "startup": 0.083,
+          "recovery": 0.105
+        },
+        "cut2": {
+          "startup": 0.133,
+          "recovery": 0.21,
+          "lunge": 156
+        },
+        "heavy": {
+          "startup": 0.18,
+          "recovery": 0.29,
+          "kbX": 180,
+          "kbY": -515,
+          "dmg": 57,
+          "guardDmg": 18,
+          "lunge": 155,
+          "sfx": {
+            "status": "synthesized_recipe",
+            "recipe": [
+              {
+                "type": "noise",
+                "freq": 3300,
+                "dur": 0.088,
+                "vol": 0.105,
+                "q": 1.4
+              },
+              {
+                "f1": 690,
+                "f2": 2460,
+                "dur": 0.18,
+                "vol": 0.061,
+                "wave": "triangle"
+              },
+              {
+                "f1": 260,
+                "f2": 130,
+                "dur": 0.15,
+                "vol": 0.1,
+                "wave": "sine",
+                "delay": 0.016
+              }
+            ]
+          }
+        },
         "reed": {
-          "startup": 0.1
+          "description": "A quick single-blade counter with a longer step and short recovery.",
+          "startup": 0.1,
+          "recovery": 0.17,
+          "step": 425,
+          "reach": 150,
+          "haki": 0.51,
+          "sfx": {
+            "status": "synthesized_recipe",
+            "recipe": [
+              {
+                "type": "noise",
+                "freq": 3950,
+                "dur": 0.088,
+                "vol": 0.105,
+                "q": 1.4
+              },
+              {
+                "f1": 2680,
+                "f2": 640,
+                "dur": 0.14,
+                "vol": 0.061,
+                "wave": "triangle"
+              },
+              {
+                "f1": 320,
+                "f2": 160,
+                "dur": 0.15,
+                "vol": 0.1,
+                "wave": "sine",
+                "delay": 0.016
+              }
+            ]
+          }
+        },
+        "ult": {
+          "startup": 0.45,
+          "reach": 490,
+          "recovery": 0.46,
+          "kbX": 590,
+          "kbY": -390
         }
       },
       "transformFx": {
@@ -222,13 +312,196 @@
       },
       "moveOverrides": {
         "reed": {
-          "startup": 0.09
+          "description": "Draw a second blade for two crossing cuts. Guard both beats.",
+          "pose": "crosscut",
+          "blades": 2,
+          "step": 212,
+          "startup": 0.19,
+          "hits": 2,
+          "interval": 0.15,
+          "active": 0.225,
+          "recovery": 0.31,
+          "reach": 147,
+          "dmg": 38,
+          "guardDmg": 11,
+          "kbX": 350,
+          "kbY": -172,
+          "haki": 0.78,
+          "sfx": {
+            "status": "synthesized_recipe",
+            "recipe": [
+              {
+                "type": "noise",
+                "freq": 4710,
+                "dur": 0.088,
+                "vol": 0.105,
+                "q": 1.4
+              },
+              {
+                "f1": 2650,
+                "f2": 810,
+                "dur": 0.21,
+                "vol": 0.061,
+                "wave": "triangle"
+              },
+              {
+                "f1": 165,
+                "f2": 82.5,
+                "dur": 0.15,
+                "vol": 0.1,
+                "wave": "sine",
+                "delay": 0.016
+              }
+            ]
+          },
+          "impact": {
+            "status": "synthesized_recipe",
+            "recipe": [
+              {
+                "type": "noise",
+                "freq": 3230,
+                "dur": 0.088,
+                "vol": 0.105,
+                "q": 1.4
+              },
+              {
+                "f1": 2250,
+                "f2": 1170,
+                "dur": 0.17,
+                "vol": 0.061,
+                "wave": "triangle"
+              },
+              {
+                "f1": 210,
+                "f2": 105,
+                "dur": 0.15,
+                "vol": 0.1,
+                "wave": "sine",
+                "delay": 0.016
+              }
+            ]
+          }
         },
         "mill": {
           "reach": 195
         },
         "ult": {
-          "reach": 535
+          "reach": 535,
+          "guardDmg": 56,
+          "kbX": 780,
+          "kbY": -285,
+          "impact": {
+            "status": "synthesized_recipe",
+            "recipe": [
+              {
+                "type": "noise",
+                "freq": 4720,
+                "dur": 0.088,
+                "vol": 0.105,
+                "q": 1.4
+              },
+              {
+                "f1": 1520,
+                "f2": 130,
+                "dur": 0.44,
+                "vol": 0.061,
+                "wave": "triangle"
+              },
+              {
+                "f1": 108,
+                "f2": 54,
+                "dur": 0.15,
+                "vol": 0.1,
+                "wave": "sine",
+                "delay": 0.016
+              }
+            ]
+          }
+        },
+        "cut0": {
+          "lunge": 126,
+          "guardDmg": 12,
+          "haki": 0.37
+        },
+        "cut1": {
+          "pose": "point",
+          "reach": 128,
+          "guardDmg": 12,
+          "haki": 0.45
+        },
+        "cut2": {
+          "startup": 0.18,
+          "kbX": 475,
+          "guardDmg": 19,
+          "haki": 0.75
+        },
+        "heavy": {
+          "name": "Rift Cleaver",
+          "pose": "rift",
+          "icon": "rift",
+          "startup": 0.255,
+          "recovery": 0.365,
+          "reach": 138,
+          "kbX": 532,
+          "kbY": -180,
+          "dmg": 66,
+          "guardDmg": 32,
+          "lunge": 154,
+          "haki": 0.91,
+          "sfx": {
+            "status": "synthesized_recipe",
+            "recipe": [
+              {
+                "type": "noise",
+                "freq": 1640,
+                "dur": 0.088,
+                "vol": 0.105,
+                "q": 1.4
+              },
+              {
+                "f1": 900,
+                "f2": 160,
+                "dur": 0.3,
+                "vol": 0.061,
+                "wave": "triangle"
+              },
+              {
+                "f1": 135,
+                "f2": 67.5,
+                "dur": 0.15,
+                "vol": 0.1,
+                "wave": "sine",
+                "delay": 0.016
+              }
+            ]
+          },
+          "impact": {
+            "status": "synthesized_recipe",
+            "recipe": [
+              {
+                "type": "noise",
+                "freq": 2990,
+                "dur": 0.088,
+                "vol": 0.105,
+                "q": 1.4
+              },
+              {
+                "f1": 1450,
+                "f2": 285,
+                "dur": 0.3,
+                "vol": 0.061,
+                "wave": "triangle"
+              },
+              {
+                "f1": 110,
+                "f2": 55,
+                "dur": 0.15,
+                "vol": 0.1,
+                "wave": "sine",
+                "delay": 0.016
+              }
+            ]
+          }
         }
       },
       "transformFx": {
@@ -270,17 +543,17 @@
       "name": "Downcut",
       "pose": "down",
       "icon": "katana",
-      "startup": 0.09,
-      "active": 0.075,
-      "recovery": 0.12,
+      "startup": 0.083,
+      "active": 0.067,
+      "recovery": 0.11,
       "dmg": 34,
-      "reach": 112,
+      "reach": 106,
       "hitY": -68,
       "hitstop": 0.035,
       "heavy": false,
       "kbX": 61,
       "kbY": -38,
-      "lunge": 118,
+      "lunge": 94,
       "guardDmg": 9,
       "energy": 5,
       "haki": 0,
@@ -337,7 +610,8 @@
             "wave": "sine"
           }
         ]
-      }
+      },
+      "blades": 1
     },
     {
       "id": "cut1",
@@ -345,16 +619,16 @@
       "pose": "up",
       "icon": "katana",
       "startup": 0.1,
-      "active": 0.075,
-      "recovery": 0.12,
+      "active": 0.067,
+      "recovery": 0.125,
       "dmg": 41,
-      "reach": 118,
+      "reach": 112,
       "hitY": -68,
       "hitstop": 0.035,
       "heavy": false,
       "kbX": 61,
       "kbY": -38,
-      "lunge": 118,
+      "lunge": 115,
       "guardDmg": 9,
       "energy": 5,
       "haki": 0,
@@ -411,27 +685,28 @@
             "wave": "sine"
           }
         ]
-      }
+      },
+      "blades": 1
     },
     {
       "id": "cut2",
       "name": "Keel Splitter",
-      "pose": "heavy",
+      "pose": "plunge",
       "icon": "katana",
       "startup": 0.16,
-      "active": 0.075,
+      "active": 0.085,
       "recovery": 0.26,
       "dmg": 48,
-      "reach": 124,
+      "reach": 121,
       "hitY": -68,
-      "hitstop": 0.035,
+      "hitstop": 0.062,
       "heavy": true,
       "kbX": 400,
       "kbY": -210,
-      "lunge": 118,
-      "guardDmg": 9,
+      "lunge": 178,
+      "guardDmg": 14,
       "energy": 5,
-      "haki": 0,
+      "haki": 0.38,
       "sfx": {
         "status": "synthesized_recipe",
         "recipe": [
@@ -485,21 +760,22 @@
             "wave": "sine"
           }
         ]
-      }
+      },
+      "blades": 1
     }
   ],
   "specials": [
     {
       "id": "reed",
       "name": "Reed Draw",
-      "description": "Step into a quick single cut.",
+      "description": "Snap forward from a low guard with one level cut. Punish a missed attack.",
       "type": "blade_arc",
       "slot": 1,
       "pose": "reed",
       "icon": "reed",
       "reach": 136,
       "startup": 0.13,
-      "active": 0.09,
+      "active": 0.1,
       "recovery": 0.22,
       "dmg": 66,
       "kbX": 260,
@@ -571,9 +847,9 @@
         "preset": "reed",
         "callout": true
       },
-      "haki": 0.1,
+      "haki": 0.35,
       "blades": 1,
-      "step": 315
+      "step": 335
     },
     {
       "id": "split",
@@ -751,7 +1027,7 @@
   "ult": {
     "id": "eclipse",
     "name": "Threefold Eclipse",
-    "description": "Close the distance with three blades on a clean hit.",
+    "description": "Set the third blade in the jaw, then converge all three cuts on one confirmed hit.",
     "type": "directed_strike",
     "slot": 4,
     "pose": "eclipse",
@@ -830,7 +1106,7 @@
       "preset": "eclipse",
       "callout": false
     },
-    "haki": 0.9999999999999999,
+    "haki": 1,
     "duration": 0,
     "cinematic": {
       "style": "eclipse",
@@ -1111,6 +1387,93 @@
           "wave": "sine"
         }
       ]
+    }
+  },
+  "normals": {
+    "heavyStep": 2,
+    "aiHeavy": 0.26,
+    "routes": [
+      [
+        "attack",
+        "heavy"
+      ],
+      [
+        "attack",
+        "heavy"
+      ],
+      []
+    ],
+    "heavy": {
+      "id": "keel",
+      "name": "Rising Keel",
+      "pose": "keel",
+      "icon": "keel",
+      "startup": 0.22,
+      "active": 0.1,
+      "recovery": 0.335,
+      "dmg": 61,
+      "reach": 122,
+      "hitY": -65,
+      "kbX": 235,
+      "kbY": -485,
+      "guardDmg": 22,
+      "hitstop": 0.08,
+      "lunge": 122,
+      "haki": 0.52,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "type": "noise",
+            "freq": 1350,
+            "dur": 0.088,
+            "vol": 0.105,
+            "q": 1.4
+          },
+          {
+            "f1": 370,
+            "f2": 2150,
+            "dur": 0.25,
+            "vol": 0.061,
+            "wave": "triangle"
+          },
+          {
+            "f1": 240,
+            "f2": 120,
+            "dur": 0.15,
+            "vol": 0.1,
+            "wave": "sine",
+            "delay": 0.016
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "type": "noise",
+            "freq": 4650,
+            "dur": 0.088,
+            "vol": 0.105,
+            "q": 1.4
+          },
+          {
+            "f1": 1940,
+            "f2": 670,
+            "dur": 0.21,
+            "vol": 0.061,
+            "wave": "triangle"
+          },
+          {
+            "f1": 152,
+            "f2": 76,
+            "dur": 0.15,
+            "vol": 0.1,
+            "wave": "sine",
+            "delay": 0.016
+          }
+        ]
+      }
     }
   }
 }

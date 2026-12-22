@@ -4,7 +4,7 @@
 
 1. Review Luffy in Training, then Versus. Compare guard timing, vulnerable Speed and Coil Driver punishes across the three forms.
 2. Test physical Android multitouch, thumb reach, timing and frame pacing. Recheck low-height screens and pressure at the arena edges. Tune shared defaults before individual expansion.
-3. After owner review, select one contrasting fighter for dedicated Normal 2, Signature and stage work. Continue to protect legacy kits and defer founder finalization and Android packaging.
+3. Review [Zoro’s sword kit](COMBAT_FOUNDATION.md#zoro-sword-combat) against Luffy in Versus. Check Rising Keel punish timing, the two-beat Triune Wake Signature and all three Eclipse releases before choosing the next fighter. Preserve legacy kits and defer founder finalization and Android packaging.
 
 ## Current owner-directed work
 

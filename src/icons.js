@@ -53,6 +53,8 @@ window.ActionIcons = (() => {
     law_gamma: badge('<path d="M10 25L17 5 15 17 23 9 18 26"/>'),
     law_puncture: badge('<path d="M4 24L27 7 16 20 8 27M7 8L25 26"/>'),
     katana: badge('<path d="M7 25L22 7 26 5 24 11 11 22M6 17L15 25"/>'),
+    keel: badge('<path d="M5 25Q23 23 24 6L28 13M24 6L17 10M6 20Q16 18 17 12M6 16L12 25"/>'),
+    rift: badge('<path d="M5 5L22 16 25 22 19 20ZM6 14L14 5M4 25H12L16 28 20 25H28M22 7L27 14"/>'),
     reed: badge('<path d="M4 23Q21 20 26 6Q26 24 4 23M6 12H15M4 16H11"/>'),
     split: badge('<path d="M6 6Q22 13 26 26L6 6M6 26Q13 11 26 6L6 26"/>'),
     mill: badge('<path d="M6 19A11 11 0 1 1 16 27Q5 18 14 11Q24 9 20 18L16 16"/>'),

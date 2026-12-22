@@ -1,12 +1,16 @@
 # Current game status
 
+## Zoro combat · 2026-12-22
+
+[Zoro’s three forms](COMBAT_FOUNDATION.md#zoro-sword-combat) are playable on localhost. Normal 2 launches in Base and Tempered Edge and becomes a guard-pressure knockback cut in Triune Wake. All forms keep one blade for normals and three for Eclipse. Browser, Studio and touch emulation checks passed. Owner review and physical Android checks remain open. Earlier roster and migration counts below describe their original checkpoints.
+
 ## Combat foundation · 2026-12-22
 
 [Seven controls and Luffy pilot](COMBAT_FOUNDATION.md) · [Bindings](PROJECT_CONTEXT.md#current-desktop-bindings) · [Test record](CHANGELOG.md)
 
 All 30 fighters use the new action layout and shared eligibility. The current seven are Stamina, Dodge, Speed, Normal 1, Normal 2, Signature and Final. Swipe Stamina up to evolve. Swipe Signature up or left for the other equipped specials. Earlier descriptions of separate special buttons below are historical.
 
-The browser foundation passed regression and emulated touch tests. Luffy is the first detailed tuning proposal. The other 29 have compatible Normal 2 finishers derived from their existing moves. Individual redesign, signature differentiation, cross-roster balance, owner approval and physical Android tests are open. No APK built.
+The original foundation pass covered Luffy and 29 compatibility kits. Later individual reviews supersede those defaults. Cross-roster balance, owner approval and physical Android testing remain open. No APK built.
 
 ## Special Effect On/Off toggle · 2026-12-21
 
