@@ -22,7 +22,7 @@ const url=process.env.GAME_URL||"http://127.0.0.1:8081/";
     ticks(2); click("[data-mode=versus]");click("[data-id=luffy]");
     check(document.querySelectorAll(".preview-techniques button").length===4,"preview count");
     for(const b of document.querySelectorAll(".preview-techniques button")){b.click();ticks(5);}
-    click("#btn-start-match"); ticks(80);
+    click("#btn-start-match"); click("#btn-wait-start"); ticks(80);
     check(E.getWorld().fighters[0].def.id==="luffy","roster");
     const sounds=[];
     const play=AudioFX.playRecipe.bind(AudioFX);
@@ -95,6 +95,7 @@ const url=process.env.GAME_URL||"http://127.0.0.1:8081/";
   await touch.tap("[data-mode=training]");
   await touch.tap("[data-id=luffy]");
   await touch.tap("#btn-start-match");
+    await touch.locator("#touch-controls [data-action]").first().waitFor({state:"visible"});
   await touch.waitForFunction(()=>GameEngine.getWorld().phase==="fighting");
   assert.equal(await touch.locator("#touch-controls [data-action]:visible").count(),7);
   assert.equal(await touch.locator("#touch-controls [data-role^=atk] svg").count(),4);

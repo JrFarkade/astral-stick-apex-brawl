@@ -1,0 +1,158 @@
+{
+  "id": "sasuke",
+  "schemaVersion": 2,
+  "name": "Sasuke Uchiha",
+  "title": "Amethyst Edge",
+  "role": "Lightning Swordsman",
+  "summary": "Wields the straight Kusanagi blade alongside Chidori lightning, Fireball Jutsu, Amaterasu, and Susanoo.",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "tags": ["guest", "blade", "lightning", "fire"],
+  "inspiration": {
+    "archetype": "Owner-supplied Sasuke reference image. Local review only.",
+    "originalityTransformations": [
+      "Custom SasukeRig with lilac knotted rope obi, slate apron, and crossguard-free Kusanagi",
+      "Chidori lightning filament starburst and violet Amaterasu blade glow",
+      "Original Susanoo rib-cage greatsword cinematic and resonant chime audio"
+    ]
+  },
+  "rig": "lightning_blade",
+  "normalIcon": "kusanagi",
+  "colors": {
+    "body": "#f4d2be",
+    "outline": "#12111a",
+    "primary": "#a855f7",
+    "secondary": "#60a5fa",
+    "accent": "#454e66",
+    "aura": "rgba(168, 85, 247, 0.55)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": { "scale": 1.0, "headR": 16.5, "limbW": 9, "torsoW": 20 },
+    "outfit": { "shirt": "#b2aeb2", "skirt": "#454e66", "rope": "#7d678a", "pants": "#191924" },
+    "aura": { "style": "electric", "streaks": 5 }
+  },
+  "stats": {
+    "hp": 995, "speed": 408, "jumpVel": 715, "dashSpeed": 1220, "dashDuration": 0.14,
+    "attackMul": 1.02, "energyGainMul": 1.02, "guardMax": 96,
+    "display": { "power": 92, "speed": 91, "range": 88, "defense": 76 }
+  },
+  "traits": {},
+  "animations": { "status": "procedural", "stance": "kusanagi ready" },
+  "voice": { "status": "spec_only", "lines": [{ "cue": "ult", "text": "One opening.", "status": "spec_only" }] },
+  "assetManifest": {
+    "generatedAt": "2026-12-21",
+    "items": [
+      { "type": "rig", "status": "procedural" },
+      { "type": "icons", "status": "procedural" },
+      { "type": "audio", "status": "synthesized_recipe" },
+      { "type": "voice", "status": "spec_only" }
+    ]
+  },
+  "evolutions": [
+    {
+      "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0,
+      "statMul": { "atk": 1, "speed": 1, "dash": 1, "energyGain": 1 },
+      "colorOverrides": {}, "auraOverride": { "style": "electric", "streaks": 4 }, "moveOverrides": {},
+      "transformFx": { "zoom": 1.15, "flash": 0.25 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 280, "dur": 0.24, "vol": 0.08, "wave": "triangle" }] }
+    },
+    {
+      "name": "Charged Edge", "stage": 1, "energyCost": 50, "drainRate": 6,
+      "statMul": { "atk": 1.12, "speed": 1.12, "dash": 1.12, "energyGain": 1 },
+      "colorOverrides": { "primary": "#60a5fa", "aura": "rgba(96, 165, 250, 0.62)" },
+      "auraOverride": { "style": "electric", "streaks": 7, "sparks": true },
+      "moveOverrides": { "chidori": { "startup": 0.075 } },
+      "transformFx": { "zoom": 1.24, "flash": 0.35 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3200, "dur": 0.26, "vol": 0.11, "q": 3.2 }] }
+    },
+    {
+      "name": "Violet Ward", "stage": 2, "energyCost": 85, "drainRate": 9,
+      "statMul": { "atk": 1.24, "speed": 1.16, "dash": 1.15, "energyGain": 1 },
+      "colorOverrides": { "primary": "#a855f7", "secondary": "#e9d5ff", "aura": "rgba(168, 85, 247, 0.7)" },
+      "auraOverride": { "style": "apex_storm", "streaks": 9, "sparks": true },
+      "moveOverrides": { "amaterasu": { "dmg": 168 }, "ult": { "reach": 550 } },
+      "transformFx": { "zoom": 1.32, "flash": 0.45 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 340, "f2": 140, "dur": 0.48, "vol": 0.12, "wave": "sawtooth" }, { "f1": 880, "f2": 1320, "dur": 0.32, "vol": 0.08, "wave": "sine" }] }
+    }
+  ],
+  "combo": [
+    {
+      "id": "kusanagi_elbow", "name": "Quick Cut", "pose": "cut", "icon": "kusanagi",
+      "startup": 0.07, "active": 0.08, "recovery": 0.12, "dmg": 31, "reach": 122, "hitY": -68,
+      "hitstop": 0.032, "heavy": false, "kbX": 70, "kbY": -25, "lunge": 145, "guardDmg": 9, "energy": 5, "haki": 0.1,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3100, "dur": 0.1, "vol": 0.09, "q": 3.2 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 740, "f2": 220, "dur": 0.13, "vol": 0.1, "wave": "triangle" }] }
+    },
+    {
+      "id": "kusanagi_draw", "name": "Precision Draw", "pose": "draw", "icon": "kusanagi",
+      "startup": 0.08, "active": 0.08, "recovery": 0.13, "dmg": 39, "reach": 136, "hitY": -68,
+      "hitstop": 0.038, "heavy": false, "kbX": 100, "kbY": -45, "lunge": 170, "guardDmg": 11, "energy": 6, "haki": 0.25,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3450, "dur": 0.12, "vol": 0.1, "q": 3.4 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 200, "dur": 0.15, "vol": 0.1, "wave": "triangle" }] }
+    },
+    {
+      "id": "kusanagi_thrust", "name": "Lightning Thrust", "pose": "thrust", "icon": "kusanagi",
+      "startup": 0.13, "active": 0.09, "recovery": 0.22, "dmg": 50, "reach": 146, "hitY": -68,
+      "hitstop": 0.055, "heavy": true, "kbX": 420, "kbY": -210, "lunge": 195, "guardDmg": 15, "energy": 8, "haki": 0.55,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3600, "dur": 0.18, "vol": 0.11, "q": 3.0 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 420, "f2": 120, "dur": 0.22, "vol": 0.13, "wave": "sawtooth" }] }
+    }
+  ],
+  "specials": [
+    {
+      "id": "chidori", "name": "Chidori", "description": "Short lunge thrust wrapped in crackling blue-white lightning.",
+      "type": "blade_arc", "slot": 1, "pose": "chidori", "icon": "static_needle",
+      "reach": 182, "startup": 0.1, "active": 0.1, "recovery": 0.2, "dmg": 62,
+      "kbX": 260, "kbY": -70, "cost": 20, "cooldown": 0.7, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 44, "hitstop": 0.055, "guardDmg": 16, "heavy": false, "haki": 0.5, "step": 250,
+      "vfx": { "preset": "chidori", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3800, "dur": 0.22, "vol": 0.12, "q": 2.6 }, { "f1": 1640, "f2": 620, "dur": 0.18, "vol": 0.08, "wave": "sawtooth" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2900, "dur": 0.18, "vol": 0.12, "q": 2.2 }] }
+    },
+    {
+      "id": "fireball", "name": "Fireball Jutsu", "description": "Exhale a roaring orange fire cone across the stage.",
+      "type": "wave", "slot": 2, "pose": "fire", "icon": "cinder_lance",
+      "reach": 1100, "speed": 900, "radius": 38, "startup": 0.2, "active": 0.12, "recovery": 0.28, "dmg": 93,
+      "kbX": 300, "kbY": -95, "cost": 35, "cooldown": 1.5, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 54, "hitstop": 0.065, "guardDmg": 22, "heavy": false, "haki": 0.5,
+      "vfx": { "preset": "fireball", "projStyle": "fire_cone", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 980, "dur": 0.34, "vol": 0.12, "q": 1.4 }, { "f1": 240, "f2": 90, "dur": 0.32, "vol": 0.1, "wave": "sawtooth" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1120, "dur": 0.22, "vol": 0.12, "q": 1.6 }] }
+    },
+    {
+      "id": "amaterasu", "name": "Amaterasu Slash", "description": "Blink forward with a dark-violet flame Kusanagi cut.",
+      "type": "dash_strike", "slot": 3, "pose": "amaterasu", "icon": "night_stitch",
+      "reach": 124, "speed": 1180, "startup": 0.22, "active": 0.2, "recovery": 0.38, "dmg": 150,
+      "kbX": 360, "kbY": -170, "cost": 55, "cooldown": 2.9, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 52, "hitstop": 0.09, "guardDmg": 32, "heavy": true, "haki": 0.9,
+      "vfx": { "preset": "amaterasu", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2100, "dur": 0.32, "vol": 0.12, "q": 2.2 }, { "f1": 540, "f2": 180, "dur": 0.3, "vol": 0.11, "wave": "sawtooth" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 280, "f2": 82, "dur": 0.28, "vol": 0.14, "wave": "sawtooth" }] }
+    }
+  ],
+  "ult": {
+    "id": "susanoo_sentinel", "name": "Susanoo Sentinel", "description": "Manifest violet armored ribs and pierce forward with a spectral blade.",
+    "type": "directed_strike", "slot": 4, "pose": "susanoo", "icon": "amethyst_sentinel",
+    "reach": 505, "startup": 0.43, "active": 1.55, "recovery": 0.48, "dmg": 270,
+    "kbX": 690, "kbY": -335, "cost": 80, "cooldown": 5.0, "hits": 1, "interval": 0,
+    "hitY": -68, "tolerance": 82, "hitstop": 0.14, "guardDmg": 50, "heavy": true, "haki": 1, "duration": 0,
+    "vfx": { "preset": "susanoo_sentinel", "callout": false },
+    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 120, "dur": 0.48, "vol": 0.12, "wave": "sawtooth" }] },
+    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 140, "f2": 42, "dur": 0.52, "vol": 0.16, "wave": "sawtooth" }, { "f1": 880, "f2": 440, "dur": 0.36, "vol": 0.08, "wave": "sine" }] },
+    "cinematic": {
+      "style": "sentinel", "ticks": 86, "release": 46, "impact": 58, "return": 72,
+      "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 480, "dur": 0.62, "vol": 0.11, "wave": "triangle" }] },
+      "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2800, "dur": 0.24, "vol": 0.13, "q": 2 }] }
+    }
+  },
+  "sounds": {
+    "dash": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3100, "dur": 0.12, "vol": 0.09, "q": 2.8 }] },
+    "charge": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2400, "dur": 0.16, "vol": 0.07, "q": 3.0 }] },
+    "block": { "status": "synthesized_recipe", "recipe": [{ "f1": 2400, "f2": 1400, "dur": 0.11, "vol": 0.08, "wave": "sine" }] },
+    "victory": { "status": "synthesized_recipe", "recipe": [{ "f1": 520, "f2": 1040, "dur": 0.28, "vol": 0.08, "wave": "sine" }] },
+    "ko": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 64, "dur": 0.38, "vol": 0.11, "wave": "sawtooth" }] },
+    "pulse": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3400, "dur": 0.12, "vol": 0.09, "q": 2.6 }] },
+    "crackle": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3000, "dur": 0.18, "vol": 0.11, "q": 2.4 }] }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "id": "sanji",
+  "schemaVersion": 2,
+  "name": "Vinsmoke Sanji",
+  "title": "Black Leg",
+  "role": "Kick Striker",
+  "summary": "Fights exclusively with blistering kicks while keeping his hands cool and guarded.",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "tags": ["guest", "kick", "fire"],
+  "inspiration": {
+    "archetype": "Owner-supplied Sanji reference image. Local review only.",
+    "originalityTransformations": [
+      "Dedicated hip-knee-toe KickRig with non-striking relaxed/guard hands",
+      "Two-stage Ember Step and White Stove leg ignition progression",
+      "Original Midnight Kiln diving heel-slam cinematic and synthesized flame audio"
+    ]
+  },
+  "rig": "black_leg",
+  "normalIcon": "black_heel",
+  "colors": {
+    "body": "#f0c094",
+    "outline": "#11101b",
+    "primary": "#ff7a29",
+    "secondary": "#ffd66b",
+    "accent": "#252645",
+    "aura": "rgba(255, 122, 41, 0.55)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": { "scale": 1.0, "headR": 16.5, "limbW": 9, "torsoW": 20 },
+    "outfit": { "suit": "#16162e", "shirt": "#c79d36", "tie": "#36281c", "buttons": "#f0cb48" },
+    "aura": { "style": "flame", "streaks": 5 }
+  },
+  "stats": {
+    "hp": 980, "speed": 412, "jumpVel": 718, "dashSpeed": 1200, "dashDuration": 0.14,
+    "attackMul": 1, "energyGainMul": 1.02, "guardMax": 96,
+    "display": { "power": 86, "speed": 93, "range": 74, "defense": 74 }
+  },
+  "traits": {},
+  "animations": { "status": "procedural", "stance": "hands relaxed" },
+  "voice": { "status": "spec_only", "lines": [{ "cue": "ult", "text": "Dinner is served.", "status": "spec_only" }] },
+  "assetManifest": {
+    "generatedAt": "2026-12-21",
+    "items": [
+      { "type": "rig", "status": "procedural" },
+      { "type": "icons", "status": "procedural" },
+      { "type": "audio", "status": "synthesized_recipe" },
+      { "type": "voice", "status": "spec_only" }
+    ]
+  },
+  "evolutions": [
+    {
+      "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0,
+      "statMul": { "atk": 1, "speed": 1, "dash": 1, "energyGain": 1 },
+      "colorOverrides": {}, "auraOverride": { "style": "flame", "streaks": 4 }, "moveOverrides": {},
+      "transformFx": { "zoom": 1.15, "flash": 0.25 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 320, "dur": 0.28, "vol": 0.08, "wave": "triangle" }] }
+    },
+    {
+      "name": "Ember Step", "stage": 1, "energyCost": 50, "drainRate": 6,
+      "statMul": { "atk": 1.12, "speed": 1.12, "dash": 1.1, "energyGain": 1 },
+      "colorOverrides": { "primary": "#ff6a1a", "aura": "rgba(255, 106, 26, 0.62)" },
+      "auraOverride": { "style": "flame", "streaks": 7 },
+      "moveOverrides": { "stove_lift": { "startup": 0.13 } },
+      "transformFx": { "zoom": 1.24, "flash": 0.34 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1320, "dur": 0.3, "vol": 0.11, "q": 1.8 }, { "f1": 740, "f2": 380, "dur": 0.32, "vol": 0.09, "wave": "sawtooth" }] }
+    },
+    {
+      "name": "White Stove", "stage": 2, "energyCost": 85, "drainRate": 9,
+      "statMul": { "atk": 1.24, "speed": 1.18, "dash": 1.16, "energyGain": 1 },
+      "colorOverrides": { "primary": "#38bdf8", "secondary": "#e0f7ff", "aura": "rgba(56, 189, 248, 0.66)" },
+      "auraOverride": { "style": "electric", "streaks": 9, "sparks": true },
+      "moveOverrides": { "flare_carousel": { "reach": 200 }, "ult": { "reach": 395 } },
+      "transformFx": { "zoom": 1.32, "flash": 0.44 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2100, "dur": 0.32, "vol": 0.12, "q": 2.1 }, { "f1": 960, "f2": 480, "dur": 0.42, "vol": 0.1, "wave": "sawtooth" }] }
+    }
+  ],
+  "combo": [
+    {
+      "id": "shin_check", "name": "Shin Check", "pose": "shin", "icon": "black_heel",
+      "startup": 0.07, "active": 0.08, "recovery": 0.12, "dmg": 30, "reach": 116, "hitY": -58,
+      "hitstop": 0.032, "heavy": false, "kbX": 70, "kbY": -25, "lunge": 145, "guardDmg": 8, "energy": 5, "haki": 0.15,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1950, "dur": 0.09, "vol": 0.09, "q": 2.8 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 480, "f2": 180, "dur": 0.12, "vol": 0.1, "wave": "triangle" }] }
+    },
+    {
+      "id": "heel_hook", "name": "Heel Hook", "pose": "hook", "icon": "black_heel",
+      "startup": 0.08, "active": 0.08, "recovery": 0.13, "dmg": 37, "reach": 124, "hitY": -72,
+      "hitstop": 0.038, "heavy": false, "kbX": 105, "kbY": -60, "lunge": 170, "guardDmg": 10, "energy": 6, "haki": 0.25,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2350, "dur": 0.11, "vol": 0.1, "q": 2.5 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 540, "f2": 195, "dur": 0.15, "vol": 0.11, "wave": "triangle" }] }
+    },
+    {
+      "id": "overhead_heel", "name": "Overhead Heel", "pose": "overhead", "icon": "black_heel",
+      "startup": 0.13, "active": 0.09, "recovery": 0.22, "dmg": 48, "reach": 130, "hitY": -74,
+      "hitstop": 0.055, "heavy": true, "kbX": 410, "kbY": -240, "lunge": 190, "guardDmg": 15, "energy": 8, "haki": 0.45,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1480, "dur": 0.18, "vol": 0.12, "q": 1.9 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 320, "f2": 110, "dur": 0.2, "vol": 0.13, "wave": "sawtooth" }] }
+    }
+  ],
+  "specials": [
+    {
+      "id": "brass_heel", "name": "Collier Strike", "description": "Pivot and whip a snapping sole kick straight at the collar.",
+      "type": "blade_arc", "slot": 1, "pose": "heel", "icon": "brass_heel",
+      "reach": 138, "startup": 0.09, "active": 0.09, "recovery": 0.16, "dmg": 55,
+      "kbX": 250, "kbY": -70, "cost": 20, "cooldown": 0.65, "hits": 1, "interval": 0,
+      "hitY": -64, "tolerance": 44, "hitstop": 0.045, "guardDmg": 14, "heavy": false, "haki": 0.45, "step": 210,
+      "vfx": { "preset": "brass_heel", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 1120, "f2": 420, "dur": 0.14, "vol": 0.09, "wave": "triangle" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 190, "dur": 0.16, "vol": 0.11, "wave": "triangle" }] }
+    },
+    {
+      "id": "stove_lift", "name": "Diable Jambe", "description": "Ignite the right leg into a blazing rising heel kick with fiery trail.",
+      "type": "blade_arc", "slot": 2, "pose": "rise", "icon": "stove_lift",
+      "reach": 152, "startup": 0.16, "active": 0.22, "recovery": 0.26, "dmg": 94,
+      "kbX": 120, "kbY": -510, "cost": 35, "cooldown": 1.4, "hits": 1, "interval": 0,
+      "hitY": -82, "tolerance": 58, "hitstop": 0.06, "guardDmg": 20, "heavy": false, "haki": 0.65, "step": 140,
+      "vfx": { "preset": "stove_lift", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 380, "f2": 1280, "dur": 0.22, "vol": 0.1, "wave": "sawtooth" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 980, "dur": 0.18, "vol": 0.12, "q": 1.6 }] }
+    },
+    {
+      "id": "flare_carousel", "name": "Diable Jambe: Mouton Shot", "description": "Spin through five rapid blazing heel arcs.",
+      "type": "blade_arc", "slot": 3, "pose": "carousel", "icon": "flare_carousel",
+      "reach": 175, "startup": 0.22, "active": 0.56, "recovery": 0.3, "dmg": 29,
+      "kbX": 360, "kbY": -210, "cost": 55, "cooldown": 2.8, "hits": 5, "interval": 0.11,
+      "hitY": -72, "tolerance": 52, "hitstop": 0.04, "guardDmg": 8, "heavy": true, "haki": 0.85, "step": 130,
+      "vfx": { "preset": "flare_carousel", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1520, "dur": 0.42, "vol": 0.12, "q": 1.8 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 520, "f2": 180, "dur": 0.13, "vol": 0.1, "wave": "sawtooth" }] }
+    }
+  ],
+  "ult": {
+    "id": "midnight_kiln", "name": "Diable Jambe: Concasser", "description": "Vault upward and slam a blazing heel straight down through a fire column.",
+    "type": "directed_strike", "slot": 4, "pose": "kiln", "icon": "midnight_kiln",
+    "reach": 340, "startup": 0.36, "active": 1.32, "recovery": 0.43, "dmg": 262,
+    "kbX": 610, "kbY": 340, "cost": 80, "cooldown": 5, "hits": 1, "interval": 0,
+    "hitY": -68, "tolerance": 82, "hitstop": 0.13, "guardDmg": 46, "heavy": true, "haki": 1, "duration": 0,
+    "vfx": { "preset": "midnight_kiln", "callout": false },
+    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 340, "f2": 980, "dur": 0.34, "vol": 0.11, "wave": "triangle" }] },
+    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 48, "dur": 0.48, "vol": 0.15, "wave": "sawtooth" }, { "type": "noise", "freq": 720, "dur": 0.32, "vol": 0.13, "q": 1.3 }] },
+    "cinematic": {
+      "style": "kiln", "ticks": 82, "release": 44, "impact": 56, "return": 70,
+      "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 280, "f2": 780, "dur": 0.55, "vol": 0.1, "wave": "sawtooth" }] },
+      "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1950, "dur": 0.24, "vol": 0.12, "q": 1.8 }] }
+    }
+  },
+  "sounds": {
+    "dash": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2100, "dur": 0.12, "vol": 0.09, "q": 2.1 }] },
+    "charge": { "status": "synthesized_recipe", "recipe": [{ "f1": 460, "f2": 240, "dur": 0.16, "vol": 0.07, "wave": "triangle" }] },
+    "block": { "status": "synthesized_recipe", "recipe": [{ "f1": 1400, "f2": 820, "dur": 0.1, "vol": 0.08, "wave": "triangle" }] },
+    "victory": { "status": "synthesized_recipe", "recipe": [{ "f1": 660, "f2": 990, "dur": 0.26, "vol": 0.08, "wave": "sine" }] },
+    "ko": { "status": "synthesized_recipe", "recipe": [{ "f1": 260, "f2": 80, "dur": 0.36, "vol": 0.11, "wave": "sawtooth" }] },
+    "pulse": { "status": "synthesized_recipe", "recipe": [{ "f1": 880, "f2": 420, "dur": 0.11, "vol": 0.08, "wave": "sawtooth" }] },
+    "crackle": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1450, "dur": 0.18, "vol": 0.11, "q": 1.6 }] }
+  }
+}

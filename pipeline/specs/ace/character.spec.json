@@ -1,0 +1,887 @@
+{
+  "id": "ace",
+  "schemaVersion": 2,
+  "name": "Portgas D. Ace",
+  "title": "Fire Fist",
+  "role": "Flame Rushdown",
+  "summary": "Flame Rushdown with a distinct staged guest kit.",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "tags": [
+    "guest",
+    "flame_rushdown"
+  ],
+  "inspiration": {
+    "archetype": "User supplied ace reference, local review only",
+    "originalityTransformations": [
+      "Original articulated canvas geometry",
+      "Custom staged palette and silhouette",
+      "Synthesized sound and effect cues"
+    ]
+  },
+  "rig": "pirate_profile",
+  "normalIcon": "ace_normal",
+  "colors": {
+    "body": "#e9b58e",
+    "outline": "#101726",
+    "primary": "#ff642b",
+    "secondary": "#ffd664",
+    "accent": "#408d62",
+    "aura": "rgba(255, 100, 43, 0.55)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": {
+      "scale": 1.0,
+      "headR": 16,
+      "limbW": 8,
+      "torsoW": 18
+    },
+    "outfit": {
+      "coat": "#192537",
+      "pants": "#3372a3"
+    },
+    "aura": {
+      "style": "electric",
+      "streaks": 5
+    }
+  },
+  "stats": {
+    "hp": 995,
+    "speed": 408,
+    "jumpVel": 715,
+    "dashSpeed": 1220,
+    "dashDuration": 0.14,
+    "attackMul": 1.02,
+    "energyGainMul": 1.02,
+    "guardMax": 96,
+    "display": {
+      "power": 92,
+      "speed": 91,
+      "range": 88,
+      "defense": 76
+    }
+  },
+  "traits": {
+    "combatPlan": {
+      "spacing": 230,
+      "bands": [
+        [
+          90,
+          450
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          50,
+          330
+        ]
+      ]
+    }
+  },
+  "animations": {
+    "status": "procedural",
+    "stance": "Flame Rushdown"
+  },
+  "voice": {
+    "status": "spec_only",
+    "lines": []
+  },
+  "assetManifest": {
+    "generatedAt": "2026-12-21",
+    "items": [
+      {
+        "type": "rig",
+        "status": "procedural"
+      },
+      {
+        "type": "icons",
+        "status": "procedural"
+      },
+      {
+        "type": "audio",
+        "status": "synthesized_recipe"
+      },
+      {
+        "type": "voice",
+        "status": "spec_only"
+      }
+    ]
+  },
+  "evolutions": [
+    {
+      "name": "Base",
+      "stage": 0,
+      "energyCost": 0,
+      "drainRate": 0,
+      "statMul": {
+        "atk": 1,
+        "speed": 1,
+        "dash": 1,
+        "energyGain": 1
+      },
+      "colorOverrides": {},
+      "auraOverride": {
+        "style": "electric",
+        "streaks": 4
+      },
+      "moveOverrides": {},
+      "transformFx": {
+        "zoom": 1.15,
+        "flash": 0.25
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 520.0,
+            "f2": 249.6,
+            "dur": 0.26,
+            "vol": 0.1,
+            "wave": "sawtooth"
+          },
+          {
+            "type": "noise",
+            "freq": 1092.0,
+            "dur": 0.14300000000000002,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      }
+    },
+    {
+      "name": "Flame Mantle",
+      "stage": 1,
+      "energyCost": 50,
+      "drainRate": 6,
+      "statMul": {
+        "atk": 1.12,
+        "speed": 1.12,
+        "dash": 1.12,
+        "energyGain": 1
+      },
+      "colorOverrides": {},
+      "auraOverride": {
+        "style": "electric",
+        "streaks": 7,
+        "sparks": true
+      },
+      "moveOverrides": {},
+      "transformFx": {
+        "zoom": 1.24,
+        "flash": 0.35
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 624.0,
+            "f2": 299.52,
+            "dur": 0.37,
+            "vol": 0.1,
+            "wave": "sawtooth"
+          },
+          {
+            "type": "noise",
+            "freq": 1310.4,
+            "dur": 0.20350000000000001,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      }
+    },
+    {
+      "name": "White Heat",
+      "stage": 2,
+      "energyCost": 85,
+      "drainRate": 9,
+      "statMul": {
+        "atk": 1.24,
+        "speed": 1.16,
+        "dash": 1.15,
+        "energyGain": 1
+      },
+      "colorOverrides": {},
+      "auraOverride": {
+        "style": "apex_storm",
+        "streaks": 9,
+        "sparks": true
+      },
+      "moveOverrides": {},
+      "transformFx": {
+        "zoom": 1.32,
+        "flash": 0.45
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 728.0,
+            "f2": 349.44,
+            "dur": 0.48,
+            "vol": 0.1,
+            "wave": "sawtooth"
+          },
+          {
+            "type": "noise",
+            "freq": 1528.8,
+            "dur": 0.264,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      }
+    }
+  ],
+  "combo": [
+    {
+      "id": "ace_normal0",
+      "name": "Opening Strike",
+      "pose": "down",
+      "icon": "ace_normal",
+      "startup": 0.07,
+      "active": 0.08,
+      "recovery": 0.12,
+      "dmg": 31,
+      "reach": 118,
+      "hitY": -68,
+      "hitstop": 0.032,
+      "heavy": false,
+      "kbX": 70,
+      "kbY": -25,
+      "lunge": 145,
+      "guardDmg": 9,
+      "energy": 5,
+      "haki": 0.1,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 520.0,
+            "f2": 249.6,
+            "dur": 0.12,
+            "vol": 0.1,
+            "wave": "sawtooth"
+          },
+          {
+            "type": "noise",
+            "freq": 1092.0,
+            "dur": 0.066,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 234.0,
+            "f2": 112.32,
+            "dur": 0.16,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 491.40000000000003,
+            "dur": 0.08800000000000001,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      }
+    },
+    {
+      "id": "ace_normal1",
+      "name": "Return Strike",
+      "pose": "up",
+      "icon": "ace_normal",
+      "startup": 0.08,
+      "active": 0.08,
+      "recovery": 0.13,
+      "dmg": 39,
+      "reach": 126,
+      "hitY": -68,
+      "hitstop": 0.038,
+      "heavy": false,
+      "kbX": 100,
+      "kbY": -45,
+      "lunge": 170,
+      "guardDmg": 11,
+      "energy": 6,
+      "haki": 0.25,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 598.0,
+            "f2": 287.03999999999996,
+            "dur": 0.155,
+            "vol": 0.1,
+            "wave": "sawtooth"
+          },
+          {
+            "type": "noise",
+            "freq": 1255.8,
+            "dur": 0.08525,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 208.92857142857142,
+            "f2": 100.28571428571428,
+            "dur": 0.2,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 438.75,
+            "dur": 0.11000000000000001,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      }
+    },
+    {
+      "id": "ace_normal2",
+      "name": "Finishing Strike",
+      "pose": "heavy",
+      "icon": "ace_normal",
+      "startup": 0.13,
+      "active": 0.09,
+      "recovery": 0.22,
+      "dmg": 50,
+      "reach": 134,
+      "hitY": -68,
+      "hitstop": 0.055,
+      "heavy": true,
+      "kbX": 420,
+      "kbY": -210,
+      "lunge": 195,
+      "guardDmg": 15,
+      "energy": 8,
+      "haki": 0.55,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 676.0,
+            "f2": 324.47999999999996,
+            "dur": 0.19,
+            "vol": 0.1,
+            "wave": "sawtooth"
+          },
+          {
+            "type": "noise",
+            "freq": 1419.6000000000001,
+            "dur": 0.10450000000000001,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 188.70967741935485,
+            "f2": 90.58064516129032,
+            "dur": 0.24,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 396.2903225806452,
+            "dur": 0.132,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      }
+    }
+  ],
+  "specials": [
+    {
+      "id": "ace_s1",
+      "name": "Fire Gun",
+      "description": "Flame Rushdown technique 1",
+      "type": "barrage",
+      "slot": 1,
+      "pose": "ace_pose0",
+      "icon": "ace_s1",
+      "reach": 190,
+      "startup": 0.12,
+      "active": 0.1,
+      "recovery": 0.22,
+      "dmg": 62,
+      "kbX": 260,
+      "kbY": -70,
+      "cost": 20,
+      "cooldown": 0.7,
+      "hits": 1,
+      "interval": 0,
+      "hitY": -68,
+      "tolerance": 42,
+      "hitstop": 0.05,
+      "guardDmg": 16,
+      "heavy": false,
+      "haki": 0.5,
+      "step": 250,
+      "vfx": {
+        "preset": "injection",
+        "callout": true
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 754.0,
+            "f2": 361.91999999999996,
+            "dur": 0.225,
+            "vol": 0.1,
+            "wave": "sawtooth"
+          },
+          {
+            "type": "noise",
+            "freq": 1583.4,
+            "dur": 0.12375000000000001,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 172.05882352941177,
+            "f2": 82.58823529411765,
+            "dur": 0.28,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 361.32352941176475,
+            "dur": 0.15400000000000003,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      },
+      "speed": 880,
+      "radius": 28,
+      "count": 3,
+      "spread": 0.13
+    },
+    {
+      "id": "ace_s2",
+      "name": "Fire Fist",
+      "description": "Flame Rushdown technique 2",
+      "type": "wave",
+      "slot": 2,
+      "pose": "ace_pose1",
+      "icon": "ace_s2",
+      "reach": 650,
+      "startup": 0.22,
+      "active": 0.14,
+      "recovery": 0.32,
+      "dmg": 95,
+      "kbX": 260,
+      "kbY": -70,
+      "cost": 35,
+      "cooldown": 1.5,
+      "hits": 1,
+      "interval": 0,
+      "hitY": -68,
+      "tolerance": 42,
+      "hitstop": 0.05,
+      "guardDmg": 16,
+      "heavy": false,
+      "haki": 0.5,
+      "step": 250,
+      "vfx": {
+        "preset": "injection",
+        "callout": true,
+        "projStyle": "flame_fist"
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 832.0,
+            "f2": 399.36,
+            "dur": 0.26,
+            "vol": 0.1,
+            "wave": "sawtooth"
+          },
+          {
+            "type": "noise",
+            "freq": 1747.2,
+            "dur": 0.14300000000000002,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 158.1081081081081,
+            "f2": 75.89189189189189,
+            "dur": 0.32,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 332.02702702702703,
+            "dur": 0.17600000000000002,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      },
+      "speed": 880,
+      "radius": 28,
+      "count": 3,
+      "spread": 0.13
+    },
+    {
+      "id": "ace_s3",
+      "name": "Shinka Shiranui",
+      "description": "Flame Rushdown technique 3",
+      "type": "fan",
+      "slot": 3,
+      "pose": "ace_pose2",
+      "icon": "ace_s3",
+      "reach": 220,
+      "startup": 0.28,
+      "active": 0.42,
+      "recovery": 0.4,
+      "dmg": 150,
+      "kbX": 260,
+      "kbY": -70,
+      "cost": 55,
+      "cooldown": 2.9,
+      "hits": 1,
+      "interval": 0,
+      "hitY": -68,
+      "tolerance": 42,
+      "hitstop": 0.05,
+      "guardDmg": 16,
+      "heavy": false,
+      "haki": 0.5,
+      "step": 250,
+      "vfx": {
+        "preset": "injection",
+        "callout": true
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 910.0,
+            "f2": 436.8,
+            "dur": 0.29500000000000004,
+            "vol": 0.1,
+            "wave": "sawtooth"
+          },
+          {
+            "type": "noise",
+            "freq": 1911.0,
+            "dur": 0.16225000000000003,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 146.25,
+            "f2": 70.2,
+            "dur": 0.36,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 307.125,
+            "dur": 0.198,
+            "vol": 0.065,
+            "q": 1.96
+          }
+        ]
+      },
+      "speed": 880,
+      "radius": 28,
+      "count": 3,
+      "spread": 0.13
+    }
+  ],
+  "ult": {
+    "id": "ace_ult",
+    "name": "Dai Enkai Entei",
+    "description": "Flame Rushdown cinematic finisher.",
+    "type": "directed_strike",
+    "slot": 4,
+    "pose": "ace_ult",
+    "icon": "ace_ult",
+    "reach": 490,
+    "startup": 0.43,
+    "active": 1.55,
+    "recovery": 0.48,
+    "dmg": 265,
+    "kbX": 690,
+    "kbY": -335,
+    "cost": 80,
+    "cooldown": 5.0,
+    "hits": 1,
+    "interval": 0,
+    "hitY": -68,
+    "tolerance": 82,
+    "hitstop": 0.14,
+    "guardDmg": 50,
+    "heavy": true,
+    "haki": 1,
+    "duration": 0,
+    "vfx": {
+      "preset": "susanoo_sentinel",
+      "callout": false
+    },
+    "sfx": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 988.0,
+          "f2": 474.24,
+          "dur": 0.33,
+          "vol": 0.1,
+          "wave": "sawtooth"
+        },
+        {
+          "type": "noise",
+          "freq": 2074.8,
+          "dur": 0.18150000000000002,
+          "vol": 0.065,
+          "q": 1.96
+        }
+      ]
+    },
+    "impact": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 136.04651162790697,
+          "f2": 65.30232558139534,
+          "dur": 0.4,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 285.69767441860466,
+          "dur": 0.22000000000000003,
+          "vol": 0.065,
+          "q": 1.96
+        }
+      ]
+    },
+    "cinematic": {
+      "style": "pirate",
+      "ticks": 86,
+      "release": 46,
+      "impact": 58,
+      "return": 72,
+      "windup": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 380,
+            "f2": 201.4,
+            "dur": 0.65,
+            "vol": 0.11,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 1140,
+            "dur": 0.39,
+            "vol": 0.065,
+            "q": 2.2
+          }
+        ]
+      },
+      "swing": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1300,
+            "f2": 689.0,
+            "dur": 0.24,
+            "vol": 0.11,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 3900,
+            "dur": 0.144,
+            "vol": 0.065,
+            "q": 2.2
+          }
+        ]
+      }
+    }
+  },
+  "sounds": {
+    "dash": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 338.0,
+          "f2": 162.23999999999998,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 709.8000000000001,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.96
+        }
+      ]
+    },
+    "charge": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 338.0,
+          "f2": 162.23999999999998,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 709.8000000000001,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.96
+        }
+      ]
+    },
+    "block": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 338.0,
+          "f2": 162.23999999999998,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 709.8000000000001,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.96
+        }
+      ]
+    },
+    "victory": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 338.0,
+          "f2": 162.23999999999998,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 709.8000000000001,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.96
+        }
+      ]
+    },
+    "ko": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 338.0,
+          "f2": 162.23999999999998,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 709.8000000000001,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.96
+        }
+      ]
+    },
+    "pulse": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 338.0,
+          "f2": 162.23999999999998,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 709.8000000000001,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.96
+        }
+      ]
+    },
+    "crackle": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 338.0,
+          "f2": 162.23999999999998,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 709.8000000000001,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.96
+        }
+      ]
+    }
+  }
+}

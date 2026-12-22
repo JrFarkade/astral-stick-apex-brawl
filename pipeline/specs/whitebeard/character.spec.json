@@ -1,0 +1,158 @@
+{
+  "id": "whitebeard",
+  "schemaVersion": 2,
+  "name": "Whitebeard",
+  "title": "Quake Sovereign",
+  "role": "Polearm Juggernaut",
+  "summary": "Towering captain wielding the Murakumogiri bisento and shattering air and earth with heavy quakes.",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "tags": ["guest", "heavy", "polearm", "quake"],
+  "inspiration": {
+    "archetype": "Owner-supplied Whitebeard reference image. Local review only.",
+    "originalityTransformations": [
+      "Dedicated Murakumogiri polearm BisentoRig with scalloped blade and gold collar",
+      "Procedural radial crack-web and ground fissure quake VFX",
+      "Original Continental Bell tilted-horizon cinematic and bass-boom audio recipes"
+    ]
+  },
+  "rig": "quake_bisento",
+  "normalIcon": "bisento",
+  "colors": {
+    "body": "#eab894",
+    "outline": "#14111c",
+    "primary": "#7dd3fc",
+    "secondary": "#f0faff",
+    "accent": "#7f242c",
+    "aura": "rgba(186, 230, 253, 0.55)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": { "scale": 1.15, "headR": 15.5, "limbW": 12, "torsoW": 27 },
+    "outfit": { "mantle": "#f4f4ee", "lining": "#7f242c", "sash": "#3b1c5a", "trousers": "#cfd19c" },
+    "aura": { "style": "wind", "streaks": 4 }
+  },
+  "stats": {
+    "hp": 1180, "speed": 332, "jumpVel": 660, "dashSpeed": 1020, "dashDuration": 0.16,
+    "attackMul": 1.05, "energyGainMul": 0.98, "guardMax": 128,
+    "display": { "power": 98, "speed": 64, "range": 96, "defense": 96 }
+  },
+  "traits": { "overdriveArmor": true },
+  "animations": { "status": "procedural", "stance": "bisento brace" },
+  "voice": { "status": "spec_only", "lines": [{ "cue": "ult", "text": "Brace the sea.", "status": "spec_only" }] },
+  "assetManifest": {
+    "generatedAt": "2026-12-21",
+    "items": [
+      { "type": "rig", "status": "procedural" },
+      { "type": "icons", "status": "procedural" },
+      { "type": "audio", "status": "synthesized_recipe" },
+      { "type": "voice", "status": "spec_only" }
+    ]
+  },
+  "evolutions": [
+    {
+      "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0,
+      "statMul": { "atk": 1, "speed": 1, "dash": 1, "energyGain": 1 },
+      "colorOverrides": {}, "auraOverride": { "style": "wind", "streaks": 4 }, "moveOverrides": {},
+      "transformFx": { "zoom": 1.15, "flash": 0.25 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 72, "dur": 0.36, "vol": 0.11, "wave": "sawtooth" }] }
+    },
+    {
+      "name": "Tectonic Brace", "stage": 1, "energyCost": 50, "drainRate": 6,
+      "statMul": { "atk": 1.12, "speed": 1.06, "dash": 1.05, "energyGain": 1 },
+      "colorOverrides": { "primary": "#bae6fd", "aura": "rgba(186, 230, 253, 0.65)" },
+      "auraOverride": { "style": "obsidian", "streaks": 6 },
+      "moveOverrides": { "keel_check": { "guardDmg": 28 } },
+      "transformFx": { "zoom": 1.24, "flash": 0.35 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 140, "f2": 48, "dur": 0.45, "vol": 0.14, "wave": "sawtooth" }] }
+    },
+    {
+      "name": "Sea Divide", "stage": 2, "energyCost": 85, "drainRate": 9,
+      "statMul": { "atk": 1.25, "speed": 1.1, "dash": 1.08, "energyGain": 1 },
+      "colorOverrides": { "primary": "#ffffff", "secondary": "#7dd3fc", "aura": "rgba(224, 247, 255, 0.7)" },
+      "auraOverride": { "style": "apex_storm", "streaks": 9, "sparks": true },
+      "moveOverrides": { "fault_runner": { "speed": 980 }, "ult": { "reach": 520 } },
+      "transformFx": { "zoom": 1.32, "flash": 0.48 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 110, "f2": 36, "dur": 0.58, "vol": 0.16, "wave": "sawtooth" }, { "type": "noise", "freq": 620, "dur": 0.35, "vol": 0.12, "q": 1.2 }] }
+    }
+  ],
+  "combo": [
+    {
+      "id": "brace_shove", "name": "Butt Shove", "pose": "shove", "icon": "bisento",
+      "startup": 0.12, "active": 0.1, "recovery": 0.18, "dmg": 38, "reach": 142, "hitY": -66,
+      "hitstop": 0.05, "heavy": false, "kbX": 140, "kbY": -40, "lunge": 110, "guardDmg": 12, "energy": 6, "haki": 0.15,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 95, "dur": 0.15, "vol": 0.1, "wave": "triangle" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 65, "dur": 0.18, "vol": 0.12, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "shaft_sweep", "name": "Shaft Sweep", "pose": "sweep", "icon": "bisento",
+      "startup": 0.13, "active": 0.11, "recovery": 0.19, "dmg": 46, "reach": 158, "hitY": -68,
+      "hitstop": 0.06, "heavy": false, "kbX": 200, "kbY": -90, "lunge": 120, "guardDmg": 15, "energy": 7, "haki": 0.3,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1080, "dur": 0.18, "vol": 0.1, "q": 1.8 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 160, "f2": 55, "dur": 0.2, "vol": 0.13, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "bisento_chop", "name": "Crescent Cleave", "pose": "chop", "icon": "bisento",
+      "startup": 0.18, "active": 0.12, "recovery": 0.28, "dmg": 62, "reach": 168, "hitY": -64,
+      "hitstop": 0.08, "heavy": true, "kbX": 460, "kbY": -220, "lunge": 135, "guardDmg": 24, "energy": 9, "haki": 0.65,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 760, "dur": 0.26, "vol": 0.12, "q": 1.4 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 125, "f2": 40, "dur": 0.32, "vol": 0.15, "wave": "sawtooth" }] }
+    }
+  ],
+  "specials": [
+    {
+      "id": "keel_check", "name": "Keel Check", "description": "Heavy bisento butt-end shove with massive guard pressure.",
+      "type": "blade_arc", "slot": 1, "pose": "shove", "icon": "keel_check",
+      "reach": 182, "startup": 0.17, "active": 0.13, "recovery": 0.28, "dmg": 72,
+      "kbX": 360, "kbY": -80, "cost": 20, "cooldown": 0.8, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 54, "hitstop": 0.075, "guardDmg": 22, "heavy": false, "haki": 0.45, "step": 130,
+      "vfx": { "preset": "keel_check", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 210, "f2": 72, "dur": 0.22, "vol": 0.12, "wave": "sawtooth" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 140, "f2": 48, "dur": 0.28, "vol": 0.14, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "fault_runner", "name": "Seaquake Fissure", "description": "Slam the bisento and send a jagged tremor fissure rushing along the floor.",
+      "type": "wave", "slot": 2, "pose": "fault", "icon": "fault_runner",
+      "reach": 960, "speed": 800, "radius": 44, "ground": true, "startup": 0.28, "active": 0.12, "recovery": 0.34, "dmg": 106,
+      "kbX": 370, "kbY": -260, "cost": 35, "cooldown": 1.6, "hits": 1, "interval": 0,
+      "hitY": -34, "tolerance": 64, "hitstop": 0.08, "guardDmg": 28, "heavy": true, "haki": 0.7,
+      "vfx": { "preset": "fault_runner", "projStyle": "quake", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 120, "f2": 40, "dur": 0.42, "vol": 0.14, "wave": "sawtooth" }, { "type": "noise", "freq": 520, "dur": 0.32, "vol": 0.11, "q": 1.1 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 110, "f2": 36, "dur": 0.36, "vol": 0.15, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "glass_sky", "name": "Gura Gura: Air Shatter", "description": "Shatter the air with a bare-handed quake punch while holding the bisento steady.",
+      "type": "blade_arc", "slot": 3, "pose": "crack", "icon": "glass_sky", "radial": true,
+      "reach": 240, "startup": 0.34, "active": 0.2, "recovery": 0.4, "dmg": 162,
+      "kbX": 490, "kbY": -340, "cost": 55, "cooldown": 3.0, "hits": 1, "interval": 0,
+      "hitY": -72, "tolerance": 96, "hitstop": 0.11, "guardDmg": 44, "heavy": true, "haki": 0.95,
+      "vfx": { "preset": "glass_sky", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2800, "dur": 0.16, "vol": 0.12, "q": 2.6 }, { "f1": 140, "f2": 38, "dur": 0.48, "vol": 0.15, "wave": "sawtooth" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2200, "dur": 0.18, "vol": 0.13, "q": 2.1 }, { "f1": 100, "f2": 32, "dur": 0.42, "vol": 0.16, "wave": "sawtooth" }] }
+    }
+  ],
+  "ult": {
+    "id": "continental_bell", "name": "Quake Sovereign", "description": "Gura Gura fist-and-bisento strike that fractures the air and tilts the horizon.",
+    "type": "directed_strike", "slot": 4, "pose": "bell", "icon": "continental_bell",
+    "reach": 465, "startup": 0.48, "active": 1.65, "recovery": 0.56, "dmg": 286,
+    "kbX": 780, "kbY": -420, "cost": 80, "cooldown": 5.2, "hits": 1, "interval": 0,
+    "hitY": -68, "tolerance": 88, "hitstop": 0.15, "guardDmg": 56, "heavy": true, "haki": 1, "duration": 0,
+    "vfx": { "preset": "continental_bell", "callout": false },
+    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 160, "f2": 48, "dur": 0.52, "vol": 0.14, "wave": "sawtooth" }] },
+    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 92, "f2": 28, "dur": 0.62, "vol": 0.18, "wave": "sawtooth" }, { "type": "noise", "freq": 1950, "dur": 0.25, "vol": 0.13, "q": 1.5 }] },
+    "cinematic": {
+      "style": "bell", "ticks": 90, "release": 50, "impact": 64, "return": 78,
+      "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 135, "f2": 44, "dur": 0.72, "vol": 0.13, "wave": "sawtooth" }] },
+      "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 880, "dur": 0.28, "vol": 0.13, "q": 1.4 }] }
+    }
+  },
+  "sounds": {
+    "dash": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 820, "dur": 0.16, "vol": 0.1, "q": 1.5 }] },
+    "charge": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 90, "dur": 0.22, "vol": 0.09, "wave": "sawtooth" }] },
+    "block": { "status": "synthesized_recipe", "recipe": [{ "f1": 540, "f2": 240, "dur": 0.14, "vol": 0.1, "wave": "triangle" }] },
+    "victory": { "status": "synthesized_recipe", "recipe": [{ "f1": 220, "f2": 440, "dur": 0.36, "vol": 0.09, "wave": "triangle" }] },
+    "ko": { "status": "synthesized_recipe", "recipe": [{ "f1": 120, "f2": 32, "dur": 0.55, "vol": 0.14, "wave": "sawtooth" }] },
+    "pulse": { "status": "synthesized_recipe", "recipe": [{ "f1": 320, "f2": 110, "dur": 0.16, "vol": 0.09, "wave": "sawtooth" }] },
+    "crackle": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1750, "dur": 0.22, "vol": 0.12, "q": 1.6 }] }
+  }
+}

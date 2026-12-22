@@ -51,6 +51,7 @@ function regression() {
     if (value) check(document.querySelector(".roster-empty").textContent.includes(value), "literal search");
   }
   click("#btn-start-match");
+  click("#btn-wait-start");
   const order = E.getWorld().arcadeOpponents.slice();
   check(order.length === 5 && new Set(order).size === 5, "ladder size");
   for (let i=0;i<5;i++) {
@@ -69,12 +70,14 @@ function regression() {
     advance();
     check(w.phase === "match_over", "result");
     click("#btn-result-next");
+    if(i<4)click("#btn-wait-start");
   }
   check(E.getWorld().arcadeIndex === 4 && E.getWorld().round === 1, "mirror rematch");
   click("#btn-pause");
   click("#btn-quit-menu");
   click('[data-mode="arcade"]');
   click("#btn-start-match");
+  click("#btn-wait-start");
   check(E.getWorld().arcadeIndex === 0, "fresh ladder");
   // Prime the animation clock after pause before measuring a full second.
   advance();
@@ -186,9 +189,11 @@ function regression() {
       check(a.state === (!move ? "idle" : i===3 ? "ult" : "special"), def.id + key);
       if (!move) continue;
       check(a.energy === 100-move.cost, "cost " + def.id + key);
-      advance(28,10);
+      advance(10,10);
+      if(move.type==="field")check(w.fields.some(z=>z.owner===a.slot && z.mode===move.fieldMode && z.life>0), "field "+def.id+key);
+      advance(18,10);
       check(Number.isFinite(b.hp + a.x + b.x + a.energy + b.energy), "finite " + def.id + key);
-      check(b.hp < b.maxHp, "contact " + def.id + key);
+      if(move.type!=="field"||move.fieldMode) check(b.hp < b.maxHp, "contact " + def.id + key);
       check(a.state !== "special" && a.state !== "ult", "recovery " + def.id + key);
     }
   }
@@ -229,6 +234,7 @@ async function live(browser) {
   const page = await pageFor(browser);
   await page.click('[data-mode="training"]');
   await page.click("#btn-start-match");
+  await page.click("#btn-wait-start");
   await page.waitForFunction(() => GameEngine.getWorld().phase === "fighting");
   await page.keyboard.down("d");
   await page.waitForFunction(() => GameEngine.getWorld().fighters[0].x > 825);
@@ -247,6 +253,7 @@ async function live(browser) {
   await page.click("#btn-quit-menu");
   await page.click('[data-mode="quick"]');
   await page.click("#btn-start-match");
+  await page.click("#btn-wait-start");
   await page.waitForFunction(() => GameEngine.getWorld().timer < 98);
   await page.keyboard.press("Escape");
   const timer = () => page.evaluate(() => GameEngine.getWorld().timer);
@@ -260,6 +267,7 @@ async function live(browser) {
   await page.click("#btn-quit-menu");
   await page.click('[data-mode="versus"]');
   await page.click("#btn-start-match");
+  await page.click("#btn-wait-start");
   await page.waitForFunction(() => GameEngine.getWorld().phase === "fighting");
   await page.keyboard.down("ArrowLeft");
   await page.waitForFunction(() => GameEngine.getWorld().fighters[1].x < 875);
@@ -277,6 +285,7 @@ async function mobile(browser) {
   const page = await pageFor(browser, {hasTouch:true, isMobile:true, deviceScaleFactor:3, viewport:{width:900,height:450}});
   await page.tap('[data-mode="training"]');
   await page.tap("#btn-start-match");
+  await page.tap("#btn-wait-start");
   await page.waitForFunction(() => GameEngine.getWorld().phase === "fighting");
   const dimensions = async () => page.evaluate(async () => {
     const draw = Renderer.renderWorld;

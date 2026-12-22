@@ -7,9 +7,9 @@
   window.CharacterRegistry.register({
   "schemaVersion": 2,
   "id": "kuro_gale",
-  "name": "KURO GALE",
-  "title": "Tempest Ronin",
-  "role": "Wind Blade Duelist",
+  "name": "RONIN",
+  "title": "The Wandering Blade",
+  "role": "The Wandering Blade",
   "summary": "Agile crescent swordsman wielding a jade storm blade, blink draw cuts, and a cyclone ultimate.",
   "tags": [
     "blade",
@@ -29,7 +29,7 @@
       "cyclone aura"
     ],
     "originalityTransformations": [
-      "100% original character name (KURO GALE), title (Tempest Ronin), and move names",
+      "100% original character name (RONIN), title (The Wandering Blade), and move names",
       "Distinct jade-cyan & amber palette with conical hat, split scarf, and cheek scar silhouette",
       "Custom 3-stage evolution (Base -> Gale Awakened -> Apex Cyclone) with wing blades and orbiting wind motes"
     ]
@@ -654,7 +654,7 @@
     "name": "Cyclone Severance",
     "type": "slash_storm",
     "cost": 80,
-    "cooldown": 5.0,
+    "cooldown": 5,
     "startup": 0.24,
     "duration": 0.68,
     "recovery": 0.3,

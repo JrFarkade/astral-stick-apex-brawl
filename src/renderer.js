@@ -18,12 +18,14 @@ window.Renderer = (() => {
     const bob = Math.sin(time * 14) * 3.5;
 
     // Default neutral combat stance
+    const hiroArmed = f.def && f.def.silhouette === "hiro" && (f.stage || 0) >= 1;
     let p = {
       hipX: 0, hipY: -48 + breathe * 0.4,
       shoulderX: 6, shoulderY: -86 + breathe,
       headX: 10, headY: -108 + breathe,
       lElbowX: -12, lElbowY: -72, lHandX: 10, lHandY: -66 + breathe * 0.6,
-      rElbowX: 20, rElbowY: -70, rHandX: 34, rHandY: -78 + breathe * 0.4,
+      rElbowX: hiroArmed ? 22 : 20, rElbowY: hiroArmed ? -68 : -70,
+      rHandX: hiroArmed ? 38 : 34, rHandY: hiroArmed ? -72 + breathe * 0.4 : -78 + breathe * 0.4,
       lKneeX: -14, lKneeY: -24, lFootX: -20, lFootY: 0,
       rKneeX: 14, rKneeY: -24, rFootX: 18, rFootY: 0,
       smear: null,
@@ -77,13 +79,48 @@ window.Renderer = (() => {
     } else if (state === "attack") {
       const move = f.activeMove;
       const poseKey = move && move.pose ? move.pose : null;
-      const step = poseKey === "slash_h" ? 0
-        : poseKey === "slash_up" || poseKey === "slash_arc" ? 1
-        : poseKey === "finisher_kick" || poseKey === "heavy_slash" ? 2
-        : (move && move.heavy ? 2 : (f.comboStep % 3));
+      const step = hiroArmed
+        ? (f.comboStep % 3)
+        : (poseKey === "slash_h" ? 0
+          : poseKey === "slash_up" || poseKey === "slash_arc" ? 1
+          : poseKey === "finisher_kick" || poseKey === "heavy_slash" ? 2
+          : (move && move.heavy ? 2 : (f.comboStep % 3)));
       const progress = move ? clamp(t / (move.startup + move.active + move.recovery), 0, 1) : 0.4;
       const strike = move && t >= move.startup && t <= move.startup + move.active + 0.05;
-      if (poseKey === "heavy_slash") {
+      if (hiroArmed) {
+        // HIRO sword-based combat choreography (only active in Awakened/Apex when sword is equipped)
+        const apexBoost = (f.stage || 0) >= 2;
+        if (step === 0) {
+          // Crisp forward horizontal blade draw
+          p.shoulderX = strike ? 26 : -6; p.shoulderY = -84;
+          p.headX = strike ? 30 : -2; p.headY = -106;
+          p.lElbowX = -16; p.lElbowY = -70; p.lHandX = -24; p.lHandY = -58;
+          p.rElbowX = strike ? 50 : -12; p.rElbowY = strike ? -78 : -72;
+          p.rHandX = strike ? 82 : -18; p.rHandY = strike ? -74 : -64;
+          p.lFootX = -26; p.rFootX = 28;
+          if (strike) p.smear = { type: "slash", x1: 10, y1: -80, x2: apexBoost ? 142 : 118, y2: -74, r: 42 };
+        } else if (step === 1) {
+          // Sweeping upward golden arc cut
+          p.shoulderX = strike ? 22 : 0; p.shoulderY = -82;
+          p.headX = strike ? 26 : 4; p.headY = -104;
+          p.lElbowX = -16; p.lElbowY = -72; p.lHandX = -22; p.lHandY = -56;
+          p.rElbowX = strike ? 46 : 6; p.rElbowY = strike ? -96 : -54;
+          p.rHandX = strike ? 72 : 20; p.rHandY = strike ? -122 : -44;
+          p.lFootX = -24; p.rFootX = 30;
+          if (strike) p.smear = { type: "arc", cx: 28, cy: -74, r: apexBoost ? 92 : 76, a1: -1.75, a2: 0.6, heavy: apexBoost };
+        } else {
+          // Heavy leaping/diagonal golden cleave finisher
+          p.shoulderX = strike ? 28 : -10; p.shoulderY = -82;
+          p.headX = strike ? 32 : -12; p.headY = -104;
+          p.lElbowX = -22; p.lElbowY = -74; p.lHandX = -34; p.lHandY = -58;
+          p.rElbowX = strike ? 52 : -14; p.rElbowY = strike ? -72 : -112;
+          p.rHandX = strike ? 86 : -26; p.rHandY = strike ? -48 : -128;
+          p.lFootX = -30; p.rFootX = 34;
+          if (strike || (progress > 0.3 && progress < 0.78)) {
+            p.smear = { type: "arc", cx: 26, cy: -72, r: apexBoost ? 108 : 90, a1: -1.5, a2: 0.8, heavy: true };
+          }
+        }
+      } else if (poseKey === "heavy_slash") {
         // Dramatic diagonal finisher cut
         p.shoulderX = strike ? 28 : -8; p.shoulderY = -82;
         p.headX = strike ? 32 : -10; p.headY = -104;
@@ -238,7 +275,92 @@ window.Renderer = (() => {
     ctx.save();
     ctx.scale(scale, scale);
 
-    if (f.def.silhouette === "solar") {
+    if (f.def.silhouette === "crimson_knight") {
+      // IGNIS — Crimson Shadow Knight (deep crimson cloak, sweeping plume, dark knight pauldrons & tassets)
+      const vxDrag = clamp(Math.abs(f.vx || 0) * 0.04, 0, 22);
+      const vyLift = clamp((f.vy || 0) * -0.025, -14, 16);
+      const cloakLen = stage >= 2 ? 78 : stage >= 1 ? 68 : 56;
+      // Billowing dark crimson shadow cloak
+      ctx.fillStyle = stage >= 2 ? "#4a0814" : "#22070d";
+      ctx.strokeStyle = stage >= 1 ? col.secondary : col.outline;
+      ctx.lineWidth = stage >= 2 ? 2.2 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pose.shoulderX + 2, pose.shoulderY - 6);
+      ctx.quadraticCurveTo(pose.shoulderX - 24 - vxDrag * 0.5, pose.hipY - 4 + vyLift * 0.4 + wave * 0.3, pose.hipX - cloakLen - vxDrag, pose.hipY + 26 + vyLift + wave);
+      ctx.lineTo(pose.hipX - cloakLen * 0.72 - vxDrag * 0.7, pose.hipY + 12 + vyLift * 0.6 + wave * 0.4);
+      ctx.lineTo(pose.hipX - cloakLen * 0.52 - vxDrag * 0.4, pose.hipY + 34 + vyLift + wave * 0.75);
+      ctx.lineTo(pose.hipX - 22, pose.hipY + 20 + wave * 0.35);
+      ctx.lineTo(pose.shoulderX - 6, pose.shoulderY + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sweeping crimson knight helmet plume
+      const plumeLen = stage >= 2 ? 62 : stage >= 1 ? 52 : 42;
+      ctx.fillStyle = stage >= 2 ? "#ff2a4b" : col.primary;
+      ctx.strokeStyle = col.secondary;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(pose.headX - 2, pose.headY - 12);
+      ctx.quadraticCurveTo(pose.headX - 20 - vxDrag * 0.3, pose.headY - 36 + wave * 0.3, pose.headX - plumeLen - vxDrag * 0.5, pose.headY - 16 + wave * 0.9);
+      ctx.quadraticCurveTo(pose.headX - 22, pose.headY - 18 + wave * 0.4, pose.headX - 10, pose.headY - 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Awakened/Apex crimson knight halo arc behind helm
+      if (stage >= 1) {
+        ctx.save();
+        ctx.strokeStyle = stage >= 2 ? "#ffd1d9" : col.secondary;
+        ctx.shadowColor = col.eye;
+        ctx.shadowBlur = stage >= 2 ? 18 : 12;
+        ctx.lineWidth = stage >= 2 ? 3.5 : 2.5;
+        ctx.beginPath();
+        ctx.arc(pose.headX - 2, pose.headY - 2, stage >= 2 ? 28 : 23, Math.PI * 0.65, Math.PI * 1.95);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Subtle dark knight pauldrons behind shoulder line
+      ctx.fillStyle = "#1b0b10";
+      ctx.strokeStyle = col.outline;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pose.shoulderX - 18, pose.shoulderY + 6);
+      ctx.lineTo(pose.shoulderX - 10, pose.shoulderY - 10);
+      ctx.lineTo(pose.shoulderX + 6, pose.shoulderY - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (f.def.silhouette === "hiro") {
+      // HIRO — Red cape ONLY appears in Awakened (stage 1) & Apex (stage 2)! Never in Base (stage 0).
+      if (stage >= 1) {
+        const vxDrag = clamp(Math.abs(f.vx || 0) * 0.055, 0, 32);
+        const vyLift = clamp((f.vy || 0) * -0.032, -16, 20);
+        const atkBoost = f.state === "attack" || f.state === "special" || f.state === "ult" ? 16 : 0;
+        const capeLen = (stage >= 2 ? 78 : 62) + vxDrag + atkBoost;
+        const capeDrop = (stage >= 2 ? 38 : 30) + vyLift;
+        const capeWave = Math.sin(time * (stage >= 2 ? 15 : 11) + f.slot) * (stage >= 2 ? 12 : 8);
+        ctx.save();
+        ctx.fillStyle = stage >= 2 ? "#b91c1c" : "#dc2626";
+        ctx.strokeStyle = stage >= 2 ? "#ffe66d" : "#ff8a8a";
+        ctx.lineWidth = stage >= 2 ? 2.4 : 1.4;
+        if (stage >= 2) {
+          ctx.shadowColor = "#ffe66d";
+          ctx.shadowBlur = 10;
+        }
+        ctx.beginPath();
+        ctx.moveTo(pose.shoulderX + 2, pose.shoulderY - 4);
+        ctx.quadraticCurveTo(pose.shoulderX - 24 - vxDrag * 0.4, pose.hipY - 4 + vyLift * 0.35 + capeWave * 0.35, pose.hipX - capeLen, pose.hipY + capeDrop + capeWave);
+        ctx.lineTo(pose.hipX - capeLen * 0.72, pose.hipY + capeDrop * 0.52 + capeWave * 0.5);
+        ctx.lineTo(pose.hipX - capeLen * 0.45, pose.hipY + capeDrop * 0.92 + capeWave * 0.8);
+        ctx.lineTo(pose.hipX - 18, pose.hipY + 18 + capeWave * 0.3);
+        ctx.lineTo(pose.shoulderX - 6, pose.shoulderY + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (f.def.silhouette === "solar") {
       // Solar flame crown spikes
       ctx.fillStyle = f.overdrive ? "#fff3b0" : col.primary;
       ctx.beginPath();
@@ -261,47 +383,61 @@ window.Renderer = (() => {
       ctx.quadraticCurveTo(pose.hipX - 26, pose.hipY + 8 + wave * 0.4, pose.hipX - 44, pose.hipY + 20 + wave);
       ctx.stroke();
     } else if (f.def.silhouette === "storm") {
-      // Twin lightning antennae
+      // Refined twin lightning-bolt head crest & shoulder arc ribbon (VOLT)
+      ctx.save();
       ctx.strokeStyle = f.overdrive ? "#ffffff" : col.primary;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(pose.headX - 6, pose.headY - 10);
-      ctx.lineTo(pose.headX - 22, pose.headY - 24);
-      ctx.lineTo(pose.headX - 14, pose.headY - 28);
-      ctx.lineTo(pose.headX - 30, pose.headY - 40 + wave * 0.3);
-      ctx.stroke();
-
-      ctx.strokeStyle = col.secondary;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(pose.shoulderX - 6, pose.shoulderY);
-      ctx.quadraticCurveTo(pose.shoulderX - 24, pose.shoulderY + 18, pose.shoulderX - 40, pose.shoulderY + 12 + wave);
-      ctx.stroke();
-    } else if (f.def.silhouette === "titan") {
-      // Armored shoulder pauldrons & horns
-      ctx.fillStyle = col.primary;
-      ctx.strokeStyle = "#201028";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(pose.shoulderX - 8, pose.shoulderY + 2, 13, Math.PI * 0.7, Math.PI * 2.1);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(pose.shoulderX + 10, pose.shoulderY + 2, 12, Math.PI * 0.9, Math.PI * 2.2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Horn crest
-      ctx.fillStyle = col.secondary;
+      ctx.shadowColor = col.primary;
+      ctx.shadowBlur = stage >= 1 ? 14 : 6;
+      ctx.lineWidth = stage >= 2 ? 5 : 4;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(pose.headX - 4, pose.headY - 10);
-      ctx.lineTo(pose.headX - 14, pose.headY - 28);
+      ctx.lineTo(pose.headX - 22, pose.headY - 22);
+      ctx.lineTo(pose.headX - 12, pose.headY - 27);
+      ctx.lineTo(pose.headX - 32, pose.headY - 42 + wave * 0.3);
+      ctx.stroke();
+      // Secondary smaller fork
+      ctx.strokeStyle = col.secondary;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(pose.headX + 2, pose.headY - 11);
+      ctx.lineTo(pose.headX - 8, pose.headY - 25);
+      ctx.lineTo(pose.headX - 2, pose.headY - 34 - wave * 0.25);
+      ctx.stroke();
+      // Trailing electric ribbon from shoulder
+      ctx.beginPath();
+      ctx.moveTo(pose.shoulderX - 6, pose.shoulderY);
+      ctx.quadraticCurveTo(pose.shoulderX - 26, pose.shoulderY + 18, pose.shoulderX - 46, pose.shoulderY + 10 + wave);
+      ctx.stroke();
+      ctx.restore();
+    } else if (f.def.silhouette === "titan") {
+      // Refined heavy obsidian-violet pauldrons & swept horn crest (TITAN)
+      ctx.fillStyle = col.primary;
+      ctx.strokeStyle = stage >= 1 ? col.secondary : "#201028";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(pose.shoulderX - 10, pose.shoulderY + 3, 15, Math.PI * 0.65, Math.PI * 2.1);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(pose.shoulderX + 12, pose.shoulderY + 3, 14, Math.PI * 0.85, Math.PI * 2.2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Sharp swept horn crest
+      ctx.fillStyle = col.secondary;
+      ctx.beginPath();
+      ctx.moveTo(pose.headX - 5, pose.headY - 10);
+      ctx.lineTo(pose.headX - 18, pose.headY - 32);
+      ctx.lineTo(pose.headX - 8, pose.headY - 18);
       ctx.lineTo(pose.headX + 4, pose.headY - 14);
       ctx.closePath();
       ctx.fill();
       ctx.beginPath();
       ctx.moveTo(pose.headX + 6, pose.headY - 10);
-      ctx.lineTo(pose.headX + 18, pose.headY - 26);
+      ctx.lineTo(pose.headX + 22, pose.headY - 30);
+      ctx.lineTo(pose.headX + 14, pose.headY - 14);
       ctx.lineTo(pose.headX + 12, pose.headY - 8);
       ctx.closePath();
       ctx.fill();
@@ -381,6 +517,7 @@ window.Renderer = (() => {
       ctx.globalAlpha = options.alpha ?? 0.35;
     }
 
+    if (!isAfterimage && window.FighterPolish) FighterPolish.draw(ctx, f, pose, time, scale);
     if (f.def.rig && window.FighterRigs.draw(ctx, f, pose, time, scale)) {
       ctx.restore();
       return;
@@ -414,20 +551,210 @@ window.Renderer = (() => {
     drawLimb(ctx, px("shoulderX"), px("shoulderY"), px("rElbowX"), px("rElbowY"), limbW * 0.92, bodyColor, outlineColor);
     drawLimb(ctx, px("rElbowX"), px("rElbowY"), px("rHandX"), px("rHandY"), limbW * 0.88, bodyColor, outlineColor);
 
-    // Head
+    // Head (HIRO uses a clean white circular head with dark/golden-trimmed outline)
+    const isHiro = f.def.silhouette === "hiro";
     ctx.beginPath();
     ctx.arc(px("headX"), px("headY"), headR, 0, Math.PI * 2);
     if (outlineColor) {
       ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = isHiro ? 3 : 4;
       ctx.stroke();
     }
-    ctx.fillStyle = bodyColor;
+    ctx.fillStyle = isAfterimage ? col.primary : (f.flashTimer > 0 ? "#ffffff" : (isHiro ? "#f8fafc" : bodyColor));
     ctx.fill();
 
-    // Glowing fighter eyes
+    // Foreground bespoke silhouette details (helmet, visor, expressive face, chest core, evolving sword)
+    if (!isAfterimage) {
+      const sil = f.def.silhouette;
+      if (sil === "crimson_knight") {
+        // Dark angular shadow-knight helmet & chin guard + chest chevron & waist tassets
+        ctx.save();
+        ctx.fillStyle = "#1a080d";
+        ctx.strokeStyle = col.outline;
+        ctx.lineWidth = 2;
+        // Helm crown & jaw plate
+        ctx.beginPath();
+        ctx.moveTo(px("headX") - headR * 0.9, px("headY") - headR * 0.25);
+        ctx.lineTo(px("headX") - headR * 0.2, px("headY") - headR * 1.45);
+        ctx.lineTo(px("headX") + headR * 0.95, px("headY") - headR * 0.5);
+        ctx.lineTo(px("headX") + headR * 1.1, px("headY") + headR * 0.25);
+        ctx.lineTo(px("headX") + headR * 0.2, px("headY") + headR * 0.95);
+        ctx.lineTo(px("headX") - headR * 0.85, px("headY") + headR * 0.65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Apex twin knight crown horns
+        if (stage >= 2) {
+          ctx.fillStyle = col.secondary;
+          ctx.beginPath();
+          ctx.moveTo(px("headX") - 4 * scale, px("headY") - headR * 0.95);
+          ctx.lineTo(px("headX") - 16 * scale, px("headY") - headR * 2.35);
+          ctx.lineTo(px("headX") + 4 * scale, px("headY") - headR * 1.15);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(px("headX") + 5 * scale, px("headY") - headR * 0.9);
+          ctx.lineTo(px("headX") + 18 * scale, px("headY") - headR * 2.15);
+          ctx.lineTo(px("headX") + 12 * scale, px("headY") - headR * 0.7);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Subtle glowing chest chevron plate
+        ctx.strokeStyle = stage >= 1 ? col.secondary : col.primary;
+        ctx.lineWidth = 2.6 * scale;
+        ctx.beginPath();
+        ctx.moveTo(px("shoulderX") - 7 * scale, px("shoulderY") + 4 * scale);
+        ctx.lineTo(px("shoulderX") + 1 * scale, px("shoulderY") + 14 * scale);
+        ctx.lineTo(px("shoulderX") + 8 * scale, px("shoulderY") + 4 * scale);
+        ctx.stroke();
+        // Waist armor tasset plates
+        ctx.fillStyle = "#1b070c";
+        ctx.strokeStyle = col.outline;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(px("hipX") - 11 * scale, px("hipY") - 4 * scale);
+        ctx.lineTo(px("hipX") + 10 * scale, px("hipY") - 4 * scale);
+        ctx.lineTo(px("hipX") + 14 * scale, px("hipY") + 14 * scale);
+        ctx.lineTo(px("hipX") - 15 * scale, px("hipY") + 14 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (sil === "titan") {
+        // Subtle glowing violet core plate & armored gauntlet cuffs
+        ctx.save();
+        ctx.fillStyle = stage >= 1 ? col.secondary : col.primary;
+        ctx.shadowColor = col.primary;
+        ctx.shadowBlur = stage >= 1 ? 14 : 6;
+        ctx.beginPath();
+        ctx.moveTo(px("shoulderX") + 2 * scale, px("shoulderY") + 5 * scale);
+        ctx.lineTo(px("shoulderX") + 8 * scale, px("shoulderY") + 12 * scale);
+        ctx.lineTo(px("shoulderX") + 2 * scale, px("shoulderY") + 19 * scale);
+        ctx.lineTo(px("shoulderX") - 4 * scale, px("shoulderY") + 12 * scale);
+        ctx.closePath();
+        ctx.fill();
+        // Armored forearm gauntlets
+        ctx.strokeStyle = col.secondary;
+        ctx.lineWidth = 3.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(px("rElbowX"), px("rElbowY"));
+        ctx.lineTo(px("rHandX"), px("rHandY"));
+        ctx.stroke();
+        ctx.restore();
+      } else if (sil === "storm") {
+        // Subtle cyan forearm spark band
+        ctx.save();
+        ctx.strokeStyle = col.secondary;
+        ctx.shadowColor = col.primary;
+        ctx.shadowBlur = stage >= 1 ? 12 : 5;
+        ctx.lineWidth = 2.6 * scale;
+        ctx.beginPath();
+        ctx.arc(px("rHandX"), px("rHandY"), 5 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (sil === "hiro" && stage >= 1) {
+        // HIRO glowing golden energy sword — rigidly anchored to right hand ONLY in Awakened (1) & Apex (2)!
+        const apex = stage >= 2;
+        const swordLen = (apex ? 88 : 68) * scale;
+        let ang = -0.58;
+        if (f.state === "attack") {
+          const st = f.comboStep % 3;
+          ang = st === 0 ? 0.08 : st === 1 ? -1.05 : 0.42;
+        } else if (f.state === "run") {
+          ang = 2.45;
+        } else if (f.state === "dash") {
+          ang = 2.85;
+        } else if (f.state === "block") {
+          ang = -1.35;
+        } else if (f.state === "special" || f.state === "ult") {
+          ang = -0.08;
+        } else if (f.state === "victory") {
+          ang = -1.2;
+        }
+        ctx.save();
+        ctx.translate(px("rHandX"), px("rHandY"));
+        ctx.rotate(ang);
+        // Hilt
+        ctx.strokeStyle = "#1c1917";
+        ctx.lineWidth = 4.5 * scale;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-14 * scale, 0);
+        ctx.lineTo(2 * scale, 0);
+        ctx.stroke();
+        // Crimson & gold crossguard
+        ctx.strokeStyle = apex ? "#ffe66d" : "#dc2626";
+        ctx.lineWidth = 3.8 * scale;
+        ctx.beginPath();
+        ctx.moveTo(2 * scale, -(apex ? 11 : 8) * scale);
+        ctx.lineTo(2 * scale, (apex ? 11 : 8) * scale);
+        ctx.stroke();
+        // Outer golden energy blade glow
+        ctx.strokeStyle = "#f5c518";
+        ctx.shadowColor = apex ? "#ffffff" : "#ffe66d";
+        ctx.shadowBlur = apex ? 24 : 16;
+        ctx.lineWidth = (apex ? 10 : 7) * scale;
+        ctx.globalAlpha = apex ? 0.65 : 0.48;
+        ctx.beginPath();
+        ctx.moveTo(4 * scale, 0);
+        ctx.lineTo(swordLen, 0);
+        ctx.stroke();
+        // Core white-gold blade
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = apex ? "#ffffff" : "#fff7cc";
+        ctx.strokeStyle = "#f5c518";
+        ctx.lineWidth = 1.6 * scale;
+        ctx.beginPath();
+        ctx.moveTo(4 * scale, -(apex ? 5.2 : 3.8) * scale);
+        ctx.lineTo(swordLen - 10 * scale, -(apex ? 4.2 : 2.8) * scale);
+        ctx.lineTo(swordLen + 8 * scale, 0);
+        ctx.lineTo(swordLen - 10 * scale, (apex ? 4.2 : 2.8) * scale);
+        ctx.lineTo(4 * scale, (apex ? 5.2 : 3.8) * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Glowing fighter eyes (or clean minimal expressive face for HIRO)
     if (!isAfterimage && f.state !== "ko") {
-      if (window.CharacterParts && window.CharacterParts.drawEyes) {
+      if (isHiro) {
+        ctx.save();
+        const hx = px("headX"), hy = px("headY");
+        const eyeCol = stage >= 2 ? "#d97706" : "#141418";
+        if (stage >= 2) {
+          ctx.shadowColor = "#ffe66d";
+          ctx.shadowBlur = 8;
+        }
+        ctx.fillStyle = eyeCol;
+        ctx.beginPath();
+        ctx.ellipse(hx + 2 * scale, hy - 1 * scale, 1.9 * scale, 2.5 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(hx + 8 * scale, hy - 1 * scale, 1.9 * scale, 2.5 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Expressive determined brow line (sharper when Awakened/Apex or attacking)
+        ctx.strokeStyle = eyeCol;
+        ctx.lineWidth = 1.8 * scale;
+        ctx.lineCap = "round";
+        const angry = stage >= 1 || f.state === "attack" || f.state === "special" || f.state === "ult";
+        ctx.beginPath();
+        ctx.moveTo(hx - 1 * scale, hy - (angry ? 6.5 : 5.5) * scale);
+        ctx.lineTo(hx + 4 * scale, hy - (angry ? 4.2 : 5.2) * scale);
+        ctx.moveTo(hx + 6 * scale, hy - (angry ? 4.2 : 5.2) * scale);
+        ctx.lineTo(hx + 10.5 * scale, hy - (angry ? 6.5 : 5.5) * scale);
+        ctx.stroke();
+        // Confident smirk / grit line
+        ctx.lineWidth = 1.5 * scale;
+        ctx.beginPath();
+        if (f.state === "hitstun" || f.state === "guardbreak") {
+          ctx.arc(hx + 5 * scale, hy + 6.5 * scale, 2.5 * scale, Math.PI, 0);
+        } else {
+          ctx.moveTo(hx + 2 * scale, hy + 5 * scale);
+          ctx.quadraticCurveTo(hx + 5.5 * scale, hy + (f.state === "victory" ? 7.8 : 6.2) * scale, hx + 8.5 * scale, hy + 4.4 * scale);
+        }
+        ctx.stroke();
+        ctx.restore();
+      } else if (window.CharacterParts && window.CharacterParts.drawEyes) {
         const eyeStyle = (f.def.appearance && f.def.appearance.eyeStyle) || "sharp";
         window.CharacterParts.drawEyes(ctx, eyeStyle, px("headX"), px("headY"), scale, col, f.overdrive || stage > 0);
       }
@@ -521,88 +848,138 @@ window.Renderer = (() => {
     ctx.restore();
   }
 
-  function drawArena(ctx, arena, time) {
+  function drawArena(ctx, arena, time, camX = 640) {
+    const px = (camX - 640);
     // Sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
     sky.addColorStop(0, arena.skyTop);
     sky.addColorStop(0.55, arena.skyMid);
     sky.addColorStop(1, arena.skyBot);
     ctx.fillStyle = sky;
-    ctx.fillRect(-200, -200, WORLD_WIDTH + 400, GROUND_Y + 260);
+    ctx.fillRect(-260, -240, WORLD_WIDTH + 520, GROUND_Y + 300);
 
-    // Sun / Core / Celestial disc
+    // Sun / Core / Celestial disc & living parallax landmarks
     ctx.save();
     if (arena.id === "spire") {
-      const sunGrad = ctx.createRadialGradient(640, 270, 24, 640, 270, 260);
-      sunGrad.addColorStop(0, "#fff8d6");
+      ctx.save(); ctx.translate(-px * 0.12, 0);
+      const sunGrad = ctx.createRadialGradient(640, 265, 24, 640, 265, 275);
+      sunGrad.addColorStop(0, "#fffbe0");
       sunGrad.addColorStop(0.28, arena.sunColor);
-      sunGrad.addColorStop(0.5, "rgba(255, 130, 60, 0.25)");
+      sunGrad.addColorStop(0.55, "rgba(255, 130, 60, 0.28)");
       sunGrad.addColorStop(1, "rgba(255, 120, 40, 0)");
       ctx.fillStyle = sunGrad;
-      ctx.beginPath();
-      ctx.arc(640, 270, 260, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(640, 265, 275, 0, Math.PI * 2); ctx.fill();
 
-      // Sun eclipse ring detail
-      ctx.strokeStyle = "rgba(255, 224, 153, 0.24)";
+      // Rotating celestial eclipse rings
+      ctx.strokeStyle = "rgba(255, 224, 153, 0.28)";
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(640, 270, 148 + Math.sin(time * 0.9) * 4, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(640, 265, 148 + Math.sin(time * 0.9) * 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 178, 102, 0.22)";
+      ctx.beginPath(); ctx.ellipse(640, 265, 195, 58, -0.18 + Math.sin(time * 0.3) * 0.04, 0, Math.PI * 2); ctx.stroke();
 
-      // Sculpted craggy monolith spires with warm sunlit rim highlights
+      // Backlit drifting desert cloud bands
+      for (let i = 0; i < 4; i++) {
+        const cx = ((time * (10 + i * 3) + i * 380) % 1620) - 180;
+        const cy = 140 + i * 54;
+        ctx.fillStyle = i % 2 ? "rgba(255, 180, 118, 0.12)" : "rgba(74, 24, 48, 0.35)";
+        ctx.beginPath(); ctx.ellipse(cx, cy, 135 + i * 18, 14 + (i % 2) * 8, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Distant soaring birds across the sun
+      ctx.strokeStyle = "rgba(42, 16, 30, 0.65)"; ctx.lineWidth = 1.8;
+      for (let i = 0; i < 5; i++) {
+        const bx = ((time * 28 + i * 240) % 1480) - 100;
+        const by = 185 + Math.sin(time * 2.2 + i * 1.4) * 14 + (i % 3) * 28;
+        const flap = Math.sin(time * 7 + i * 2) * 4;
+        ctx.beginPath(); ctx.moveTo(bx - 8, by + flap); ctx.quadraticCurveTo(bx - 3, by - 4, bx, by); ctx.quadraticCurveTo(bx + 3, by - 4, bx + 8, by + flap); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Mid parallax craggy monolith spires, arches & wind-whipped war banners
+      ctx.save(); ctx.translate(-px * 0.3, 0);
       const spires = [
-        { x: 145, top: 245, w: 96, lean: -14 },
-        { x: 375, top: 350, w: 112, lean: 10 },
-        { x: 910, top: 325, w: 108, lean: -12 },
-        { x: 1120, top: 220, w: 104, lean: 16 },
+        { x: 140, top: 240, w: 98, lean: -14 },
+        { x: 380, top: 345, w: 112, lean: 10 },
+        { x: 905, top: 320, w: 108, lean: -12 },
+        { x: 1125, top: 215, w: 106, lean: 16 },
       ];
       for (const s of spires) {
-        ctx.fillStyle = "rgba(32, 14, 34, 0.78)";
+        ctx.fillStyle = "rgba(32, 14, 34, 0.84)";
         ctx.beginPath();
-        ctx.moveTo(s.x - s.w * 0.55, GROUND_Y);
+        ctx.moveTo(s.x - s.w * 0.56, GROUND_Y);
         ctx.lineTo(s.x - s.w * 0.34 + s.lean, s.top + 38);
         ctx.lineTo(s.x + s.lean * 0.6, s.top);
         ctx.lineTo(s.x + s.w * 0.36 + s.lean * 0.4, s.top + 46);
         ctx.lineTo(s.x + s.w * 0.6, GROUND_Y);
-        ctx.closePath();
-        ctx.fill();
+        ctx.closePath(); ctx.fill();
 
-        // Warm rim glow facing center sun
         const rimSide = s.x < 640 ? 1 : -1;
-        ctx.strokeStyle = "rgba(255, 168, 92, 0.34)";
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(255, 178, 102, 0.38)"; ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.moveTo(s.x + s.lean * 0.6, s.top);
         ctx.lineTo(s.x + rimSide * (s.w * 0.36) + s.lean * 0.4, s.top + 46);
         ctx.lineTo(s.x + rimSide * (s.w * 0.58), GROUND_Y);
         ctx.stroke();
       }
+      // Ancient fluttering crimson banners on poles
+      for (const pxBanner of [268, 1018]) {
+        const wave = Math.sin(time * 4.5 + pxBanner) * 14;
+        ctx.strokeStyle = "#2b1620"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(pxBanner, GROUND_Y); ctx.lineTo(pxBanner, 368); ctx.stroke();
+        ctx.fillStyle = "#8f2233";
+        ctx.beginPath();
+        ctx.moveTo(pxBanner, 372);
+        ctx.quadraticCurveTo(pxBanner + 26, 384 + wave * 0.5, pxBanner + 48, 378 + wave);
+        ctx.lineTo(pxBanner + 36, 396 + wave * 0.8);
+        ctx.lineTo(pxBanner + 46, 412 + wave);
+        ctx.quadraticCurveTo(pxBanner + 22, 408 + wave * 0.4, pxBanner, 416);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      ctx.restore();
 
-      // Layered distant ridges + horizon mist
-      ctx.fillStyle = "rgba(20, 9, 24, 0.88)";
+      // Layered distant ridges + warm dust mist
+      ctx.fillStyle = "rgba(20, 9, 24, 0.9)";
       ctx.beginPath();
-      ctx.moveTo(-120, GROUND_Y);
+      ctx.moveTo(-160, GROUND_Y);
       ctx.lineTo(140, 480); ctx.lineTo(310, 520); ctx.lineTo(480, 465);
       ctx.lineTo(640, 435); ctx.lineTo(800, 470); ctx.lineTo(960, 515);
-      ctx.lineTo(1140, 460); ctx.lineTo(WORLD_WIDTH + 120, GROUND_Y);
-      ctx.closePath();
-      ctx.fill();
+      ctx.lineTo(1140, 460); ctx.lineTo(WORLD_WIDTH + 160, GROUND_Y);
+      ctx.closePath(); ctx.fill();
 
-      const mist = ctx.createLinearGradient(0, GROUND_Y - 120, 0, GROUND_Y);
+      const mist = ctx.createLinearGradient(0, GROUND_Y - 125, 0, GROUND_Y);
       mist.addColorStop(0, "rgba(255, 138, 61, 0)");
-      mist.addColorStop(1, "rgba(255, 138, 61, 0.22)");
-      ctx.fillStyle = mist;
-      ctx.fillRect(-120, GROUND_Y - 120, WORLD_WIDTH + 240, 120);
+      mist.addColorStop(1, "rgba(255, 138, 61, 0.24)");
+      ctx.fillStyle = mist; ctx.fillRect(-160, GROUND_Y - 125, WORLD_WIDTH + 320, 125);
     } else if (arena.id === "foundry") {
-      // Cyber skyline
-      const glow = ctx.createRadialGradient(640, 340, 20, 640, 340, 440);
-      glow.addColorStop(0, "rgba(0, 217, 255, 0.28)");
+      // Sweeping searchlights through night mist
+      ctx.save(); ctx.translate(-px * 0.14, 0);
+      const glow = ctx.createRadialGradient(640, 340, 20, 640, 340, 460);
+      glow.addColorStop(0, "rgba(0, 217, 255, 0.3)");
       glow.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, WORLD_WIDTH, GROUND_Y);
+      ctx.fillStyle = glow; ctx.fillRect(-100, 0, WORLD_WIDTH + 200, GROUND_Y);
 
-      ctx.fillStyle = "rgba(6, 14, 28, 0.92)";
+      for (let i = 0; i < 2; i++) {
+        const bx = i === 0 ? 220 : 1060;
+        const ang = (i === 0 ? 0.38 : -0.38) + Math.sin(time * 0.7 + i * 2) * 0.22;
+        ctx.save(); ctx.translate(bx, GROUND_Y - 40); ctx.rotate(ang);
+        ctx.fillStyle = "rgba(125, 211, 252, 0.08)";
+        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-90, -560); ctx.lineTo(90, -560); ctx.lineTo(10, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Far misty towers
+      ctx.save(); ctx.translate(-px * 0.2, 0);
+      ctx.fillStyle = "rgba(9, 20, 38, 0.75)";
+      for (const [bx, by, bw] of [[80, 270, 90], [320, 220, 100], [580, 290, 110], [890, 210, 96], [1160, 260, 105]]) {
+        ctx.fillRect(bx, by, bw, GROUND_Y - by);
+      }
+      ctx.restore();
+
+      // Foreground neon skyscrapers
+      ctx.save(); ctx.translate(-px * 0.34, 0);
+      ctx.fillStyle = "rgba(6, 14, 28, 0.94)";
       const buildings = [
         [20, 300, 110], [150, 210, 86], [260, 340, 120], [420, 260, 74],
         [520, 380, 130], [700, 250, 90], [820, 310, 110], [960, 190, 95], [1080, 290, 140],
@@ -613,53 +990,157 @@ window.Renderer = (() => {
         for (let wy = by + 22; wy < GROUND_Y - 30; wy += 28) {
           ctx.fillRect(bx + 12, wy, bw - 24, 4);
         }
-        // Rooftop beacon
+        // Blinking rooftop antenna beacon
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(bx + bw * 0.5 - 1, by - 22, 2, 22);
         ctx.fillStyle = Math.sin(time * 4 + bx) > 0 ? "#ff476e" : "#38d6ff";
-        ctx.fillRect(bx + bw * 0.5 - 3, by - 14, 6, 6);
-        ctx.fillStyle = "rgba(6, 14, 28, 0.92)";
+        ctx.beginPath(); ctx.arc(bx + bw * 0.5, by - 22, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(6, 14, 28, 0.94)";
       }
-      // Elevated sky-bridge gantry
-      ctx.fillStyle = "rgba(10, 28, 52, 0.85)";
-      ctx.fillRect(0, 390, WORLD_WIDTH, 10);
-      ctx.strokeStyle = "rgba(0, 217, 255, 0.45)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 400); ctx.lineTo(WORLD_WIDTH, 400);
-      ctx.stroke();
+
+      // Elevated sky-bridge gantry + zipping monorail streak!
+      ctx.fillStyle = "rgba(10, 28, 52, 0.9)"; ctx.fillRect(-120, 390, WORLD_WIDTH + 240, 12);
+      ctx.strokeStyle = "rgba(0, 217, 255, 0.55)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-120, 402); ctx.lineTo(WORLD_WIDTH + 120, 402); ctx.stroke();
+      const trainX = ((time * 260) % 1800) - 260;
+      ctx.fillStyle = "#e0f7ff"; ctx.fillRect(trainX, 381, 130, 8);
+      ctx.fillStyle = "rgba(56, 214, 255, 0.4)"; ctx.fillRect(trainX - 80, 383, 80, 4);
+
+      // Rising steam plumes on left & right vents
+      for (const vx of [110, 1170]) {
+        for (let k = 0; k < 3; k++) {
+          const p = (time * 0.6 + k / 3) % 1;
+          ctx.fillStyle = `rgba(186, 230, 253, ${(1 - p) * 0.14})`;
+          ctx.beginPath(); ctx.arc(vx + Math.sin(time * 2 + k) * 14, GROUND_Y - p * 165, 18 + p * 34, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    } else if (arena.id === "harbor") {
+      // Dusk Harbor: warm sunset orb, sea horizon reflections, swaying ship masts & hanging pier lanterns!
+      ctx.save(); ctx.translate(-px * 0.12, 0);
+      const sunG = ctx.createRadialGradient(640, 360, 20, 640, 360, 240);
+      sunG.addColorStop(0, "#fff8d6");
+      sunG.addColorStop(0.35, "#f8b96a");
+      sunG.addColorStop(1, "rgba(224,140,78,0)");
+      ctx.fillStyle = sunG; ctx.beginPath(); ctx.arc(640, 360, 240, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Deep teal ocean band + shimmering sunlit ripples
+      ctx.fillStyle = "#163547"; ctx.fillRect(-200, 425, WORLD_WIDTH + 400, 180);
+      ctx.strokeStyle = "rgba(255, 218, 148, 0.34)"; ctx.lineWidth = 2.4;
+      for (let r = 0; r < 7; r++) {
+        const ry = 438 + r * 20;
+        const rw = 160 - r * 14 + Math.sin(time * 2.2 + r) * 26;
+        ctx.beginPath(); ctx.moveTo(640 - rw, ry); ctx.lineTo(640 + rw, ry); ctx.stroke();
+      }
+
+      // Silhouetted pirate ship masts swaying on gentle swell
+      ctx.save(); ctx.translate(-px * 0.28, 0);
+      for (const sx of [205, 1065]) {
+        const sway = Math.sin(time * 1.1 + sx) * 0.03;
+        ctx.save(); ctx.translate(sx, 485); ctx.rotate(sway);
+        ctx.fillStyle = "#1a1822";
+        ctx.fillRect(-5, -245, 10, 245);
+        ctx.fillRect(-62, -185, 124, 6);
+        ctx.fillRect(-46, -125, 92, 5);
+        // Furled billowing dusk sails
+        ctx.fillStyle = "rgba(225, 200, 178, 0.24)";
+        ctx.beginPath(); ctx.moveTo(-56, -180); ctx.quadraticCurveTo(0, -150 + Math.sin(time * 2) * 8, 56, -180); ctx.lineTo(44, -146); ctx.lineTo(-44, -146); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Draped lantern ropes at flanks
+      for (const side of [0, 1]) {
+        const lx = side === 0 ? 110 : 1170;
+        const sway = Math.sin(time * 2.1 + side) * 6;
+        ctx.strokeStyle = "#2b1a14"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(lx, GROUND_Y); ctx.lineTo(lx, 355); ctx.stroke();
+        ctx.fillStyle = "rgba(255, 198, 92, 0.25)";
+        ctx.beginPath(); ctx.arc(lx + (side === 0 ? 16 : -16) + sway, 378, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffca58";
+        ctx.beginPath(); ctx.ellipse(lx + (side === 0 ? 16 : -16) + sway, 378, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (arena.id === "shrine") {
+      // Crimson Shrine: huge pale twilight moon, swaying bamboo silhouettes & grand vermilion torii gate!
+      ctx.save(); ctx.translate(-px * 0.1, 0);
+      const moonG = ctx.createRadialGradient(640, 235, 30, 640, 235, 190);
+      moonG.addColorStop(0, "#fff8f8"); moonG.addColorStop(0.55, "#fde6e8"); moonG.addColorStop(1, "rgba(244,63,94,0)");
+      ctx.fillStyle = moonG; ctx.beginPath(); ctx.arc(640, 235, 190, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff1f2"; ctx.beginPath(); ctx.arc(640, 235, 76, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Swaying distant bamboo forest stalks
+      ctx.save(); ctx.translate(-px * 0.24, 0);
+      for (let i = 0; i < 16; i++) {
+        const bx = 40 + i * 82;
+        if (Math.abs(bx - 640) < 170) continue; // Keep moon & gate clear!
+        const sw = Math.sin(time * 1.4 + i) * 6;
+        ctx.strokeStyle = i % 2 ? "rgba(20, 14, 28, 0.78)" : "rgba(38, 20, 40, 0.65)";
+        ctx.lineWidth = 7 + (i % 3) * 3;
+        ctx.beginPath(); ctx.moveTo(bx, GROUND_Y); ctx.quadraticCurveTo(bx + sw * 0.4, 340, bx + sw, 110); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Grand vermilion Torii gate centered dramatically behind fighters
+      ctx.save(); ctx.translate(-px * 0.3, 0);
+      ctx.fillStyle = "#991b2e"; ctx.strokeStyle = "#180b14"; ctx.lineWidth = 2;
+      ctx.fillRect(468, 308, 28, 292); ctx.fillRect(784, 308, 28, 292);
+      ctx.fillRect(420, 282, 440, 26); // Upper kasagi lintel
+      ctx.fillRect(444, 344, 392, 18); // Lower nuki beam
+      ctx.fillStyle = "#1a0e18"; ctx.fillRect(412, 272, 456, 12); // Dark cap roof
+      ctx.fillRect(622, 308, 36, 36); // Center plaque
+      // Warm glowing paper lanterns flanking torii
+      for (const lx of [498, 782]) {
+        const g = ctx.createRadialGradient(lx, 384, 4, lx, 384, 38);
+        g.addColorStop(0, "rgba(255, 214, 130, 0.55)"); g.addColorStop(1, "rgba(244, 63, 94, 0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, 384, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.ellipse(lx, 384, 7, 11, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
     } else {
-      // Astral Sanctum: aurora ribbons + ring halo
+      // Astral Sanctum: twinkling starfield, aurora ribbons, rotating astrolabe & floating runic obelisks
+      ctx.save(); ctx.translate(-px * 0.1, 0);
+      for (let i = 0; i < 32; i++) {
+        const sx = (i * 197 + 40) % 1360 - 40;
+        const sy = (i * 89 + 20) % 360;
+        ctx.fillStyle = `rgba(220, 252, 240, ${0.25 + 0.5 * Math.abs(Math.sin(time * 1.8 + i))})`;
+        ctx.fillRect(sx, sy, i % 5 ? 2 : 3, i % 5 ? 2 : 3);
+      }
       for (let i = 0; i < 3; i++) {
-        ctx.strokeStyle = i === 1 ? "rgba(167, 243, 208, 0.24)" : "rgba(52, 211, 153, 0.16)";
+        ctx.strokeStyle = i === 1 ? "rgba(167, 243, 208, 0.28)" : "rgba(52, 211, 153, 0.18)";
         ctx.lineWidth = 34;
         ctx.beginPath();
-        for (let x = -40; x <= WORLD_WIDTH + 40; x += 40) {
-          const y = 170 + i * 58 + Math.sin(x * 0.005 + time * 0.7 + i) * 44;
-          if (x === -40) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        for (let x = -60; x <= WORLD_WIDTH + 60; x += 40) {
+          const y = 165 + i * 56 + Math.sin(x * 0.005 + time * 0.7 + i) * 42;
+          if (x === -60) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
       }
-      ctx.strokeStyle = "rgba(167, 243, 208, 0.35)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(640, 270, 120, 0, Math.PI * 2);
-      ctx.stroke();
-      // Floating sanctum crystals
+      // Rotating sacred astrolabe halo
+      ctx.save(); ctx.translate(640, 268); ctx.rotate(time * 0.12);
+      ctx.strokeStyle = "rgba(167, 243, 208, 0.42)"; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.arc(0, 0, 124, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.28)";
+      ctx.beginPath(); ctx.arc(0, 0, 156, 0, Math.PI * 1.65); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 0, 148, 42, 0.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+
+      // Floating sanctum crystals with glowing runes
+      ctx.save(); ctx.translate(-px * 0.28, 0);
       for (let i = 0; i < 5; i++) {
         const cx = 170 + i * 235;
         const cy = 360 + Math.sin(time * 1.4 + i * 1.3) * 18;
-        ctx.fillStyle = "rgba(16, 46, 52, 0.85)";
+        ctx.fillStyle = "rgba(16, 46, 52, 0.88)";
         ctx.beginPath();
-        ctx.moveTo(cx, cy - 36);
-        ctx.lineTo(cx + 22, cy);
-        ctx.lineTo(cx, cy + 48);
-        ctx.lineTo(cx - 22, cy);
-        ctx.closePath();
+        ctx.moveTo(cx, cy - 38); ctx.lineTo(cx + 22, cy); ctx.lineTo(cx, cy + 48); ctx.lineTo(cx - 22, cy); ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        ctx.strokeStyle = "rgba(110, 231, 183, 0.52)"; ctx.lineWidth = 1.6; ctx.stroke();
+        // Glowing central rune dot
+        ctx.fillStyle = `rgba(167, 243, 208, ${0.4 + 0.5 * Math.sin(time * 2.5 + i)})`;
+        ctx.fillRect(cx - 2, cy - 6, 4, 14);
       }
+      ctx.restore();
     }
     ctx.restore();
 
@@ -668,42 +1149,49 @@ window.Renderer = (() => {
     floorGrad.addColorStop(0, arena.groundTop);
     floorGrad.addColorStop(1, arena.groundSide);
     ctx.fillStyle = floorGrad;
-    ctx.fillRect(-200, GROUND_Y, WORLD_WIDTH + 400, WORLD_HEIGHT - GROUND_Y + 260);
+    ctx.fillRect(-260, GROUND_Y, WORLD_WIDTH + 520, WORLD_HEIGHT - GROUND_Y + 260);
 
-    // Perspective floor grid lines
+    // Distinct floor surface texture per arena!
     ctx.save();
-    ctx.strokeStyle = arena.accent;
-    ctx.globalAlpha = 0.24;
-    ctx.lineWidth = 1.5;
-    for (let x = -120; x <= WORLD_WIDTH + 120; x += 80) {
-      ctx.beginPath();
-      ctx.moveTo(x, GROUND_Y);
-      ctx.lineTo(640 + (x - 640) * 1.45, GROUND_Y + 180);
-      ctx.stroke();
-    }
-    for (let row = 1; row <= 4; row++) {
-      const gy = GROUND_Y + row * row * 9;
-      ctx.beginPath();
-      ctx.moveTo(-200, gy);
-      ctx.lineTo(WORLD_WIDTH + 200, gy);
-      ctx.stroke();
+    if (arena.id === "harbor") {
+      // Wooden timber planks
+      ctx.strokeStyle = "rgba(24, 12, 6, 0.55)"; ctx.lineWidth = 2;
+      for (let row = 1; row <= 6; row++) {
+        const gy = GROUND_Y + row * row * 6;
+        ctx.beginPath(); ctx.moveTo(-220, gy); ctx.lineTo(WORLD_WIDTH + 220, gy); ctx.stroke();
+      }
+      for (let x = -120; x <= WORLD_WIDTH + 120; x += 96) {
+        ctx.beginPath(); ctx.moveTo(x, GROUND_Y); ctx.lineTo(640 + (x - 640) * 1.45, GROUND_Y + 180); ctx.stroke();
+      }
+    } else if (arena.id === "sanctum") {
+      // Glowing magic-circle seal inlaid at center
+      ctx.strokeStyle = arena.accent; ctx.globalAlpha = 0.34; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(640, GROUND_Y + 46, 190, 30, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(640, GROUND_Y + 46, 125, 19, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.22;
+      for (let x = -120; x <= WORLD_WIDTH + 120; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, GROUND_Y); ctx.lineTo(640 + (x - 640) * 1.45, GROUND_Y + 180); ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle = arena.accent; ctx.globalAlpha = arena.id === "foundry" ? 0.3 : 0.22; ctx.lineWidth = 1.5;
+      for (let x = -120; x <= WORLD_WIDTH + 120; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, GROUND_Y); ctx.lineTo(640 + (x - 640) * 1.45, GROUND_Y + 180); ctx.stroke();
+      }
+      for (let row = 1; row <= 4; row++) {
+        const gy = GROUND_Y + row * row * 9;
+        ctx.beginPath(); ctx.moveTo(-220, gy); ctx.lineTo(WORLD_WIDTH + 220, gy); ctx.stroke();
+      }
     }
     // Glowing arena horizon trim
-    ctx.globalAlpha = 0.9;
-    ctx.lineWidth = 3;
-    ctx.shadowColor = arena.accent;
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.moveTo(STAGE_LEFT - 20, GROUND_Y);
-    ctx.lineTo(STAGE_RIGHT + 20, GROUND_Y);
-    ctx.stroke();
+    ctx.globalAlpha = 0.9; ctx.lineWidth = 3;
+    ctx.shadowColor = arena.accent; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.moveTo(STAGE_LEFT - 20, GROUND_Y); ctx.lineTo(STAGE_RIGHT + 20, GROUND_Y); ctx.stroke();
     ctx.restore();
 
     // Subtle edge boundary pylons
     for (const bx of [STAGE_LEFT - 18, STAGE_RIGHT + 18]) {
       ctx.save();
-      ctx.fillStyle = arena.accent;
-      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = arena.accent; ctx.globalAlpha = 0.28;
       ctx.fillRect(bx - 3, GROUND_Y - 120, 6, 120);
       ctx.restore();
     }
@@ -715,8 +1203,83 @@ window.Renderer = (() => {
     const col = p.colors;
 
     if (p.kind === "wave") {
+      if (["sand_edge","flame_fist","dragon_breath","homie_fire","green_crescent","dark_pressure"].includes(p.style)) {
+        ctx.scale(Math.sign(p.vx)||1,1);
+        const shapes={
+          sand_edge:"M-44 18Q0 20 37 -27Q30 20 -44 25Z",
+          flame_fist:"M-43 -8L-18 -12Q-22 -30 -6 -31L17 -29 27 -18 34 -8 32 10 21 22 -9 24 -20 10 -43 12Z",
+          dragon_breath:"M-50 -10Q-9 -35 31 -18L43 0 29 18Q-4 36 -50 10L-17 0Z",
+          homie_fire:"M-44 0Q-12 -27 8 -21Q29 -32 39 0Q28 30 7 21Q-12 27 -44 0Z",
+          green_crescent:"M-36 -43Q40 0 -36 43Q3 0 -36 -43Z",
+          dark_pressure:"M-40 -17L-8 -23 4 -34 17 -20 36 -9 30 11 12 25 -8 18 -40 19Z"
+        };
+        const shape=new Path2D(shapes[p.style]);
+        ctx.fillStyle=col.primary;ctx.strokeStyle=col.secondary;ctx.lineWidth=2.5;
+        ctx.fill(shape);ctx.stroke(shape);
+        ctx.save();ctx.clip(shape);ctx.globalAlpha=.55;ctx.strokeStyle=col.secondary;
+        for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-38,-20+i*12);ctx.quadraticCurveTo(0,-28+i*12,33,-17+i*12);ctx.stroke();}
+        ctx.restore();ctx.restore();return;
+      }
       if (p.crossed) {
         SwordRig.cross(ctx,Math.sign(p.vx));
+        ctx.restore();
+        return;
+      }
+      if (p.style === "quake") {
+        const dir = Math.sign(p.vx) || 1;
+        ctx.scale(dir, 1);
+        ctx.fillStyle = "#d8f4ff";
+        ctx.strokeStyle = "#192638";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-46, 22); ctx.lineTo(-22, -16); ctx.lineTo(-6, 8); ctx.lineTo(18, -32); ctx.lineTo(38, 22); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-26, 18); ctx.lineTo(-4, -14); ctx.lineTo(18, -28); ctx.lineTo(12, 18); ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "sovereign") {
+        const dir = Math.sign(p.vx) || 1;
+        ctx.scale(dir, 1);
+        ctx.fillStyle = "#180814";
+        ctx.strokeStyle = "#ff2b4a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-28, -56); ctx.quadraticCurveTo(58, 0, -28, 56); ctx.quadraticCurveTo(8, 0, -28, -56); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#ffd66b"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-16, -42); ctx.quadraticCurveTo(38, 0, -16, 42); ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "wind_disc") {
+        ctx.rotate(time * 28);
+        ctx.fillStyle = "#e0f7ff";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.2;
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(22, -12, 34, 4); ctx.quadraticCurveTo(16, 12, 0, 0); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "fire_cone") {
+        const dir = Math.sign(p.vx) || 1;
+        ctx.scale(dir, 1);
+        ctx.fillStyle = "#ff5b1f";
+        ctx.strokeStyle = "#3b0b12";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-36, -6); ctx.quadraticCurveTo(20, -44, 40, 0); ctx.quadraticCurveTo(20, 44, -36, 6); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffe082";
+        ctx.beginPath();
+        ctx.moveTo(-24, -2); ctx.quadraticCurveTo(14, -22, 26, 0); ctx.quadraticCurveTo(14, 22, -24, 2); ctx.closePath();
+        ctx.fill();
         ctx.restore();
         return;
       }
@@ -922,16 +1485,38 @@ window.Renderer = (() => {
     ctx.scale(zoom, zoom);
     ctx.translate(-state.cam.x, -state.cam.y);
 
-    drawArena(ctx, state.arena, state.time);
+    drawArena(ctx, state.arena, state.time, state.cam.x);
+    if (window.SpatialField) SpatialField.draw(ctx,state.fields,state.time);
 
-    // Ambient stage particles
+    // Ground impact crack/scorch decals (Android-safe, capped at 8)
+    if (state.decals && state.decals.length) {
+      for (const d of state.decals) {
+        const a = Math.max(0, d.life / d.maxLife);
+        ctx.save();
+        ctx.globalAlpha = a * 0.42;
+        ctx.strokeStyle = d.color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(d.x, GROUND_Y + 4, d.r, d.r * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Ambient stage particles (supports drifting blossom petals & sparks)
     for (const ap of state.ambient) {
       ctx.save();
       ctx.fillStyle = ap.color;
       ctx.globalAlpha = ap.alpha;
-      ctx.beginPath();
-      ctx.arc(ap.x, ap.y, ap.r, 0, Math.PI * 2);
-      ctx.fill();
+      if (ap.petal) {
+        ctx.translate(ap.x, ap.y);
+        ctx.rotate(state.time * 2.2 + (ap.phase || 0));
+        ctx.beginPath(); ctx.ellipse(0, 0, ap.r * 1.35, ap.r * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.r, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -940,6 +1525,15 @@ window.Renderer = (() => {
       drawFighter(ctx, img, state.time, { afterimage: true, pose: img.pose, alpha: img.alpha, noShadow: true });
     }
 
+    // Temporary string doubles share their owner’s articulated presentation.
+    for(const z of state.fields||[]){
+      if(z.mode!=="clone")continue;
+      const owner=state.fighters[z.owner];if(!owner)continue;
+      ctx.save();
+      if(owner.def.id==="doffy")ctx.globalAlpha=.58;
+      drawFighter(ctx,{...owner,x:z.x,y:z.y+58,state:"attack",stateTime:(state.time*2)% .3,activeMove:owner.def.combo[0],facing:owner.facing},state.time,{noShadow:true});
+      ctx.restore();
+    }
     // Fighters
     for (const f of state.fighters) {
       drawFighter(ctx, f, state.time);
@@ -1027,6 +1621,17 @@ window.Renderer = (() => {
       ctx.restore();
     }
 
+    // Subtle focus vignette during clash, beams, heavy flash, or KO slow-motion (zero ctx.filter)
+    if (highAction || (state.slowMoTimer || 0) > 0) {
+      ctx.save();
+      const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, (state.slowMoTimer || 0) > 0 ? "rgba(180, 20, 42, 0.36)" : "rgba(0,0,0,0.42)");
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
     // Subtle flash overlay on heavy KO/Overdrive
     if (state.screenFlash > 0) {
       ctx.save();
@@ -1087,11 +1692,16 @@ window.Renderer = (() => {
       dummy.activeSpecialDef = dummy.activeUltDef = m;
       dummy.strikeLimit = 134;
       dummy.x=w*.28;
+      if(["pirate_profile","spatial_surgeon"].includes(fighterDef.rig)){
+        dummy.x=w*.34;
+        dummy.y=h*.79;
+      }
       if (m.cinematic) dummy.shotPose = {pull:Math.min(1,age*1.4),drive:Math.min(1,Math.max(0,(age-.85)*6)),hit:0};
-      drawFighter(ctx,dummy,time,{noShadow:true,scale:m.cinematic ? .68 : .94});
+      drawFighter(ctx,dummy,time,{noShadow:true,scale:["pirate_profile","spatial_surgeon"].includes(fighterDef.rig) ? (m.cinematic ? .6 : .72) : m.cinematic ? .68 : .94});
     } else {
       if (example) previews.delete(canvas);
-      drawFighter(ctx, dummy, time, { noShadow: true, scale: 1.08 });
+      if(fighterDef.id==="kaido"||fighterDef.id==="rocks")dummy.x-=11;
+      drawFighter(ctx, dummy, time, { noShadow: true, scale: ({kaido:.96,bigmom:.98,blackbeard:1,mihawk:1.02,rocks:1.01})[fighterDef.id] || 1.08 });
     }
   }
 

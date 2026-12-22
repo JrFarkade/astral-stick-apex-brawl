@@ -4,7 +4,15 @@
 
 ## Current owner-directed work
 
-[Ten guest blueprints](FIGHTER_BLUEPRINTS.md) now have two playable trials, Luffy and Zoro. Review sword readability and recovery timing on a phone and wait for owner approval before Sanji. Preserve the rest of the roadmap.
+The second guest batch has received a follow-up pass on equipment, secondary movement, markings and companions. Review the [motion comparisons](reference-review/refinement/index.html) and check legibility, edge clipping and frame pacing on physical Android hardware before scaling production.
+
+Added the **Special Effect: ON / OFF** toggle (`localStorage` persisted, Title + Pause + HUD `FX` button) so `directed_strike` ultimates can run either in their separate cinematic window (`ON`) or directly on the arena screen (`OFF`). Verified in Node and localhost Chrome; physical Android touch check remains open.
+
+The roster now has 30 fighters. Review the second guest batch using the local gallery and [checklist](CHANGELOG.md#expansion-2-visual-review). Retain the ten original guests as the regression set, especially Luffy, Zoro and Shanks. Check small-screen readability and performance on Android before extending these rigs to another batch.
+
+### Earlier milestone
+
+All [ten guest blueprints](FIGHTER_BLUEPRINTS.md) now have playable local-review implementations (20 fighters total): Luffy, Zoro, Shanks, Sanji, Whitebeard, Roger, Naruto, Sasuke, Madara, and Tobi. Owner visual/gameplay review across the guest batch, Playwright CLI execution, physical Android hardware testing, and recorded voice lines remain open. Preserve the rest of the roadmap.
 
 ## Review path
 

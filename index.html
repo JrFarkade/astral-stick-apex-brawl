@@ -23,6 +23,7 @@
                 <span class="form-badge hidden" id="p1-form">OVERDRIVE</span>
               </div>
               <div class="round-pips" id="p1-rounds"></div>
+              <button class="partner-chip hidden" id="p1-partner" type="button" title="Tag Partner (V)"></button>
             </div>
           </div>
           <div class="bar-wrap hp-wrap">
@@ -66,6 +67,7 @@
                 <span class="fighter-name" id="p2-name">VOLT</span>
               </div>
               <div class="round-pips" id="p2-rounds"></div>
+              <button class="partner-chip hidden" id="p2-partner" type="button" title="Tag Partner (M)"></button>
             </div>
             <div class="portrait-badge" id="p2-portrait"></div>
           </div>
@@ -98,6 +100,7 @@
       <!-- Quick Action Bar -->
       <div class="hud-corner-controls">
         <button class="icon-btn" id="btn-audio-hud" title="Toggle Sound">🔊</button>
+        <button class="icon-btn sfx-toggle-btn" id="btn-sfx-hud" title="Special Effect: ON (separate cinematic window)" aria-pressed="true">FX</button>
         <button class="icon-btn" id="btn-touch-toggle" title="Toggle Touch Controls">🎮</button>
         <button class="icon-btn" id="btn-pause" title="Pause (Esc)">⏸</button>
       </div>
@@ -208,6 +211,9 @@
           <button class="menu-btn" data-mode="arcade">ARCADE LADDER</button>
           <button class="menu-btn" data-mode="versus">2P LOCAL VERSUS</button>
           <button class="menu-btn" data-mode="training">TRAINING DOJO</button>
+          <button class="menu-btn" data-mode="tag">TAG RELAY (2v2)</button>
+          <button class="menu-btn" data-mode="tournament">TOURNAMENT CUP</button>
+          <button class="menu-btn" data-mode="survival">SURVIVAL GAUNTLET</button>
         </div>
         <div class="title-footer">
           <button class="link-btn" id="btn-controls-open">Controls Guide</button>
@@ -215,6 +221,8 @@
           <a class="link-btn" href="studio.html">Fighter Studio</a>
           <span class="dot">•</span>
           <button class="link-btn" id="btn-audio-title">Sound: ON</button>
+          <span class="dot">•</span>
+          <button class="link-btn" id="btn-sfx-title" aria-pressed="true">Special Effect: ON</button>
         </div>
       </div>
     </div>
@@ -289,6 +297,64 @@
       </div>
     </div>
 
+    <!-- Pre-Match VS Face-Off Waiting Screen -->
+    <div id="screen-waiting" class="overlay-screen hidden">
+      <div class="wait-shell">
+        <div class="wait-top">
+          <span class="wait-mode" id="wait-mode-label">QUICK BATTLE</span>
+          <span class="wait-arena" id="wait-arena-label">SUNSET SPIRE</span>
+        </div>
+        <div class="wait-arena-bar" id="wait-arena-bar"></div>
+        <div class="wait-stage">
+          <div class="wait-side wait-left">
+            <canvas id="wait-canvas-p1" width="220" height="220"></canvas>
+            <h2 id="wait-p1-name">KUROGAMI</h2>
+            <p id="wait-p1-role">Darkness Assassin</p>
+            <div class="wait-partner hidden" id="wait-p1-partner"></div>
+          </div>
+          <div class="wait-vs">
+            <span>VS</span>
+            <small id="wait-sub-label">READY</small>
+          </div>
+          <div class="wait-side wait-right">
+            <canvas id="wait-canvas-p2" width="220" height="220"></canvas>
+            <h2 id="wait-p2-name">AKAGAMI</h2>
+            <p id="wait-p2-role">Explosive Fire Brawler</p>
+            <div class="wait-partner hidden" id="wait-p2-partner"></div>
+          </div>
+        </div>
+        <div class="wait-progress"><div class="wait-progress-fill" id="wait-progress-fill"></div></div>
+        <p class="wait-tip" id="wait-tip">Tip: Block within 170ms to Parry and earn +15 energy!</p>
+        <div class="wait-actions">
+          <button class="menu-btn primary" id="btn-wait-start">FIGHT NOW</button>
+          <button class="menu-btn" id="btn-wait-cancel">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tournament Cup Bracket Waiting Screen -->
+    <div id="screen-bracket" class="overlay-screen hidden">
+      <div class="bracket-shell">
+        <div class="select-topbar">
+          <button class="back-btn" id="btn-bracket-back">← Back</button>
+          <div class="select-heading">
+            <span id="bracket-title">TOURNAMENT CUP</span>
+            <small id="bracket-sub">Single-elimination bracket</small>
+          </div>
+          <div class="difficulty-group" id="bracket-size-group">
+            <span>SIZE:</span>
+            <button class="chip-btn active" data-bsize="4">4</button>
+            <button class="chip-btn" data-bsize="8">8</button>
+          </div>
+        </div>
+        <div class="bracket-grid" id="bracket-grid"></div>
+        <div class="wait-actions">
+          <button class="menu-btn primary" id="btn-bracket-next">NEXT MATCH</button>
+          <button class="menu-btn" id="btn-bracket-new">New Bracket</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Pause Overlay -->
     <div id="screen-pause" class="overlay-screen modal-dim hidden">
       <div class="modal-card">
@@ -296,6 +362,7 @@
         <div class="modal-actions">
           <button class="menu-btn primary" id="btn-resume">Resume</button>
           <button class="menu-btn" id="btn-restart-match">Restart Match</button>
+          <button class="menu-btn" id="btn-sfx-pause" aria-pressed="true">Special Effect: ON</button>
           <button class="menu-btn" id="btn-controls-pause">Controls</button>
           <button class="menu-btn" id="btn-quit-menu">Main Menu</button>
         </div>
@@ -366,8 +433,40 @@
   <script src="src/characters/kuro_gale.js"></script>
   <script src="src/characters/luffy.js"></script>
   <script src="src/characters/zoro.js"></script>
+  <script src="src/characters/shanks.js"></script>
+  <script src="src/characters/sanji.js"></script>
+  <script src="src/characters/whitebeard.js"></script>
+  <script src="src/characters/roger.js"></script>
+  <script src="src/characters/naruto.js"></script>
+  <script src="src/characters/sasuke.js"></script>
+  <script src="src/characters/law.js"></script>
+  <script src="src/characters/crocodile.js"></script>
+  <script src="src/characters/doffy.js"></script>
+  <script src="src/characters/ace.js"></script>
+  <script src="src/characters/blackbeard.js"></script>
+  <script src="src/characters/garp.js"></script>
+  <script src="src/characters/kaido.js"></script>
+  <script src="src/characters/bigmom.js"></script>
+  <script src="src/characters/mihawk.js"></script>
+  <script src="src/characters/rocks.js"></script>
+  <script src="src/characters/madara.js"></script>
+  <script src="src/characters/tobi.js"></script>
   <script src="src/techniques.js"></script>
   <script src="src/sword-rig.js"></script>
+  <script src="src/saber-rig.js"></script>
+  <script src="src/kick-rig.js"></script>
+  <script src="src/bisento-rig.js"></script>
+  <script src="src/roger-rig.js"></script>
+  <script src="src/naruto-rig.js"></script>
+  <script src="src/sasuke-rig.js"></script>
+  <script src="src/madara-rig.js"></script>
+  <script src="src/tobi-rig.js"></script>
+  <script src="src/fighter-polish.js"></script>
+  <script src="src/spatial-field.js"></script>
+  <script src="src/guest-faces.js"></script>
+  <script src="src/guest-body.js"></script>
+  <script src="src/law-rig.js"></script>
+  <script src="src/pirate-rig.js"></script>
   <script src="src/rigs.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/renderer.js"></script>

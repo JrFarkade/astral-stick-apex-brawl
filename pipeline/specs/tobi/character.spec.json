@@ -1,0 +1,158 @@
+{
+  "id": "tobi",
+  "schemaVersion": 2,
+  "name": "Tobi",
+  "title": "Spiral Mask",
+  "role": "Warp Trickster",
+  "summary": "Elusive masked fighter who phases through strikes, warps behind rivals, and pulls foes into a spiral vortex.",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "tags": ["guest", "stealth", "warp"],
+  "inspiration": {
+    "archetype": "Owner-supplied Tobi (Orange Mask) reference image. Local review only.",
+    "originalityTransformations": [
+      "Custom TobiRig keeping orange spiral mask with single offset eye hole locked across all stages",
+      "Paired portal swapBehind warp mechanic using reusable engine flag",
+      "Original Vanishing Axis spiral-aperture vortex cinematic and reversed-breath audio"
+    ]
+  },
+  "rig": "spiral_mask",
+  "normalIcon": "hollow_tap",
+  "colors": {
+    "body": "#e8be9c",
+    "outline": "#141114",
+    "primary": "#f97316",
+    "secondary": "#fde68a",
+    "accent": "#8e2c2e",
+    "aura": "rgba(249, 115, 22, 0.55)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": { "scale": 1.03, "headR": 16.5, "limbW": 9.5, "torsoW": 21 },
+    "outfit": { "cloak": "#202022", "lining": "#8e2c2e", "mask": "#e36f1c", "glove": "#6a624f" },
+    "aura": { "style": "void", "streaks": 5 }
+  },
+  "stats": {
+    "hp": 990, "speed": 400, "jumpVel": 706, "dashSpeed": 1220, "dashDuration": 0.15,
+    "attackMul": 1.0, "energyGainMul": 1.04, "guardMax": 98,
+    "display": { "power": 86, "speed": 90, "range": 87, "defense": 80 }
+  },
+  "traits": {},
+  "animations": { "status": "procedural", "stance": "hand near chin" },
+  "voice": { "status": "spec_only", "lines": [{ "cue": "ult", "text": "Wrong side.", "status": "spec_only" }] },
+  "assetManifest": {
+    "generatedAt": "2026-12-21",
+    "items": [
+      { "type": "rig", "status": "procedural" },
+      { "type": "icons", "status": "procedural" },
+      { "type": "audio", "status": "synthesized_recipe" },
+      { "type": "voice", "status": "spec_only" }
+    ]
+  },
+  "evolutions": [
+    {
+      "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0,
+      "statMul": { "atk": 1, "speed": 1, "dash": 1, "energyGain": 1 },
+      "colorOverrides": {}, "auraOverride": { "style": "void", "streaks": 4 }, "moveOverrides": {},
+      "transformFx": { "zoom": 1.15, "flash": 0.25 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 380, "f2": 180, "dur": 0.28, "vol": 0.08, "wave": "triangle" }] }
+    },
+    {
+      "name": "Offset", "stage": 1, "energyCost": 50, "drainRate": 6,
+      "statMul": { "atk": 1.12, "speed": 1.12, "dash": 1.12, "energyGain": 1 },
+      "colorOverrides": { "primary": "#fb923c", "aura": "rgba(251, 146, 60, 0.62)" },
+      "auraOverride": { "style": "wind_vortex", "streaks": 7 },
+      "moveOverrides": { "slip_ledger": { "startup": 0.075 } },
+      "transformFx": { "zoom": 1.24, "flash": 0.34 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 780, "dur": 0.34, "vol": 0.1, "wave": "sine" }] }
+    },
+    {
+      "name": "Eventide", "stage": 2, "energyCost": 85, "drainRate": 9,
+      "statMul": { "atk": 1.24, "speed": 1.16, "dash": 1.15, "energyGain": 1 },
+      "colorOverrides": { "primary": "#ea580c", "secondary": "#fed7aa", "aura": "rgba(234, 88, 12, 0.7)" },
+      "auraOverride": { "style": "apex_storm", "streaks": 9, "sparks": true },
+      "moveOverrides": { "folded_door": { "dmg": 168 }, "ult": { "reach": 490 } },
+      "transformFx": { "zoom": 1.32, "flash": 0.44 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 160, "f2": 620, "dur": 0.48, "vol": 0.12, "wave": "sawtooth" }] }
+    }
+  ],
+  "combo": [
+    {
+      "id": "tobi_feint", "name": "Hollow Feint", "pose": "feint", "icon": "hollow_tap",
+      "startup": 0.08, "active": 0.08, "recovery": 0.12, "dmg": 30, "reach": 116, "hitY": -68,
+      "hitstop": 0.032, "heavy": false, "kbX": 70, "kbY": -25, "lunge": 140, "guardDmg": 8, "energy": 5, "haki": 0.1,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1650, "dur": 0.1, "vol": 0.09, "q": 2.4 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 420, "f2": 160, "dur": 0.12, "vol": 0.1, "wave": "triangle" }] }
+    },
+    {
+      "id": "tobi_palm", "name": "Shadow Palm", "pose": "palm", "icon": "hollow_tap",
+      "startup": 0.08, "active": 0.08, "recovery": 0.13, "dmg": 37, "reach": 124, "hitY": -68,
+      "hitstop": 0.038, "heavy": false, "kbX": 100, "kbY": -45, "lunge": 165, "guardDmg": 10, "energy": 6, "haki": 0.2,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1920, "dur": 0.11, "vol": 0.09, "q": 2.4 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 380, "f2": 140, "dur": 0.14, "vol": 0.1, "wave": "triangle" }] }
+    },
+    {
+      "id": "tobi_elbow", "name": "Displaced Elbow", "pose": "elbow", "icon": "hollow_tap",
+      "startup": 0.12, "active": 0.09, "recovery": 0.22, "dmg": 48, "reach": 134, "hitY": -68,
+      "hitstop": 0.055, "heavy": true, "kbX": 395, "kbY": -200, "lunge": 180, "guardDmg": 14, "energy": 8, "haki": 0.4,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 520, "f2": 160, "dur": 0.18, "vol": 0.11, "wave": "sawtooth" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 280, "f2": 95, "dur": 0.2, "vol": 0.12, "wave": "sawtooth" }] }
+    }
+  ],
+  "specials": [
+    {
+      "id": "hollow_tap", "name": "Hollow Tap", "description": "Step inside calmly and deliver a sudden close elbow.",
+      "type": "blade_arc", "slot": 1, "pose": "elbow", "icon": "hollow_tap",
+      "reach": 156, "startup": 0.1, "active": 0.1, "recovery": 0.2, "dmg": 56,
+      "kbX": 205, "kbY": -65, "cost": 20, "cooldown": 0.65, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 44, "hitstop": 0.048, "guardDmg": 14, "heavy": false, "haki": 0.35, "step": 220,
+      "vfx": { "preset": "hollow_tap", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 220, "dur": 0.15, "vol": 0.09, "wave": "triangle" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 340, "f2": 120, "dur": 0.16, "vol": 0.11, "wave": "triangle" }] }
+    },
+    {
+      "id": "slip_ledger", "name": "Kamui: Phase Slip", "description": "Phase forward with brief invulnerability through incoming pressure.",
+      "type": "dash_strike", "slot": 2, "pose": "slip", "icon": "slip_ledger",
+      "reach": 122, "speed": 1100, "startup": 0.09, "active": 0.2, "recovery": 0.34, "dmg": 92,
+      "kbX": 295, "kbY": -125, "cost": 35, "cooldown": 1.45, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 50, "hitstop": 0.068, "guardDmg": 22, "heavy": false, "haki": 0.6,
+      "vfx": { "preset": "slip_ledger", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 960, "dur": 0.24, "vol": 0.1, "wave": "sine" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 120, "dur": 0.22, "vol": 0.12, "wave": "triangle" }] }
+    },
+    {
+      "id": "folded_door", "name": "Kamui: Portal Ambush", "description": "Open paired orange vortices, warp behind the rival, and strike.",
+      "type": "dash_strike", "slot": 3, "pose": "portal", "icon": "folded_door", "swapBehind": true,
+      "reach": 136, "speed": 920, "startup": 0.24, "active": 0.2, "recovery": 0.38, "dmg": 149,
+      "kbX": 460, "kbY": -205, "cost": 55, "cooldown": 2.9, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 56, "hitstop": 0.09, "guardDmg": 32, "heavy": true, "haki": 0.85,
+      "vfx": { "preset": "folded_door", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 1180, "dur": 0.3, "vol": 0.12, "wave": "sawtooth" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 64, "dur": 0.28, "vol": 0.14, "wave": "sawtooth" }] }
+    }
+  ],
+  "ult": {
+    "id": "vanishing_axis", "name": "Kamui: Vanishing Axis", "description": "Pull the opponent into a spiraling vortex aperture and expel them upward.",
+    "type": "directed_strike", "slot": 4, "pose": "axis", "icon": "vanishing_axis",
+    "reach": 440, "startup": 0.42, "active": 1.55, "recovery": 0.49, "dmg": 262,
+    "kbX": 690, "kbY": -370, "cost": 80, "cooldown": 5.0, "hits": 1, "interval": 0,
+    "hitY": -68, "tolerance": 82, "hitstop": 0.14, "guardDmg": 48, "heavy": true, "haki": 1, "duration": 0,
+    "vfx": { "preset": "vanishing_axis", "callout": false },
+    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 220, "f2": 840, "dur": 0.48, "vol": 0.12, "wave": "sine" }] },
+    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 120, "f2": 580, "dur": 0.46, "vol": 0.16, "wave": "sawtooth" }, { "type": "noise", "freq": 1650, "dur": 0.28, "vol": 0.13, "q": 1.6 }] },
+    "cinematic": {
+      "style": "axis", "ticks": 86, "release": 46, "impact": 58, "return": 72,
+      "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 140, "f2": 920, "dur": 0.62, "vol": 0.12, "wave": "sine" }] },
+      "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2200, "dur": 0.28, "vol": 0.12, "q": 2.0 }] }
+    }
+  },
+  "sounds": {
+    "dash": { "status": "synthesized_recipe", "recipe": [{ "f1": 340, "f2": 720, "dur": 0.13, "vol": 0.08, "wave": "sine" }] },
+    "charge": { "status": "synthesized_recipe", "recipe": [{ "f1": 220, "f2": 480, "dur": 0.18, "vol": 0.07, "wave": "sine" }] },
+    "block": { "status": "synthesized_recipe", "recipe": [{ "f1": 1100, "f2": 580, "dur": 0.11, "vol": 0.08, "wave": "triangle" }] },
+    "victory": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 720, "dur": 0.3, "vol": 0.08, "wave": "sine" }] },
+    "ko": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 62, "dur": 0.38, "vol": 0.11, "wave": "sawtooth" }] },
+    "pulse": { "status": "synthesized_recipe", "recipe": [{ "f1": 540, "f2": 820, "dur": 0.12, "vol": 0.08, "wave": "sine" }] },
+    "crackle": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1400, "dur": 0.18, "vol": 0.1, "q": 1.6 }] }
+  }
+}

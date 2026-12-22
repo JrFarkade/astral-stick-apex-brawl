@@ -1,4 +1,4 @@
-# Reference Analysis — KURO GALE (`kuro_gale`)
+# Reference Analysis — RONIN (`kuro_gale`)
 
 > **Proof-of-Pipeline Demo Character**: No external copyrighted reference image was supplied for this demo; this document demonstrates the exact breakdown structure used when reference images *are* supplied.
 

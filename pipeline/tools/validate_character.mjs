@@ -20,7 +20,7 @@ const spec = JSON.parse(fs.readFileSync(absSpec, "utf8"));
 const errors = [];
 const warnings = [];
 
-const VALID_SPECIAL_TYPES = new Set(["orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage", "blade_arc","stretch"]);
+const VALID_SPECIAL_TYPES = new Set(["field", "orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage", "blade_arc","stretch"]);
 const VALID_ULT_TYPES = new Set(["beam", "blink_pillar", "nova", "slash_storm", "directed_strike"]);
 const VALID_STATUS = new Set(["draft", "spec_only", "prototype", "verified"]);
 const VALID_ASSET_STATUS = new Set(["procedural", "synthesized_recipe", "spec_only", "recorded_file", "generated", "missing"]);

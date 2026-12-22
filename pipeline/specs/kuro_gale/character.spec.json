@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "id": "kuro_gale",
-  "name": "KURO GALE",
-  "title": "Tempest Ronin",
-  "role": "Wind Blade Duelist",
+  "name": "RONIN",
+  "title": "The Wandering Blade",
+  "role": "The Wandering Blade",
   "summary": "Agile crescent swordsman wielding a jade storm blade, blink draw cuts, and a cyclone ultimate.",
   "tags": ["blade", "wind", "speed", "technical"],
   "rarity": "apex",
@@ -12,7 +12,7 @@
     "archetype": "Wandering wind-blade duelist (original demo character; no copyrighted reference images used)",
     "conceptKeywords": ["conical hat", "flowing scarf", "curved blade", "cheek scar", "cyclone aura"],
     "originalityTransformations": [
-      "100% original character name (KURO GALE), title (Tempest Ronin), and move names",
+      "100% original character name (RONIN), title (The Wandering Blade), and move names",
       "Distinct jade-cyan & amber palette with conical hat, split scarf, and cheek scar silhouette",
       "Custom 3-stage evolution (Base -> Gale Awakened -> Apex Cyclone) with wing blades and orbiting wind motes"
     ]

@@ -17,7 +17,17 @@ window.FighterRigs = (() => {
   ];
   const paths = hatHead.map(([d]) => new Path2D(d));
   function portrait(def,stage) {
+    if (def.rig === "pirate_profile") return PirateRig.portrait(def,stage);
+    if (def.rig === "spatial_surgeon") return LawRig.portrait(def,stage);
+    if (def.rig === "red_saber") return SaberRig.portrait(def,stage);
     if (def.rig === "three_blade") return SwordRig.portrait(def,stage);
+    if (def.rig === "black_leg") return KickRig.portrait(def,stage);
+    if (def.rig === "quake_bisento") return BisentoRig.portrait(def,stage);
+    if (def.rig === "king_saber") return RogerRig.portrait(def,stage);
+    if (def.rig === "wind_clone") return NarutoRig.portrait(def,stage);
+    if (def.rig === "lightning_blade") return SasukeRig.portrait(def,stage);
+    if (def.rig === "armor_titan") return MadaraRig.portrait(def,stage);
+    if (def.rig === "spiral_mask") return TobiRig.portrait(def,stage);
     if (def.rig !== "straw_hat") return "";
     const layers = hatHead.map(([d,fill,stroke,width]) =>
       `<path d="${d}" fill="${fill || 'none'}" stroke="${stroke}" stroke-width="${width}"/>`).join("");
@@ -26,7 +36,17 @@ window.FighterRigs = (() => {
       <g transform="rotate(-7)">${layers}</g></svg>`;
   }
   function pose(f,p,time) {
+    if (f.def.rig === "pirate_profile") return PirateRig.pose(f,p,time);
+    if (f.def.rig === "spatial_surgeon") return LawRig.pose(f,p,time);
+    if (f.def.rig === "red_saber") return SaberRig.pose(f,p,time);
     if (f.def.rig === "three_blade") return SwordRig.pose(f,p,time);
+    if (f.def.rig === "black_leg") return KickRig.pose(f,p,time);
+    if (f.def.rig === "quake_bisento") return BisentoRig.pose(f,p,time);
+    if (f.def.rig === "king_saber") return RogerRig.pose(f,p,time);
+    if (f.def.rig === "wind_clone") return NarutoRig.pose(f,p,time);
+    if (f.def.rig === "lightning_blade") return SasukeRig.pose(f,p,time);
+    if (f.def.rig === "armor_titan") return MadaraRig.pose(f,p,time);
+    if (f.def.rig === "spiral_mask") return TobiRig.pose(f,p,time);
     if (!f.def.elastic) return;
     const stage=f.stage||0, wave=Math.sin(time*(5+stage*1.4));
     const move = f.state==="attack" ? f.activeMove : f.state==="special" ? f.activeSpecialDef :
@@ -101,7 +121,17 @@ window.FighterRigs = (() => {
   }
 
   function draw(ctx,f,p,time,scale) {
+    if (f.def.rig === "pirate_profile") return PirateRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "spatial_surgeon") return LawRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "red_saber") return SaberRig.draw(ctx,f,p,time,scale);
     if (f.def.rig === "three_blade") return SwordRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "black_leg") return KickRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "quake_bisento") return BisentoRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "king_saber") return RogerRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "wind_clone") return NarutoRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "lightning_blade") return SasukeRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "armor_titan") return MadaraRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "spiral_mask") return TobiRig.draw(ctx,f,p,time,scale);
     if(f.def.rig!=="straw_hat") return false;
     const {shorts,sash,shirt,coat}=f.def.appearance.outfit;
     const stage=f.stage||0;
@@ -219,5 +249,20 @@ window.FighterRigs = (() => {
     arm(strike?.hand==="l"?"l":"r");
     return true;
   }
-  return {draw,pose,portrait,pressure};
+  function advance(f, dt) {
+    const r = f.def.rig;
+    if (r === "pirate_profile" || r === "spatial_surgeon") return GuestBody.advance(f, dt);
+    if (r === "three_blade") return SwordRig.advance(f, dt);
+    if (r === "red_saber") return SaberRig.advance(f, dt);
+    if (r === "quake_bisento") return BisentoRig.advance(f, dt);
+    if (r === "king_saber") return RogerRig.advance(f, dt);
+    if (r === "lightning_blade") return SasukeRig.advance(f, dt);
+    if (r === "armor_titan") return MadaraRig.advance(f, dt);
+    if (r === "spiral_mask") return TobiRig.advance(f, dt);
+  }
+  const TIP_RIGS = new Set(["pirate_profile","spatial_surgeon","three_blade", "red_saber", "black_leg", "quake_bisento", "king_saber", "wind_clone", "lightning_blade", "armor_titan", "spiral_mask"]);
+  function usesTipSampling(def) {
+    return !!(def.elastic || TIP_RIGS.has(def.rig));
+  }
+  return {draw,pose,portrait,pressure,advance,usesTipSampling};
 })();

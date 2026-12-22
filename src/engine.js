@@ -13,6 +13,7 @@ window.GameEngine = (() => {
   const sources = { p1: new Map(), p2: new Map() };
   const pending = { p1: [], p2: [] };
   let stickX = 0;
+  let specialEffectEnabled = true;
   let callbacks = {};
 
   const inputState = {
@@ -94,16 +95,19 @@ window.GameEngine = (() => {
 
   function makeAmbient(arena) {
     const arr = [];
-    const count = 34;
+    const count = arena.ambient === "petals" ? 38 : 36;
     for (let i = 0; i < count; i++) {
+      const petals = arena.ambient === "petals";
       arr.push({
         x: Math.random() * WORLD_WIDTH,
         y: Math.random() * GROUND_Y,
-        vx: (Math.random() - 0.5) * 18,
-        vy: arena.ambient === "embers" ? -20 - Math.random() * 28 : arena.ambient === "sparks" ? 30 + Math.random() * 40 : -6 + Math.random() * 12,
-        r: 1.5 + Math.random() * 2.8,
-        alpha: 0.25 + Math.random() * 0.55,
-        color: arena.accent,
+        vx: petals ? 22 + Math.random() * 26 : (Math.random() - 0.5) * 18,
+        vy: arena.ambient === "embers" ? -20 - Math.random() * 28 : arena.ambient === "sparks" ? 42 + Math.random() * 48 : petals ? 18 + Math.random() * 24 : -6 + Math.random() * 12,
+        r: petals ? 2.5 + Math.random() * 2.5 : 1.5 + Math.random() * 2.8,
+        alpha: 0.28 + Math.random() * 0.55,
+        color: petals ? (i % 3 ? "#fda4af" : "#ffe4e6") : arena.accent,
+        petal: petals,
+        phase: Math.random() * Math.PI * 2,
       });
     }
     return arr;
@@ -115,10 +119,26 @@ window.GameEngine = (() => {
     const arena = DATA.ARENAS.find((a) => a.id === opts.arenaId) || DATA.ARENAS[0];
     const mode = opts.mode || "quick";
     const isDemo = !!opts.demo;
+    const isTag = mode === "tag" && Array.isArray(opts.p1Team) && opts.p1Team.length >= 2 && Array.isArray(opts.p2Team) && opts.p2Team.length >= 2;
+    const byId = (id, fb) => DATA.FIGHTERS.find((f) => f.id === id) || fb;
+    const p1Lead = makeFighter(p1Def, 0, 360, 1, isDemo);
+    const p2Lead = makeFighter(p2Def, 1, 920, -1, isDemo || (mode !== "versus" && mode !== "tag"));
+    if (typeof opts.p1StartHpRatio === "number" && opts.p1StartHpRatio > 0) {
+      p1Lead.hp = Math.max(1, Math.min(p1Lead.maxHp, Math.round(p1Lead.maxHp * opts.p1StartHpRatio)));
+      p1Lead.hpGhost = p1Lead.hp;
+    }
+    if (typeof opts.p1StartEnergy === "number") {
+      p1Lead.energy = Math.max(0, Math.min(p1Lead.maxEnergy, opts.p1StartEnergy));
+    }
+    const teams = isTag ? [
+      { activeIdx: 0, tagCd: 0, members: [p1Lead, makeFighter(byId(opts.p1Team[1], p2Def), 0, 360, 1, isDemo)] },
+      { activeIdx: 0, tagCd: 0, members: [p2Lead, makeFighter(byId(opts.p2Team[1], p1Def), 1, 920, -1, isDemo || !opts.p2Human)] },
+    ] : null;
 
     return {
       mode,
       demo: isDemo,
+      demoSwapTimer: isDemo ? 18 : 0,
       difficulty: opts.difficulty || "rival",
       paused: false,
       phase: isDemo ? "fighting" : "intro",
@@ -126,19 +146,21 @@ window.GameEngine = (() => {
       round: 1,
       timer: DATA.ROUND_TIME,
       time: 0,
+      timeScale: 1,
+      slowMoTimer: 0,
       inputTick: 0,
       hitstop: 0,
       screenFlash: 0,
       arena,
-      fighters: [
-        makeFighter(p1Def, 0, 360, 1, isDemo),
-        makeFighter(p2Def, 1, 920, -1, isDemo || mode !== "versus"),
-      ],
+      fighters: [p1Lead, p2Lead],
+      teams,
       projectiles: [],
+      fields: [],
       beams: [],
       clash: null,
       particles: [],
       effects: [],
+      decals: [],
       afterimages: [],
       ambient: makeAmbient(arena),
       cam: { x: 640, y: 400, zoom: 1.0, shake: 0, shakeX: 0, shakeY: 0 },
@@ -253,6 +275,16 @@ window.GameEngine = (() => {
 
     world.fighters[0] = makeFighter(p1.def, 0, 360, 1, p1.isAI);
     world.fighters[1] = makeFighter(p2.def, 1, 920, -1, p2.isAI);
+    if (world.teams) {
+      for (let s = 0; s < 2; s++) {
+        const team = world.teams[s];
+        const fresh = team.members.map((m) => makeFighter(m.def, s, s === 0 ? 360 : 920, s === 0 ? 1 : -1, m.isAI));
+        team.members = fresh;
+        team.activeIdx = 0;
+        team.tagCd = 0;
+        world.fighters[s] = fresh[0];
+      }
+    }
     world.fighters[0].roundsWon = wins1;
     world.fighters[1].roundsWon = wins2;
     world.fighters[0].totalDamageDealt = dmg1;
@@ -266,11 +298,15 @@ window.GameEngine = (() => {
     }
 
     world.shot = null;
+    world.fields = [];
+    world.timeScale = 1;
+    world.slowMoTimer = 0;
     world.projectiles = [];
     world.beams = [];
     world.clash = null;
     world.particles = [];
     world.effects = [];
+    world.decals = [];
     world.afterimages = [];
     world.timer = DATA.ROUND_TIME;
     world.phase = "intro";
@@ -304,6 +340,7 @@ window.GameEngine = (() => {
         }
         world.hitstop = Math.max(world.hitstop, 0.09);
         world.screenFlash = 0.28;
+        world.cam.zoom = Math.max(world.cam.zoom, 1.24);
         spawnRing(defender.x + defender.facing * 20, defender.y - 68, "#fde047", 14, 118, 0.30, 9);
         spawnSparks(defender.x + defender.facing * 24, defender.y - 68, "#fff7cc", 14, 480);
         spawnText(defender.x, defender.y - 134, "PARRY! +15", "#fde047", 24);
@@ -326,6 +363,7 @@ window.GameEngine = (() => {
         defender.hitstunDuration = 0.72;
         spawnRing(defender.x, defender.y - 66, "#ff476e", 16, 120, 0.35, 10);
         spawnText(defender.x, defender.y - 138, "GUARD BREAK!", "#ff476e", 22);
+        world.cam.zoom = Math.max(world.cam.zoom, 1.22);
         addShake(12);
         if (!world.demo) window.AudioFX.guardBreak();
       }
@@ -365,11 +403,34 @@ window.GameEngine = (() => {
       world.lastHitText = `${rawDmg} DMG`;
     }
 
+    // Archetype-aware impact spark & ring palette (Android-safe, zero extra draw filters)
+    const rigSparks = {
+      red_saber: ["#ff2244", "#ffe4a0"],
+      king_saber: ["#ff1f42", "#f5e36e"],
+      quake_bisento: ["#e0f7ff", "#7dd3fc"],
+      black_leg: ["#ff7a29", "#fff1a6"],
+      wind_clone: ["#38bdf8", "#ffb703"],
+      lightning_blade: ["#60a5fa", "#c084fc"],
+      armor_titan: ["#f97316", "#60a5fa"],
+      spiral_mask: ["#fb923c", "#fde68a"],
+      three_blade: ["#45ffae", "#deffeb"],
+      straw_hat: ["#ff4534", "#ffdb79"],
+    }[attacker.def.rig];
+    const sparkColor = rigSparks ? rigSparks[0] : aCol.secondary;
+    const ringColor = rigSparks ? rigSparks[1] : aCol.primary;
+
     world.hitstop = Math.max(world.hitstop, hitstop || (heavy ? 0.08 : 0.04));
     addShake(heavy ? 14 : 6);
-    spawnParticles(defender.x, defender.y - 68, aCol.secondary, heavy ? 22 : 10, heavy ? 460 : 280);
-    spawnSparks(defender.x, defender.y - 68, aCol.secondary, heavy ? 16 : 8, heavy ? 560 : 380);
-    spawnRing(defender.x, defender.y - 68, aCol.primary, 10, heavy ? 95 : 54, 0.22, heavy ? 8 : 4);
+    spawnParticles(defender.x, defender.y - 68, sparkColor, heavy ? 20 : 10, heavy ? 460 : 280);
+    spawnSparks(defender.x, defender.y - 68, sparkColor, heavy ? 14 : 8, heavy ? 560 : 380);
+    spawnRing(defender.x, defender.y - 68, ringColor, 10, heavy ? 95 : 54, 0.22, heavy ? 8 : 4);
+    if (heavy && defender.y >= GROUND_Y - 12) {
+      spawnDust(defender.x, GROUND_Y, Math.sign(defender.x - attacker.x || attacker.facing), 5);
+      if (world.decals) {
+        if (world.decals.length >= 8) world.decals.shift();
+        world.decals.push({ x: defender.x, r: 28 + Math.random() * 18, color: ringColor, life: 4.0, maxLife: 4.0 });
+      }
+    }
     spawnText(defender.x + (Math.random() - 0.5) * 26, defender.y - 110, `${rawDmg}`, heavy ? "#ffd166" : "#ffffff", heavy ? 28 : 20);
     if (!world.demo) {
       const move = attacker.state === "attack" ? attacker.activeMove :
@@ -414,6 +475,8 @@ window.GameEngine = (() => {
     loser.vy = -340;
     winner.roundsWon += 1;
     world.screenFlash = 0.85;
+    world.timeScale = 0.28;
+    world.slowMoTimer = 0.62;
     addShake(22);
     spawnRing(loser.x, loser.y - 60, "#ffd166", 20, 220, 0.55, 14);
     spawnParticles(loser.x, loser.y - 60, winner.def.colors.secondary, 36, 520);
@@ -554,6 +617,13 @@ window.GameEngine = (() => {
     const col = getCols(f);
     const ox = f.x + f.facing * 44;
     const oy = f.y - 72;
+    if (sp.type === "field") {
+      SpatialField.cast(world,f,world.fighters[f.slot===0?1:0],(x,y)=>{
+        spawnRing(x,y,col.primary,10,65,.25,6);
+        spawnSparks(x,y,col.secondary,10,360);
+      },sp);
+      return;
+    }
     if (sp.type === "fan") {
       const cnt = sp.count || 3;
       const spread = sp.spread || 0.14;
@@ -600,6 +670,7 @@ window.GameEngine = (() => {
         owner: f.slot,
         kind: "wave",
         crossed: sp.pose === "split",
+        style: sp.vfx?.projStyle || null,
         x: ox,
         y: sp.ground ? GROUND_Y - 26 : oy,
         vx: (sp.speed || 760) * f.facing,
@@ -616,6 +687,14 @@ window.GameEngine = (() => {
         hitIds: [],
       });
     } else if (sp.type === "dash_strike") {
+      if (sp.swapBehind) {
+        const opp = world.fighters[f.slot === 0 ? 1 : 0];
+        if (opp && opp.state !== "ko") {
+          f.x = Math.max(STAGE_LEFT + 28, Math.min(STAGE_RIGHT - 28, opp.x + opp.facing * -78));
+          faceOpponent(f, opp);
+          spawnRing(f.x, f.y - 60, col.primary, 10, 68, 0.22, 6);
+        }
+      }
       f.vx = f.facing * (sp.speed || 1080);
       f.invulnTimer = Math.max(f.invulnTimer, 0.22);
       spawnRing(f.x, f.y - 60, col.primary, 12, 86, 0.24, 8);
@@ -829,8 +908,17 @@ window.GameEngine = (() => {
       if (f.energy >= 50 && !f.overdrive && r < 0.14 * diff.aggression) {
         out.overdrive = true;
       }
+      const plan=f.def.traits?.combatPlan;
+      const planned=plan ? available.filter(i=>{
+        const m=getReg().getSpecial(f.def,i,f.stage), band=plan.bands[i];
+        return band && dist>=band[0] && dist<=band[1] &&
+          (m.type!=="field" || !world.fields?.some(z=>z.owner===f.slot) ||
+            (m.type==="field" && world.fields.some(z=>z.owner===f.slot && !z.mode && SpatialField.contains(z,f) && SpatialField.contains(z,opp))));
+      }) : [];
       if (canUlt && r < diff.ultChance * 0.32 && (dist < 420 || f.def.ult.type === "beam" || f.def.ult.type === "blink_pillar")) {
         f.aiAction = "ult";
+      } else if (plan && planned.length && r < .48) {
+        f.aiSlot=planned[Math.floor(Math.random()*planned.length)];f.aiAction="special";
       } else if (dist > 290 && f.energy < 50 && r < diff.chargeWill) {
         f.aiAction = "charge";
       } else if (f.def.elastic && dist > 105 && dist < 410 && r < .6 &&
@@ -838,11 +926,13 @@ window.GameEngine = (() => {
         const choices = available.filter(i => getReg().getSpecial(f.def,i,f.stage).reach >= dist);
         f.aiSlot = choices.includes(1) && opp.y < f.y-24 ? 1 : choices[Math.floor(Math.random()*choices.length)];
         f.aiAction = "special";
-      } else if (!f.def.elastic && dist > 220 && available.length && r < 0.45) {
+      } else if (!plan && !f.def.elastic && dist > 220 && available.length && r < 0.45) {
         f.aiSlot = available[Math.floor(Math.random() * available.length)];
         f.aiAction = "special";
       } else if (dist < 110 && opp.state === "attack" && r < diff.blockChance) {
         f.aiAction = "block";
+      } else if (plan && dist < plan.spacing*.7 && r < .45) {
+        f.aiAction="retreat";
       } else if (dist < 115) {
         f.aiAction = r < diff.aggression ? "combo" : "retreat";
       } else {
@@ -943,6 +1033,9 @@ window.GameEngine = (() => {
         pose: window.Renderer.getPose(f, world.time),
         alpha: 0.42,
       });
+      if (f.state === "dash" && Math.random() < 0.65) {
+        world.effects.push({ kind: "spark", x: f.x - f.facing * 20, y: f.y - 40 - Math.random() * 52, vx: -f.facing * 320, vy: 0, len: 26, color: f.def.colors.secondary, life: 0.14, maxLife: 0.14 });
+      }
     }
 
     if (active && !world.clash) {
@@ -1113,9 +1206,10 @@ window.GameEngine = (() => {
       }
       if (!sample.live || sample.beat === f.strikeBeat) return;
       const dx = (opp.x - f.x) * f.facing;
-      if (dx < 0 || dx > sample.x + 14 || Math.abs(opp.y - 68 - f.y - sample.height) > m.tolerance) return;
+      const dist = m.radial ? Math.abs(dx) : dx;
+      if ((!m.radial && dx < 0) || dist > sample.x + 14 || Math.abs(opp.y - 68 - f.y - sample.height) > m.tolerance) return;
       f.strikeBeat = sample.beat;
-      f.strikeLimit = dx;
+      f.strikeLimit = dist;
       const last = sample.beat === m.hits - 1;
       queueHit(f, opp, m.dmg, last ? m.kbX : 38, last ? m.kbY : -35, m.hitstop, m.guardDmg, last && m.heavy);
       return;
@@ -1123,7 +1217,7 @@ window.GameEngine = (() => {
     if (f.state !== "attack" || f.moveHitDone) return;
     const m = f.activeMove;
     if (f.stateTime < m.startup || f.stateTime > m.startup + m.active) return;
-    if (m.pose && (f.def.elastic || f.def.rig === "three_blade")) {
+    if (m.pose && window.FighterRigs?.usesTipSampling(f.def)) {
       const sample = Techniques.sample(m, f.stateTime);
       const dx = (opp.x - f.x) * f.facing;
       if (dx >= 0 && dx <= sample.x + 14 && Math.abs(opp.y - 68 - f.y - sample.height) <= 65) {
@@ -1333,6 +1427,12 @@ window.GameEngine = (() => {
       img.alpha -= dt * 2.4;
       if (img.alpha <= 0) world.afterimages.splice(i, 1);
     }
+    if (world.decals) {
+      for (let i = world.decals.length - 1; i >= 0; i--) {
+        world.decals[i].life -= dt;
+        if (world.decals[i].life <= 0) world.decals.splice(i, 1);
+      }
+    }
 
     world.screenFlash = Math.max(0, world.screenFlash - dt * 2.4);
   }
@@ -1375,6 +1475,40 @@ window.GameEngine = (() => {
     }
   }
 
+  function resolveShotImpact(actor, target, m) {
+    applyDamage(actor, target, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, true);
+    if (m.id === "doffy_ult") {
+      world.fields ||= [];
+      world.fields.push({
+        owner: actor.slot,
+        x: target.x,
+        y: target.y - 60,
+        radius: 165,
+        life: 2.2,
+        maxLife: 2.2,
+        mode: "cage",
+        pulse: 0,
+        damage: 12,
+        color: "#f4a8d2",
+      });
+    }
+  }
+
+  function handleRoundOutcome() {
+    if (world.teams) {
+      for (const s of [0, 1]) {
+        const team = world.teams[s];
+        const cur = world.fighters[s];
+        const alt = team.members[1 - team.activeIdx];
+        if (cur.hp <= 0 && alt && alt.hp > 0) tagSwitch(s, "ko");
+      }
+    }
+    if (world.fighters[0].hp <= 0 && world.fighters[1].hp <= 0) { endRound(null, null); return true; }
+    if (world.fighters[0].hp <= 0) { endRound(world.fighters[1], world.fighters[0]); return true; }
+    if (world.fighters[1].hp <= 0) { endRound(world.fighters[0], world.fighters[1]); return true; }
+    return false;
+  }
+
   function confirmShot(actor, target) {
     const m = actor.activeUltDef;
     if (actor.state !== "ult" || !actor.ultFired || m?.type !== "directed_strike" || actor.shotChecked) return;
@@ -1384,28 +1518,38 @@ window.GameEngine = (() => {
         Math.abs(target.y - actor.y) > m.tolerance) return;
     actor.strikeLimit = dx;
     if (target.state === "block") {
-      applyDamage(actor,target,m.dmg,m.kbX,m.kbY,m.hitstop,m.guardDmg,true);
+      applyDamage(actor, target, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, true);
+      return;
+    }
+    if (!specialEffectEnabled) {
+      const col = getCols(actor);
+      actor.shotReturned = true;
+      resolveShotImpact(actor, target, m);
+      if (!world.demo && m.cinematic?.swing) AudioFX.playRecipe(m.cinematic.swing);
+      spawnRing(target.x, target.y - 68, col.secondary, 16, 175, 0.38, 12);
+      spawnSparks(target.x, target.y - 68, col.primary, 22, 580);
+      spawnParticles(target.x, target.y - 68, col.secondary, 26, 520);
+      world.screenFlash = Math.max(world.screenFlash, 0.34);
+      world.cam.zoom = Math.max(world.cam.zoom, 1.18);
+      addShake(18);
       return;
     }
     clearInputs();
-    Techniques.start(world,actor,target,m);
+    Techniques.start(world, actor, target, m);
   }
 
   function step(dt) {
     if (!world || world.paused || world.phase === "match_over") return;
 
     if (world.shot) {
-      Techniques.tick(world, (actor,target,m) => {
-        applyDamage(actor,target,m.dmg,m.kbX,m.kbY,m.hitstop,m.guardDmg,true);
-      });
+      Techniques.tick(world, resolveShotImpact);
       if (!world.shot) {
         clearInputs();
-        const [a,b] = world.fighters;
-        for (const f of [a,b]) {
+        const [a, b] = world.fighters;
+        for (const f of [a, b]) {
           if (f.state === "ult" && f.activeUltDef?.cinematic) f.shotReturned = true;
         }
-        if (a.hp <= 0) endRound(b,a);
-        else if (b.hp <= 0) endRound(a,b);
+        handleRoundOutcome();
       }
       return;
     }
@@ -1415,6 +1559,19 @@ window.GameEngine = (() => {
       return;
     }
 
+    if (world.slowMoTimer > 0) {
+      world.slowMoTimer = Math.max(0, world.slowMoTimer - dt);
+      if (world.slowMoTimer <= 0) world.timeScale = 1;
+      else world.timeScale = 0.28 + (1 - world.slowMoTimer / 0.62) * 0.72;
+      dt *= world.timeScale;
+    }
+    if (world.demo && world.demoSwapTimer > 0) {
+      world.demoSwapTimer -= dt;
+      if (world.demoSwapTimer <= 0) {
+        pickRandomDemo();
+        return;
+      }
+    }
     world.time += dt;
     // Intro / KO / Round flow
     if (!world.demo) {
@@ -1459,7 +1616,7 @@ window.GameEngine = (() => {
 
     updateFighter(p1, p2, raw1, edge1, dt);
     updateFighter(p2, p1, raw2, edge2, dt);
-    for (const f of world.fighters) if (f.def.rig === "three_blade") SwordRig.advance(f, dt);
+    for (const f of world.fighters) window.FighterRigs?.advance(f, dt);
 
     // Prevent exact body overlap on the ground
     const dx = p2.x - p1.x;
@@ -1474,17 +1631,19 @@ window.GameEngine = (() => {
 
     checkMelee(p1, p2);
     checkMelee(p2, p1);
+    SpatialField.tick(world,dt,(a,b,dmg)=>queueHit(a,b,dmg,35,-25,.035,8,false));
     updateProjectiles(dt);
     updateBeams(dt, edge1, edge2);
     if (world.phase === "fighting") {
       for (const hit of contacts) applyDamage(...hit);
-      if (p1.hp <= 0 && p2.hp <= 0) endRound(null, null);
-      else if (p1.hp <= 0) endRound(p2, p1);
-      else if (p2.hp <= 0) endRound(p1, p2);
-      else {
-        confirmShot(p1, p2);
-        confirmShot(p2, p1);
+      if (!handleRoundOutcome()) {
+        confirmShot(world.fighters[0], world.fighters[1]);
+        confirmShot(world.fighters[1], world.fighters[0]);
+        if (!world.shot) handleRoundOutcome();
       }
+    }
+    if (world.teams) {
+      for (const t of world.teams) t.tagCd = Math.max(0, t.tagCd - dt);
     }
     updateVFX(dt);
     updateCamera(dt);
@@ -1529,7 +1688,7 @@ window.GameEngine = (() => {
     const keys = held.get(action);
     if (isDown && !keys.has(source)) {
       keys.add(source);
-      if (buffered.has(action) && world && !world.paused && !world.demo && (side === "p1" || world.mode === "versus") &&
+      if (buffered.has(action) && world && !world.paused && !world.demo && (side === "p1" || world.mode === "versus" || (world.mode === "tag" && !world.fighters[1]?.isAI)) &&
           (world.phase === "fighting" || (world.phase === "intro" && world.phaseTimer <= 0.12))) {
         const queue = pending[side];
         if (queue.length < 8) queue.push({ action, expires: world.inputTick + 7 });
@@ -1582,7 +1741,55 @@ window.GameEngine = (() => {
     KeyJ: "attack", KeyK: "block", KeyL: "dash", KeyU: "charge",
     KeyI: "special", KeyY: "special2", KeyN: "special3", KeyO: "ult", KeyP: "overdrive",
   };
+  function tagSwitch(slot, reason = "manual") {
+    if (!world || !world.teams || world.phase !== "fighting" || world.shot || world.clash) return false;
+    const team = world.teams[slot];
+    const outgoing = team.members[team.activeIdx];
+    const nextIdx = 1 - team.activeIdx;
+    const incoming = team.members[nextIdx];
+    if (!incoming || incoming.hp <= 0) return false;
+    if (reason === "manual" && team.tagCd > 0) return false;
+    const opp = world.fighters[1 - slot];
+    incoming.x = Math.max(STAGE_LEFT + 32, Math.min(STAGE_RIGHT - 32, outgoing.x + (reason === "ko" ? -outgoing.facing * 42 : 0)));
+    incoming.y = GROUND_Y;
+    incoming.vx = incoming.facing * 240;
+    incoming.vy = 0;
+    incoming.facing = opp && opp.x >= incoming.x ? 1 : -1;
+    incoming.energy = Math.max(incoming.energy, Math.min(60, Math.round(outgoing.energy * 0.55 + 20)));
+    incoming.roundsWon = outgoing.roundsWon;
+    incoming.totalDamageDealt = outgoing.totalDamageDealt;
+    incoming.maxComboHit = outgoing.maxComboHit;
+    incoming.state = "idle";
+    incoming.stateTime = 0;
+    incoming.invulnTimer = reason === "ko" ? 0.72 : 0.45;
+    incoming.specialCooldowns = [0, 0, 0];
+    incoming.ultCooldown = 0;
+    incoming.beamRef = null;
+    team.activeIdx = nextIdx;
+    team.tagCd = 8.0;
+    world.fighters[slot] = incoming;
+    spawnRing(incoming.x, incoming.y - 60, incoming.def.colors.primary, 16, 128, 0.34, 10);
+    spawnParticles(incoming.x, incoming.y - 60, incoming.def.colors.secondary, 18, 420);
+    spawnText(incoming.x, incoming.y - 142, reason === "ko" ? "PARTNER IN!" : "TAG IN!", incoming.def.colors.secondary, 22);
+    if (!world.demo) AudioFX.overdrive();
+    return true;
+  }
+
+  function pickRandomDemo() {
+    clearInputs();
+    const ids = DATA.FIGHTERS.map((f) => f.id);
+    const i1 = Math.floor(Math.random() * ids.length);
+    let i2 = Math.floor(Math.random() * ids.length);
+    if (i2 === i1) i2 = (i1 + 1) % ids.length;
+    const arena = DATA.ARENAS[Math.floor(Math.random() * DATA.ARENAS.length)] || DATA.ARENAS[0];
+    world = createWorld({ p1Id: ids[i1], p2Id: ids[i2], arenaId: arena.id, mode: "quick", demo: true, difficulty: "apex" });
+  }
+
   function mapKey(code, isDown) {
+    if (isDown && world?.mode === "tag" && world?.phase === "fighting") {
+      if (code === "KeyV") { tagSwitch(0, "manual"); return; }
+      if (code === "KeyM") { tagSwitch(1, "manual"); return; }
+    }
     const singleArrow = code.startsWith("Arrow") && world?.mode !== "versus";
     if (keys1[code] || singleArrow) setAction(keys1[code] || keys2[code], isDown, "p1", code);
     else if (keys2[code]) setAction(keys2[code], isDown, "p2", code);
@@ -1600,10 +1807,10 @@ window.GameEngine = (() => {
       rafId = requestAnimationFrame(loop);
     },
     startDemo() {
-      clearInputs();
-      const f1 = DATA.FIGHTERS[0] ? DATA.FIGHTERS[0].id : "ignis";
-      const f2 = DATA.FIGHTERS[1] ? DATA.FIGHTERS[1].id : f1;
-      world = createWorld({ p1Id: f1, p2Id: f2, arenaId: "spire", mode: "quick", demo: true, difficulty: "apex" });
+      pickRandomDemo();
+    },
+    tagSwitch(slot = 0) {
+      return tagSwitch(slot, "manual");
     },
     startMatch(opts) {
       clearInputs();
@@ -1628,6 +1835,12 @@ window.GameEngine = (() => {
     },
     setDummyMode(m) {
       if (world) world.trainingDummy = m;
+    },
+    setSpecialEffect(flag) {
+      specialEffectEnabled = !!flag;
+    },
+    getSpecialEffect() {
+      return specialEffectEnabled;
     },
     setInputKey(code, isDown) {
       mapKey(code, isDown);

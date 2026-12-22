@@ -136,7 +136,9 @@ window.CharacterParts = (() => {
     ctx.restore();
   }
 
-  function drawAccessory(ctx, acc, pose, col, time, scale) {
+  function drawAccessory(ctx, acc, pose, col, time, scale, f) {
+    const vxDrag = f ? Math.min(28, Math.abs(f.vx || 0) * 0.045) : 0;
+    const vyLift = f ? Math.max(-14, Math.min(18, (f.vy || 0) * -0.025)) : 0;
     const wave = Math.sin(time * 11) * 8;
     const wave2 = Math.cos(time * 9) * 6;
     const color = acc.color || col.primary;
@@ -148,13 +150,13 @@ window.CharacterParts = (() => {
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(pose.shoulderX - 2, pose.shoulderY - 6);
-      ctx.quadraticCurveTo(pose.shoulderX - 28, pose.shoulderY + 2 + wave * 0.5, pose.shoulderX - 58, pose.shoulderY + 18 + wave);
+      ctx.quadraticCurveTo(pose.shoulderX - 28 - vxDrag * 0.5, pose.shoulderY + 2 + vyLift * 0.4 + wave * 0.5, pose.shoulderX - 58 - vxDrag, pose.shoulderY + 18 + vyLift + wave);
       ctx.stroke();
       ctx.strokeStyle = accent;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(pose.shoulderX - 2, pose.shoulderY - 4);
-      ctx.quadraticCurveTo(pose.shoulderX - 22, pose.shoulderY - 12 - wave2 * 0.4, pose.shoulderX - 46, pose.shoulderY - 4 + wave2);
+      ctx.quadraticCurveTo(pose.shoulderX - 22 - vxDrag * 0.4, pose.shoulderY - 12 + vyLift * 0.3 - wave2 * 0.4, pose.shoulderX - 46 - vxDrag * 0.8, pose.shoulderY - 4 + vyLift * 0.7 + wave2);
       ctx.stroke();
     } else if (acc.preset === "cape" || acc.preset === "split_cape") {
       ctx.fillStyle = color;
@@ -538,9 +540,14 @@ window.CharacterParts = (() => {
     const len = w.length || 56;
     let ang = w.angle ?? -0.55;
     if (f.state === "attack") {
-      ang = f.comboStep % 2 === 0 ? 0.15 : -0.95;
+      const st = (f.comboStep || 0) % 4;
+      ang = st === 0 ? 0.1 : st === 1 ? -0.95 : st === 2 ? -0.45 : 0.35;
+    } else if (f.state === "run") {
+      ang = -2.65;
     } else if (f.state === "dash") {
       ang = 2.65;
+    } else if (f.state === "block") {
+      ang = -1.4;
     } else if (f.state === "special" || f.state === "ult") {
       ang = -0.1;
     } else if (w.anchor === "back") {
@@ -695,15 +702,15 @@ window.CharacterParts = (() => {
     ctx.scale(scale, scale);
 
     for (const acc of app.accessories || []) {
-      if (acc.layer !== "front") drawAccessory(ctx, acc, pose, col, time, 1);
+      if (acc.layer !== "front") drawAccessory(ctx, acc, pose, col, time, 1, f);
     }
     if (ev && Array.isArray(ev.extraParts)) {
       for (const part of ev.extraParts) {
-        if (part.layer !== "front") drawAccessory(ctx, part, pose, col, time, 1);
+        if (part.layer !== "front") drawAccessory(ctx, part, pose, col, time, 1, f);
       }
     }
     if (app.outfit && app.outfit.belt && app.outfit.belt.preset === "sash") {
-      drawAccessory(ctx, { preset: "sash", color: app.outfit.belt.color || col.accent || col.secondary }, pose, col, time, 1);
+      drawAccessory(ctx, { preset: "sash", color: app.outfit.belt.color || col.accent || col.secondary }, pose, col, time, 1, f);
     }
     for (const w of app.weapons || []) {
       if (w.anchor === "back") drawWeapon(ctx, w, pose, col, f);
@@ -762,10 +769,45 @@ window.CharacterParts = (() => {
       back += `<path d="M9 17 L4 8 L13 11 L15 2 L20 10 L27 3 L26 12 L35 9 L29 18 Z" fill="${app.hair.color || col.primary}" stroke="${col.secondary}" stroke-width="1"/>`;
     } else if (app.hair && app.hair.preset === "wild_spikes") {
       back += `<path d="M10 15 L5 7 L14 10 L17 2 L22 9 L30 5 L27 14 Z" fill="${app.hair.color || col.primary}" stroke="${col.secondary}" stroke-width="0.9"/>`;
+    } else if (def.silhouette === "crimson_knight") {
+      // IGNIS — Crimson Shadow Knight portrait
+      back += `<path d="M18 10 Q8 2 2 14 Q11 10 18 14 Z" fill="${col.primary}" stroke="${col.secondary}" stroke-width="1"/>`;
+      back += `<path d="M8 38 L13 24 L27 24 L32 38 Z" fill="#22070d" stroke="${col.outline}" stroke-width="1.2"/>`;
+      return `<svg viewBox="0 0 40 40" width="100%" height="100%">
+        ${back}
+        <path d="M12 37 Q20 24 28 37" fill="#140b0f" stroke="${col.outline}" stroke-width="2"/>
+        <path d="M12 18 L18 8 L28 13 L29 22 L20 27 L12 23 Z" fill="#1a080d" stroke="${col.outline}" stroke-width="1.8"/>
+        <rect x="18" y="15.5" width="9.5" height="2.8" rx="1" fill="${stage >= 2 ? "#fff0f2" : col.eye}"/>
+        ${stage >= 2 ? `<path d="M15 11 L10 2 L19 8 Z M24 10 L31 3 L27 13 Z" fill="${col.secondary}"/>` : ""}
+      </svg>`;
+    } else if (def.silhouette === "hiro") {
+      // HIRO — Stage-aware portrait: Base = clean white circular head, NO cape; Awakened/Apex = red cape + golden aura glint
+      const cape = stage >= 1 ? `<path d="M8 38 Q12 24 20 25 Q28 24 32 38 Z" fill="${stage >= 2 ? "#b91c1c" : "#dc2626"}" stroke="${stage >= 2 ? "#ffe66d" : "#ff8a8a"}" stroke-width="1.2"/>` : "";
+      const swordGlint = stage >= 1 ? `<line x1="31" y1="26" x2="38" y2="6" stroke="${stage >= 2 ? "#ffffff" : "#ffe66d"}" stroke-width="2.4" stroke-linecap="round"/>` : "";
+      const eyeC = stage >= 2 ? "#d97706" : "#141418";
+      return `<svg viewBox="0 0 40 40" width="100%" height="100%">
+        ${cape}
+        <path d="M12 37 Q20 24 28 37" fill="#141418" stroke="${col.outline}" stroke-width="1.8"/>
+        <circle cx="20" cy="18" r="8.8" fill="#f8fafc" stroke="${col.outline}" stroke-width="2"/>
+        <circle cx="19" cy="17.5" r="1.4" fill="${eyeC}"/>
+        <circle cx="24" cy="17.5" r="1.4" fill="${eyeC}"/>
+        <path d="M16.5 14 L20.5 15 M22.5 15 L26 14" stroke="${eyeC}" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M18.5 21.8 Q21.5 23.2 24 21.4" stroke="${eyeC}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        ${swordGlint}
+      </svg>`;
     } else if (def.silhouette === "solar") {
       back += `<path d="M12 13 L8 4 L18 9 L20 2 L24 9 L32 5 L27 13 Z" fill="${col.primary}"/>`;
     } else if (def.silhouette === "storm") {
-      back += `<path d="M14 11 L7 4 L12 8 L4 1" stroke="${col.primary}" stroke-width="2" fill="none"/>`;
+      back += `<path d="M14 11 L6 4 L13 9 L3 1" stroke="${col.primary}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 10 L14 3 L19 1" stroke="${col.secondary}" stroke-width="1.4" fill="none"/>`;
+    } else if (def.silhouette === "titan") {
+      // TITAN — Heavy armored purple juggernaut portrait with swept horns
+      return `<svg viewBox="0 0 40 40" width="100%" height="100%">
+        <path d="M5 38 Q12 22 20 25 Q28 22 35 38 Z" fill="${col.primary}" stroke="#201028" stroke-width="1.6"/>
+        <path d="M12 13 L5 2 L16 10 Z M28 13 L35 2 L24 10 Z" fill="${col.secondary}"/>
+        <circle cx="20" cy="18" r="9.2" fill="${col.body}" stroke="${col.outline}" stroke-width="2.2"/>
+        <path d="M17 15.5 L26 16.5 L24 19.5 Z" fill="${stage >= 2 ? "#ffffff" : col.eye}"/>
+        <polygon points="20,27 23,31 20,35 17,31" fill="${stage >= 1 ? col.secondary : col.primary}"/>
+      </svg>`;
     } else if (def.silhouette === "wraith") {
       back += `<path d="M10 22 A11 11 0 0 1 18 5" stroke="${col.primary}" stroke-width="2.2" fill="none"/>`;
     }

@@ -1,8 +1,21 @@
 # Current game status
 
+## Special Effect On/Off toggle · 2026-12-21
+
+Added a persistent **Special Effect: ON / OFF** setting (`localStorage` key `apex_special_effect`, default `ON`) accessible on the Title footer, Pause menu, and bottom HUD `FX` button. When `ON`, `directed_strike` ultimates (`F` / `O`) open the normal fullscreen cinematic window. When `OFF`, no separate window is created: the same ultimate damage, knockback, Doffy cage field, and round KO execute directly on the live arena screen with an on-arena impact burst. Verified in Node simulation and localhost Chrome (`0` console errors, `50/50` requests OK); physical Android touch testing remains open.
+
+## Expansion Phase 2 review
+
+Open [the local motion viewer](reference-review/refinement/index.html) to compare the latest adjustments against the previous visual pass. The samples use the real character rig with controlled state times. The per-fighter picker, versus, pose and ultimate links provide context at game scale. [Refinement notes and testing](CHANGELOG.md#guest-motion-refinement) cover the remaining limits.
+
+30 fighters are registered. The second group of ten has a new visual pass across portraits, previews, combat and cinematics. Open reference-review/visual-pass/index.html locally to see the comparison and poses. The review files stay out of the web build. Owner visual sign-off and physical Android testing are still open. See [the per-fighter notes](CHANGELOG.md#expansion-2-visual-review).
+
+
+Seven guest fighters received distinct animated visual accents. See CHANGELOG.md for browser test results and the older arcade test limitation.
+
 ## Guest pilot · owner review
 
-Twelve fighters are playable. Luffy and Zoro are local review prototypes based on owner-provided images. [Blueprints](FIGHTER_BLUEPRINTS.md) cover all ten requested guests. Keep the remaining eight at design stage until owner review. For Zoro select Training, charge with Q, then use Z, R, C, Space or F within 455 units. Threefold Eclipse requires 80 energy and an unguarded hit. See [test evidence](CHANGELOG.md).
+Twenty fighters are playable (4 built-ins, 5 foundational Gami, 1 bonus, and all 10 local-review guest fighters: Luffy, Zoro, Red-Haired Shanks, Vinsmoke Sanji, Whitebeard, Gol D. Roger, Naruto Uzumaki, Sasuke Uchiha, Madara Uchiha, and Tobi). All 10 guest specs validate with 0 errors and have dedicated procedural rigs, portraits, 5 custom SVG icons each, synthesized Web Audio recipes, 3 evolution stages, and confirmed-hit cinematic ultimates. Zoro and Shanks remain available for owner review. Keep guest identities local pending rights clearance or replacement. See [test evidence](CHANGELOG.md).
 
 ## Phase 4 · 2026-12-21
 
@@ -22,7 +35,7 @@ The source contains a playable combat loop and character tools. Browser playabil
 
 ## Implemented in source
 
-- Quick Battle against AI, shared-device Versus, Arcade and Training. Novice, Rival and Apex difficulty presets. Three arenas identified by spire, foundry and sanctum. Standard rounds last 99 seconds, first to two wins. Training disables the timer, replenishes P1 and protects the dummy from KO.
+- Quick Battle against AI, shared-device Versus, Arcade, Training, Tag Relay (2v2), Tournament Cup (4/8 bracket) and Survival Gauntlet (with local best-streak tracking), plus an animated VS Face-Off waiting screen and rotating 20-fighter/5-arena attract title screen. Novice, Rival and Apex difficulty presets. Five arenas identified by spire, foundry, sanctum, harbor and shrine with parallax layers, animated props, drifting petals and fading ground impact decals. Standard rounds last 99 seconds, first to two wins. Training disables the timer, replenishes P1 and protects the dummy from KO.
 - Search and tag filters, previews, arena choice, health, guard and energy indicators, action cooldowns, round results, pause and rematch.
 - Buffered melee chains with startup, active and recovery windows, knockback, hitstop, guard break, 170 ms parry window, dash, energy charging, transformations, projectiles, ultimates and beam clashes.
 - Procedural poses, modular costume parts, portraits, auras, trails, sparks, rings, floating text, flash, camera zoom and shake. Synthesized sounds and recorded voice hooks. No recording assets found.

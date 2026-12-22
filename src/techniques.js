@@ -36,7 +36,17 @@ window.Techniques = (() => {
 
   function render(ctx, w, h, world, draw) {
     const {actor, target, track, move, tick:t} = world.shot;
+    if (track.style === "pirate") return PirateRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "spatial") return LawRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "meridian") return SaberRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "eclipse") return SwordRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "kiln") return KickRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "bell") return BisentoRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "longitude") return RogerRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "confluence") return NarutoRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "sentinel") return SasukeRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "firmament") return MadaraRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "axis") return TobiRig.cinematic(ctx,w,h,world,draw);
     const intro = ease(t / 9);
     const pull = ease((t - 19) / (track.release - 19));
     const drive = ease((t - track.release) / (track.impact - track.release)) * (1 - ease((t-track.return)/16));

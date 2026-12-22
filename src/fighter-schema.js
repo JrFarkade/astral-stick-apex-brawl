@@ -5,7 +5,7 @@ window.FighterRegistry = (() => {
     throw new Error("src/registry.js must load before src/fighter-schema.js");
   }
 
-  const VALID_SPECIAL_TYPES = new Set(["orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage", "blade_arc","stretch"]);
+  const VALID_SPECIAL_TYPES = new Set(["field", "orb", "fan", "boomerang", "shockwave", "wave", "dash_strike", "barrage", "blade_arc","stretch"]);
   const VALID_ULT_TYPES = new Set(["beam", "blink_pillar", "nova", "slash_storm", "directed_strike"]);
 
   function validateBlueprint(def) {

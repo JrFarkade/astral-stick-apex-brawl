@@ -1,0 +1,158 @@
+{
+  "id": "roger",
+  "schemaVersion": 2,
+  "name": "Gol D. Roger",
+  "title": "Pirate King",
+  "role": "Haki Swordsman",
+  "summary": "Carries the saber Ace over his shoulder and unleashes devastating crimson-gold Kamusari shockwaves.",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "tags": ["guest", "blade", "red", "heavy"],
+  "inspiration": {
+    "archetype": "Owner-supplied Roger reference image. Local review only.",
+    "originalityTransformations": [
+      "Custom RogerRig with no-hat silhouette, fringed gold epaulets, white ruffled cuffs and Ace basket D-guard",
+      "Gold-black Haki Sovereign Surf wave renderer",
+      "Original Kamusari (Divine Departure) shock-cone cinematic and dual-bass crack audio"
+    ]
+  },
+  "rig": "king_saber",
+  "normalIcon": "ace_saber",
+  "colors": {
+    "body": "#eab68c",
+    "outline": "#15101b",
+    "primary": "#ff1f42",
+    "secondary": "#f5e36e",
+    "accent": "#9d1c28",
+    "aura": "rgba(255, 31, 66, 0.58)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": { "scale": 1.08, "headR": 16.5, "limbW": 11, "torsoW": 24 },
+    "outfit": { "coat": "#9d1c28", "shirt": "#d87c8c", "trousers": "#dda92c", "sash": "#cfba78" },
+    "aura": { "style": "wind", "streaks": 5 }
+  },
+  "stats": {
+    "hp": 1090, "speed": 374, "jumpVel": 692, "dashSpeed": 1140, "dashDuration": 0.15,
+    "attackMul": 1.04, "energyGainMul": 1.0, "guardMax": 114,
+    "display": { "power": 97, "speed": 79, "range": 90, "defense": 87 }
+  },
+  "traits": {},
+  "animations": { "status": "procedural", "stance": "ace on shoulder" },
+  "voice": { "status": "spec_only", "lines": [{ "cue": "ult", "text": "Kamusari!", "status": "spec_only" }] },
+  "assetManifest": {
+    "generatedAt": "2026-12-21",
+    "items": [
+      { "type": "rig", "status": "procedural" },
+      { "type": "icons", "status": "procedural" },
+      { "type": "audio", "status": "synthesized_recipe" },
+      { "type": "voice", "status": "spec_only" }
+    ]
+  },
+  "evolutions": [
+    {
+      "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0,
+      "statMul": { "atk": 1, "speed": 1, "dash": 1, "energyGain": 1 },
+      "colorOverrides": {}, "auraOverride": { "style": "wind", "streaks": 5 }, "moveOverrides": {},
+      "transformFx": { "zoom": 1.15, "flash": 0.25 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 140, "dur": 0.32, "vol": 0.1, "wave": "triangle" }] }
+    },
+    {
+      "name": "Broadside", "stage": 1, "energyCost": 50, "drainRate": 6,
+      "statMul": { "atk": 1.12, "speed": 1.1, "dash": 1.08, "energyGain": 1 },
+      "colorOverrides": { "primary": "#ff3855", "aura": "rgba(255, 56, 85, 0.65)" },
+      "auraOverride": { "style": "wind_vortex", "streaks": 7 },
+      "moveOverrides": { "gilt_guard": { "guardDmg": 28 } },
+      "transformFx": { "zoom": 1.24, "flash": 0.36 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 72, "dur": 0.44, "vol": 0.13, "wave": "sawtooth" }] }
+    },
+    {
+      "name": "High Crown", "stage": 2, "energyCost": 85, "drainRate": 9,
+      "statMul": { "atk": 1.25, "speed": 1.15, "dash": 1.14, "energyGain": 1 },
+      "colorOverrides": { "primary": "#ff173a", "secondary": "#fff3a6", "aura": "rgba(255, 23, 58, 0.72)" },
+      "auraOverride": { "style": "apex_storm", "streaks": 10, "sparks": true },
+      "moveOverrides": { "sovereign_surf": { "speed": 1120 }, "ult": { "reach": 540 } },
+      "transformFx": { "zoom": 1.32, "flash": 0.48 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 160, "f2": 48, "dur": 0.56, "vol": 0.15, "wave": "sawtooth" }, { "type": "noise", "freq": 1100, "dur": 0.32, "vol": 0.12, "q": 1.5 }] }
+    }
+  ],
+  "combo": [
+    {
+      "id": "ace_pommel", "name": "Pommel Check", "pose": "guard", "icon": "ace_saber",
+      "startup": 0.09, "active": 0.08, "recovery": 0.14, "dmg": 35, "reach": 124, "hitY": -68,
+      "hitstop": 0.04, "heavy": false, "kbX": 95, "kbY": -40, "lunge": 135, "guardDmg": 11, "energy": 6, "haki": 0.2,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 920, "f2": 360, "dur": 0.14, "vol": 0.09, "wave": "triangle" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 420, "f2": 140, "dur": 0.16, "vol": 0.11, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "ace_sweep", "name": "Waist Sweep", "pose": "wheel", "icon": "ace_saber",
+      "startup": 0.11, "active": 0.09, "recovery": 0.16, "dmg": 43, "reach": 138, "hitY": -68,
+      "hitstop": 0.048, "heavy": false, "kbX": 140, "kbY": -75, "lunge": 160, "guardDmg": 13, "energy": 7, "haki": 0.38,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1950, "dur": 0.16, "vol": 0.11, "q": 2 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 340, "f2": 115, "dur": 0.18, "vol": 0.12, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "ace_cleave", "name": "Shoulder Cleave", "pose": "cleave", "icon": "ace_saber",
+      "startup": 0.16, "active": 0.1, "recovery": 0.26, "dmg": 56, "reach": 152, "hitY": -68,
+      "hitstop": 0.068, "heavy": true, "kbX": 445, "kbY": -230, "lunge": 175, "guardDmg": 20, "energy": 9, "haki": 0.72,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1450, "dur": 0.22, "vol": 0.12, "q": 1.6 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 210, "f2": 64, "dur": 0.26, "vol": 0.14, "wave": "sawtooth" }] }
+    }
+  ],
+  "specials": [
+    {
+      "id": "gilt_guard", "name": "Gilt Guard", "description": "Heavy gold basket-guard bash that sets up Ace.",
+      "type": "blade_arc", "slot": 1, "pose": "guard", "icon": "gilt_guard",
+      "reach": 148, "startup": 0.14, "active": 0.12, "recovery": 0.22, "dmg": 68,
+      "kbX": 285, "kbY": -90, "cost": 20, "cooldown": 0.7, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 46, "hitstop": 0.06, "guardDmg": 19, "heavy": false, "haki": 0.45, "step": 180,
+      "vfx": { "preset": "gilt_guard", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 1320, "f2": 480, "dur": 0.18, "vol": 0.1, "wave": "sine" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 480, "f2": 140, "dur": 0.2, "vol": 0.12, "wave": "triangle" }] }
+    },
+    {
+      "id": "quarterdeck_wheel", "name": "Quarterdeck Wheel", "description": "Pivot through a wide crimson-gold Haki horizontal arc.",
+      "type": "blade_arc", "slot": 2, "pose": "wheel", "icon": "quarterdeck",
+      "reach": 210, "startup": 0.22, "active": 0.22, "recovery": 0.3, "dmg": 105,
+      "kbX": 340, "kbY": -200, "cost": 35, "cooldown": 1.5, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 54, "hitstop": 0.075, "guardDmg": 28, "heavy": true, "haki": 0.75, "step": 190,
+      "vfx": { "preset": "quarterdeck", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1720, "dur": 0.25, "vol": 0.12, "q": 1.7 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 78, "dur": 0.24, "vol": 0.13, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "sovereign_surf", "name": "Sovereign Surf", "description": "Drive Ace low to unleash a surging gold-black Haki crescent wave.",
+      "type": "wave", "slot": 3, "pose": "surf", "icon": "sovereign_surf",
+      "reach": 1150, "speed": 980, "radius": 44, "startup": 0.3, "active": 0.12, "recovery": 0.36, "dmg": 154,
+      "kbX": 490, "kbY": -180, "cost": 55, "cooldown": 2.9, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 64, "hitstop": 0.09, "guardDmg": 38, "heavy": true, "haki": 0.92,
+      "vfx": { "preset": "sovereign_surf", "projStyle": "sovereign", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 320, "f2": 82, "dur": 0.38, "vol": 0.13, "wave": "sawtooth" }, { "type": "noise", "freq": 1480, "dur": 0.3, "vol": 0.12, "q": 1.6 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 160, "f2": 48, "dur": 0.34, "vol": 0.15, "wave": "sawtooth" }] }
+    }
+  ],
+  "ult": {
+    "id": "kamusari", "name": "Kamusari (Divine Departure)", "description": "Full-weight Ace swing releasing an unstoppable crimson-gold Haki shock cone.",
+    "type": "directed_strike", "slot": 4, "pose": "kamusari", "icon": "last_longitude",
+    "reach": 500, "startup": 0.45, "active": 1.6, "recovery": 0.52, "dmg": 286,
+    "kbX": 815, "kbY": -320, "cost": 80, "cooldown": 5.2, "hits": 1, "interval": 0,
+    "hitY": -68, "tolerance": 86, "hitstop": 0.15, "guardDmg": 56, "heavy": true, "haki": 1, "duration": 0,
+    "vfx": { "preset": "kamusari", "callout": false },
+    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 240, "f2": 62, "dur": 0.5, "vol": 0.14, "wave": "sawtooth" }] },
+    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 110, "f2": 32, "dur": 0.56, "vol": 0.17, "wave": "sawtooth" }, { "type": "noise", "freq": 1520, "dur": 0.28, "vol": 0.13, "q": 1.4 }] },
+    "cinematic": {
+      "style": "longitude", "ticks": 88, "release": 48, "impact": 60, "return": 74,
+      "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 58, "dur": 0.65, "vol": 0.13, "wave": "sawtooth" }] },
+      "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2100, "dur": 0.28, "vol": 0.13, "q": 1.5 }] }
+    }
+  },
+  "sounds": {
+    "dash": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1650, "dur": 0.14, "vol": 0.1, "q": 1.9 }] },
+    "charge": { "status": "synthesized_recipe", "recipe": [{ "f1": 280, "f2": 130, "dur": 0.2, "vol": 0.08, "wave": "triangle" }] },
+    "block": { "status": "synthesized_recipe", "recipe": [{ "f1": 2100, "f2": 1240, "dur": 0.12, "vol": 0.09, "wave": "sine" }] },
+    "victory": { "status": "synthesized_recipe", "recipe": [{ "f1": 440, "f2": 880, "dur": 0.34, "vol": 0.09, "wave": "triangle" }] },
+    "ko": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 48, "dur": 0.45, "vol": 0.13, "wave": "sawtooth" }] },
+    "pulse": { "status": "synthesized_recipe", "recipe": [{ "f1": 740, "f2": 220, "dur": 0.14, "vol": 0.09, "wave": "sawtooth" }] },
+    "crackle": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1600, "dur": 0.2, "vol": 0.12, "q": 1.6 }] }
+  }
+}

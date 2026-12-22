@@ -1,0 +1,889 @@
+{
+  "id": "crocodile",
+  "schemaVersion": 2,
+  "name": "Sir Crocodile",
+  "title": "Desert King",
+  "role": "Sand Controller",
+  "summary": "Sand Controller with a distinct staged guest kit.",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "tags": [
+    "guest",
+    "sand_controller"
+  ],
+  "inspiration": {
+    "archetype": "User supplied crocodile reference, local review only",
+    "originalityTransformations": [
+      "Original articulated canvas geometry",
+      "Custom staged palette and silhouette",
+      "Synthesized sound and effect cues"
+    ]
+  },
+  "rig": "pirate_profile",
+  "normalIcon": "crocodile_normal",
+  "colors": {
+    "body": "#e9b58e",
+    "outline": "#101726",
+    "primary": "#e5a13e",
+    "secondary": "#ffe2a1",
+    "accent": "#408d62",
+    "aura": "rgba(229, 161, 62, 0.55)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": {
+      "scale": 1.0,
+      "headR": 16,
+      "limbW": 8,
+      "torsoW": 18
+    },
+    "outfit": {
+      "coat": "#192537",
+      "pants": "#3372a3"
+    },
+    "aura": {
+      "style": "electric",
+      "streaks": 5
+    }
+  },
+  "stats": {
+    "hp": 995,
+    "speed": 408,
+    "jumpVel": 715,
+    "dashSpeed": 1220,
+    "dashDuration": 0.14,
+    "attackMul": 1.02,
+    "energyGainMul": 1.02,
+    "guardMax": 96,
+    "display": {
+      "power": 92,
+      "speed": 91,
+      "range": 88,
+      "defense": 76
+    }
+  },
+  "traits": {
+    "combatPlan": {
+      "spacing": 240,
+      "bands": [
+        [
+          80,
+          500
+        ],
+        [
+          40,
+          250
+        ],
+        [
+          0,
+          210
+        ]
+      ]
+    }
+  },
+  "animations": {
+    "status": "procedural",
+    "stance": "Sand Controller"
+  },
+  "voice": {
+    "status": "spec_only",
+    "lines": []
+  },
+  "assetManifest": {
+    "generatedAt": "2026-12-21",
+    "items": [
+      {
+        "type": "rig",
+        "status": "procedural"
+      },
+      {
+        "type": "icons",
+        "status": "procedural"
+      },
+      {
+        "type": "audio",
+        "status": "synthesized_recipe"
+      },
+      {
+        "type": "voice",
+        "status": "spec_only"
+      }
+    ]
+  },
+  "evolutions": [
+    {
+      "name": "Base",
+      "stage": 0,
+      "energyCost": 0,
+      "drainRate": 0,
+      "statMul": {
+        "atk": 1,
+        "speed": 1,
+        "dash": 1,
+        "energyGain": 1
+      },
+      "colorOverrides": {},
+      "auraOverride": {
+        "style": "electric",
+        "streaks": 4
+      },
+      "moveOverrides": {},
+      "transformFx": {
+        "zoom": 1.15,
+        "flash": 0.25
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 320.0,
+            "f2": 153.6,
+            "dur": 0.26,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 672.0,
+            "dur": 0.14300000000000002,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sandstorm",
+      "stage": 1,
+      "energyCost": 50,
+      "drainRate": 6,
+      "statMul": {
+        "atk": 1.12,
+        "speed": 1.12,
+        "dash": 1.12,
+        "energyGain": 1
+      },
+      "colorOverrides": {},
+      "auraOverride": {
+        "style": "electric",
+        "streaks": 7,
+        "sparks": true
+      },
+      "moveOverrides": {},
+      "transformFx": {
+        "zoom": 1.24,
+        "flash": 0.35
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 384.0,
+            "f2": 184.32,
+            "dur": 0.37,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 806.4000000000001,
+            "dur": 0.20350000000000001,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      }
+    },
+    {
+      "name": "Desert Apex",
+      "stage": 2,
+      "energyCost": 85,
+      "drainRate": 9,
+      "statMul": {
+        "atk": 1.24,
+        "speed": 1.16,
+        "dash": 1.15,
+        "energyGain": 1
+      },
+      "colorOverrides": {},
+      "auraOverride": {
+        "style": "apex_storm",
+        "streaks": 9,
+        "sparks": true
+      },
+      "moveOverrides": {},
+      "transformFx": {
+        "zoom": 1.32,
+        "flash": 0.45
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 448.0,
+            "f2": 215.04,
+            "dur": 0.48,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 940.8000000000001,
+            "dur": 0.264,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      }
+    }
+  ],
+  "combo": [
+    {
+      "id": "crocodile_normal0",
+      "name": "Opening Strike",
+      "pose": "down",
+      "icon": "crocodile_normal",
+      "startup": 0.07,
+      "active": 0.08,
+      "recovery": 0.12,
+      "dmg": 31,
+      "reach": 118,
+      "hitY": -68,
+      "hitstop": 0.032,
+      "heavy": false,
+      "kbX": 70,
+      "kbY": -25,
+      "lunge": 145,
+      "guardDmg": 9,
+      "energy": 5,
+      "haki": 0.1,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 320.0,
+            "f2": 153.6,
+            "dur": 0.12,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 672.0,
+            "dur": 0.066,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 144.0,
+            "f2": 69.12,
+            "dur": 0.16,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 302.40000000000003,
+            "dur": 0.08800000000000001,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      }
+    },
+    {
+      "id": "crocodile_normal1",
+      "name": "Return Strike",
+      "pose": "up",
+      "icon": "crocodile_normal",
+      "startup": 0.08,
+      "active": 0.08,
+      "recovery": 0.13,
+      "dmg": 39,
+      "reach": 126,
+      "hitY": -68,
+      "hitstop": 0.038,
+      "heavy": false,
+      "kbX": 100,
+      "kbY": -45,
+      "lunge": 170,
+      "guardDmg": 11,
+      "energy": 6,
+      "haki": 0.25,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 368.0,
+            "f2": 176.64,
+            "dur": 0.155,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 772.8000000000001,
+            "dur": 0.08525,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 128.57142857142856,
+            "f2": 61.7142857142857,
+            "dur": 0.2,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 270.0,
+            "dur": 0.11000000000000001,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      }
+    },
+    {
+      "id": "crocodile_normal2",
+      "name": "Finishing Strike",
+      "pose": "heavy",
+      "icon": "crocodile_normal",
+      "startup": 0.13,
+      "active": 0.09,
+      "recovery": 0.22,
+      "dmg": 50,
+      "reach": 134,
+      "hitY": -68,
+      "hitstop": 0.055,
+      "heavy": true,
+      "kbX": 420,
+      "kbY": -210,
+      "lunge": 195,
+      "guardDmg": 15,
+      "energy": 8,
+      "haki": 0.55,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 416.0,
+            "f2": 199.68,
+            "dur": 0.19,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 873.6,
+            "dur": 0.10450000000000001,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 116.12903225806451,
+            "f2": 55.74193548387096,
+            "dur": 0.24,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 243.8709677419355,
+            "dur": 0.132,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      }
+    }
+  ],
+  "specials": [
+    {
+      "id": "crocodile_s1",
+      "name": "Desert Spada",
+      "description": "Sand Controller technique 1",
+      "type": "wave",
+      "slot": 1,
+      "pose": "crocodile_pose0",
+      "icon": "crocodile_s1",
+      "reach": 190,
+      "startup": 0.12,
+      "active": 0.1,
+      "recovery": 0.22,
+      "dmg": 62,
+      "kbX": 260,
+      "kbY": -70,
+      "cost": 20,
+      "cooldown": 0.7,
+      "hits": 1,
+      "interval": 0,
+      "hitY": -68,
+      "tolerance": 42,
+      "hitstop": 0.05,
+      "guardDmg": 16,
+      "heavy": false,
+      "haki": 0.5,
+      "step": 250,
+      "vfx": {
+        "preset": "injection",
+        "callout": true,
+        "projStyle": "sand_edge"
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 464.0,
+            "f2": 222.72,
+            "dur": 0.225,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 974.4000000000001,
+            "dur": 0.12375000000000001,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 105.88235294117648,
+            "f2": 50.82352941176471,
+            "dur": 0.28,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 222.3529411764706,
+            "dur": 0.15400000000000003,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      },
+      "speed": 880,
+      "radius": 28,
+      "count": 3,
+      "spread": 0.13
+    },
+    {
+      "id": "crocodile_s2",
+      "name": "Sables",
+      "description": "Sand Controller technique 2",
+      "type": "field",
+      "slot": 2,
+      "pose": "crocodile_pose1",
+      "icon": "crocodile_s2",
+      "reach": 650,
+      "startup": 0.22,
+      "active": 0.14,
+      "recovery": 0.32,
+      "dmg": 19,
+      "kbX": 260,
+      "kbY": -70,
+      "cost": 35,
+      "cooldown": 1.5,
+      "hits": 1,
+      "interval": 0,
+      "hitY": -68,
+      "tolerance": 42,
+      "hitstop": 0.05,
+      "guardDmg": 16,
+      "heavy": false,
+      "haki": 0.5,
+      "step": 250,
+      "vfx": {
+        "preset": "injection",
+        "callout": true
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 512.0,
+            "f2": 245.76,
+            "dur": 0.26,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 1075.2,
+            "dur": 0.14300000000000002,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 97.2972972972973,
+            "f2": 46.7027027027027,
+            "dur": 0.32,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 204.32432432432435,
+            "dur": 0.17600000000000002,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      },
+      "speed": 880,
+      "radius": 28,
+      "count": 3,
+      "spread": 0.13,
+      "fieldMode": "storm"
+    },
+    {
+      "id": "crocodile_s3",
+      "name": "Ground Secco",
+      "description": "Sand Controller technique 3",
+      "type": "field",
+      "slot": 3,
+      "pose": "crocodile_pose2",
+      "icon": "crocodile_s3",
+      "reach": 220,
+      "startup": 0.28,
+      "active": 0.42,
+      "recovery": 0.4,
+      "dmg": 19,
+      "kbX": 260,
+      "kbY": -70,
+      "cost": 55,
+      "cooldown": 2.9,
+      "hits": 1,
+      "interval": 0,
+      "hitY": -68,
+      "tolerance": 42,
+      "hitstop": 0.05,
+      "guardDmg": 16,
+      "heavy": false,
+      "haki": 0.5,
+      "step": 250,
+      "vfx": {
+        "preset": "injection",
+        "callout": true
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 560.0,
+            "f2": 268.8,
+            "dur": 0.29500000000000004,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 1176.0,
+            "dur": 0.16225000000000003,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 90.0,
+            "f2": 43.199999999999996,
+            "dur": 0.36,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 189.0,
+            "dur": 0.198,
+            "vol": 0.065,
+            "q": 1.52
+          }
+        ]
+      },
+      "speed": 880,
+      "radius": 28,
+      "count": 3,
+      "spread": 0.13,
+      "fieldMode": "slow"
+    }
+  ],
+  "ult": {
+    "id": "crocodile_ult",
+    "name": "Desert La Spada",
+    "description": "Sand Controller cinematic finisher.",
+    "type": "directed_strike",
+    "slot": 4,
+    "pose": "crocodile_ult",
+    "icon": "crocodile_ult",
+    "reach": 490,
+    "startup": 0.43,
+    "active": 1.55,
+    "recovery": 0.48,
+    "dmg": 265,
+    "kbX": 690,
+    "kbY": -335,
+    "cost": 80,
+    "cooldown": 5.0,
+    "hits": 1,
+    "interval": 0,
+    "hitY": -68,
+    "tolerance": 82,
+    "hitstop": 0.14,
+    "guardDmg": 50,
+    "heavy": true,
+    "haki": 1,
+    "duration": 0,
+    "vfx": {
+      "preset": "susanoo_sentinel",
+      "callout": false
+    },
+    "sfx": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 608.0,
+          "f2": 291.84,
+          "dur": 0.33,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 1276.8,
+          "dur": 0.18150000000000002,
+          "vol": 0.065,
+          "q": 1.52
+        }
+      ]
+    },
+    "impact": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 83.72093023255815,
+          "f2": 40.18604651162791,
+          "dur": 0.4,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 175.8139534883721,
+          "dur": 0.22000000000000003,
+          "vol": 0.065,
+          "q": 1.52
+        }
+      ]
+    },
+    "cinematic": {
+      "style": "pirate",
+      "ticks": 86,
+      "release": 46,
+      "impact": 58,
+      "return": 72,
+      "windup": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 380,
+            "f2": 201.4,
+            "dur": 0.65,
+            "vol": 0.11,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 1140,
+            "dur": 0.39,
+            "vol": 0.065,
+            "q": 2.2
+          }
+        ]
+      },
+      "swing": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1300,
+            "f2": 689.0,
+            "dur": 0.24,
+            "vol": 0.11,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 3900,
+            "dur": 0.144,
+            "vol": 0.065,
+            "q": 2.2
+          }
+        ]
+      }
+    }
+  },
+  "sounds": {
+    "dash": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 208.0,
+          "f2": 99.84,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 436.8,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.52
+        }
+      ]
+    },
+    "charge": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 208.0,
+          "f2": 99.84,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 436.8,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.52
+        }
+      ]
+    },
+    "block": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 208.0,
+          "f2": 99.84,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 436.8,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.52
+        }
+      ]
+    },
+    "victory": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 208.0,
+          "f2": 99.84,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 436.8,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.52
+        }
+      ]
+    },
+    "ko": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 208.0,
+          "f2": 99.84,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 436.8,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.52
+        }
+      ]
+    },
+    "pulse": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 208.0,
+          "f2": 99.84,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 436.8,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.52
+        }
+      ]
+    },
+    "crackle": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 208.0,
+          "f2": 99.84,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 436.8,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.52
+        }
+      ]
+    }
+  }
+}

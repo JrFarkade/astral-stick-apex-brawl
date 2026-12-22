@@ -1,0 +1,887 @@
+{
+  "id": "doffy",
+  "schemaVersion": 2,
+  "name": "Donquixote Doflamingo",
+  "title": "Heavenly Demon",
+  "role": "Thread Controller",
+  "summary": "Thread Controller with a distinct staged guest kit.",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "tags": [
+    "guest",
+    "thread_controller"
+  ],
+  "inspiration": {
+    "archetype": "User supplied doffy reference, local review only",
+    "originalityTransformations": [
+      "Original articulated canvas geometry",
+      "Custom staged palette and silhouette",
+      "Synthesized sound and effect cues"
+    ]
+  },
+  "rig": "pirate_profile",
+  "normalIcon": "doffy_normal",
+  "colors": {
+    "body": "#e9b58e",
+    "outline": "#101726",
+    "primary": "#ed72b1",
+    "secondary": "#ffe0f0",
+    "accent": "#408d62",
+    "aura": "rgba(237, 114, 177, 0.55)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": {
+      "scale": 1.0,
+      "headR": 16,
+      "limbW": 8,
+      "torsoW": 18
+    },
+    "outfit": {
+      "coat": "#192537",
+      "pants": "#3372a3"
+    },
+    "aura": {
+      "style": "electric",
+      "streaks": 5
+    }
+  },
+  "stats": {
+    "hp": 995,
+    "speed": 408,
+    "jumpVel": 715,
+    "dashSpeed": 1220,
+    "dashDuration": 0.14,
+    "attackMul": 1.02,
+    "energyGainMul": 1.02,
+    "guardMax": 96,
+    "display": {
+      "power": 92,
+      "speed": 91,
+      "range": 88,
+      "defense": 76
+    }
+  },
+  "traits": {
+    "combatPlan": {
+      "spacing": 230,
+      "bands": [
+        [
+          60,
+          350
+        ],
+        [
+          100,
+          480
+        ],
+        [
+          0,
+          220
+        ]
+      ]
+    }
+  },
+  "animations": {
+    "status": "procedural",
+    "stance": "Thread Controller"
+  },
+  "voice": {
+    "status": "spec_only",
+    "lines": []
+  },
+  "assetManifest": {
+    "generatedAt": "2026-12-21",
+    "items": [
+      {
+        "type": "rig",
+        "status": "procedural"
+      },
+      {
+        "type": "icons",
+        "status": "procedural"
+      },
+      {
+        "type": "audio",
+        "status": "synthesized_recipe"
+      },
+      {
+        "type": "voice",
+        "status": "spec_only"
+      }
+    ]
+  },
+  "evolutions": [
+    {
+      "name": "Base",
+      "stage": 0,
+      "energyCost": 0,
+      "drainRate": 0,
+      "statMul": {
+        "atk": 1,
+        "speed": 1,
+        "dash": 1,
+        "energyGain": 1
+      },
+      "colorOverrides": {},
+      "auraOverride": {
+        "style": "electric",
+        "streaks": 4
+      },
+      "moveOverrides": {},
+      "transformFx": {
+        "zoom": 1.15,
+        "flash": 0.25
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1250.0,
+            "f2": 600.0,
+            "dur": 0.26,
+            "vol": 0.1,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 2625.0,
+            "dur": 0.14300000000000002,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      }
+    },
+    {
+      "name": "String Awakening",
+      "stage": 1,
+      "energyCost": 50,
+      "drainRate": 6,
+      "statMul": {
+        "atk": 1.12,
+        "speed": 1.12,
+        "dash": 1.12,
+        "energyGain": 1
+      },
+      "colorOverrides": {},
+      "auraOverride": {
+        "style": "electric",
+        "streaks": 7,
+        "sparks": true
+      },
+      "moveOverrides": {},
+      "transformFx": {
+        "zoom": 1.24,
+        "flash": 0.35
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1500.0,
+            "f2": 720.0,
+            "dur": 0.37,
+            "vol": 0.1,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 3150.0,
+            "dur": 0.20350000000000001,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      }
+    },
+    {
+      "name": "Thread Apex",
+      "stage": 2,
+      "energyCost": 85,
+      "drainRate": 9,
+      "statMul": {
+        "atk": 1.24,
+        "speed": 1.16,
+        "dash": 1.15,
+        "energyGain": 1
+      },
+      "colorOverrides": {},
+      "auraOverride": {
+        "style": "apex_storm",
+        "streaks": 9,
+        "sparks": true
+      },
+      "moveOverrides": {},
+      "transformFx": {
+        "zoom": 1.32,
+        "flash": 0.45
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1750.0,
+            "f2": 840.0,
+            "dur": 0.48,
+            "vol": 0.1,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 3675.0,
+            "dur": 0.264,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      }
+    }
+  ],
+  "combo": [
+    {
+      "id": "doffy_normal0",
+      "name": "Opening Strike",
+      "pose": "down",
+      "icon": "doffy_normal",
+      "startup": 0.07,
+      "active": 0.08,
+      "recovery": 0.12,
+      "dmg": 31,
+      "reach": 118,
+      "hitY": -68,
+      "hitstop": 0.032,
+      "heavy": false,
+      "kbX": 70,
+      "kbY": -25,
+      "lunge": 145,
+      "guardDmg": 9,
+      "energy": 5,
+      "haki": 0.1,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1250.0,
+            "f2": 600.0,
+            "dur": 0.12,
+            "vol": 0.1,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 2625.0,
+            "dur": 0.066,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 562.5,
+            "f2": 270.0,
+            "dur": 0.16,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 1181.25,
+            "dur": 0.08800000000000001,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      }
+    },
+    {
+      "id": "doffy_normal1",
+      "name": "Return Strike",
+      "pose": "up",
+      "icon": "doffy_normal",
+      "startup": 0.08,
+      "active": 0.08,
+      "recovery": 0.13,
+      "dmg": 39,
+      "reach": 126,
+      "hitY": -68,
+      "hitstop": 0.038,
+      "heavy": false,
+      "kbX": 100,
+      "kbY": -45,
+      "lunge": 170,
+      "guardDmg": 11,
+      "energy": 6,
+      "haki": 0.25,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1437.5,
+            "f2": 690.0,
+            "dur": 0.155,
+            "vol": 0.1,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 3018.75,
+            "dur": 0.08525,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 502.23214285714283,
+            "f2": 241.07142857142856,
+            "dur": 0.2,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 1054.6875,
+            "dur": 0.11000000000000001,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      }
+    },
+    {
+      "id": "doffy_normal2",
+      "name": "Finishing Strike",
+      "pose": "heavy",
+      "icon": "doffy_normal",
+      "startup": 0.13,
+      "active": 0.09,
+      "recovery": 0.22,
+      "dmg": 50,
+      "reach": 134,
+      "hitY": -68,
+      "hitstop": 0.055,
+      "heavy": true,
+      "kbX": 420,
+      "kbY": -210,
+      "lunge": 195,
+      "guardDmg": 15,
+      "energy": 8,
+      "haki": 0.55,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1625.0,
+            "f2": 780.0,
+            "dur": 0.19,
+            "vol": 0.1,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 3412.5,
+            "dur": 0.10450000000000001,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 453.6290322580645,
+            "f2": 217.74193548387095,
+            "dur": 0.24,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 952.6209677419355,
+            "dur": 0.132,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      }
+    }
+  ],
+  "specials": [
+    {
+      "id": "doffy_s1",
+      "name": "Five Color Strings",
+      "description": "Thread Controller technique 1",
+      "type": "barrage",
+      "slot": 1,
+      "pose": "doffy_pose0",
+      "icon": "doffy_s1",
+      "reach": 190,
+      "startup": 0.12,
+      "active": 0.1,
+      "recovery": 0.22,
+      "dmg": 62,
+      "kbX": 260,
+      "kbY": -70,
+      "cost": 20,
+      "cooldown": 0.7,
+      "hits": 1,
+      "interval": 0,
+      "hitY": -68,
+      "tolerance": 42,
+      "hitstop": 0.05,
+      "guardDmg": 16,
+      "heavy": false,
+      "haki": 0.5,
+      "step": 250,
+      "vfx": {
+        "preset": "injection",
+        "callout": true
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1812.5,
+            "f2": 870.0,
+            "dur": 0.225,
+            "vol": 0.1,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 3806.25,
+            "dur": 0.12375000000000001,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 413.6029411764706,
+            "f2": 198.52941176470588,
+            "dur": 0.28,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 868.5661764705883,
+            "dur": 0.15400000000000003,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      },
+      "speed": 880,
+      "radius": 28,
+      "count": 3,
+      "spread": 0.13
+    },
+    {
+      "id": "doffy_s2",
+      "name": "Overheat",
+      "description": "Thread Controller technique 2",
+      "type": "wave",
+      "slot": 2,
+      "pose": "doffy_pose1",
+      "icon": "doffy_s2",
+      "reach": 650,
+      "startup": 0.22,
+      "active": 0.14,
+      "recovery": 0.32,
+      "dmg": 95,
+      "kbX": 260,
+      "kbY": -70,
+      "cost": 35,
+      "cooldown": 1.5,
+      "hits": 1,
+      "interval": 0,
+      "hitY": -68,
+      "tolerance": 42,
+      "hitstop": 0.05,
+      "guardDmg": 16,
+      "heavy": false,
+      "haki": 0.5,
+      "step": 250,
+      "vfx": {
+        "preset": "injection",
+        "callout": true
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 2000.0,
+            "f2": 960.0,
+            "dur": 0.26,
+            "vol": 0.1,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 4200.0,
+            "dur": 0.14300000000000002,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 380.06756756756755,
+            "f2": 182.43243243243242,
+            "dur": 0.32,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 798.1418918918919,
+            "dur": 0.17600000000000002,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      },
+      "speed": 880,
+      "radius": 28,
+      "count": 3,
+      "spread": 0.13
+    },
+    {
+      "id": "doffy_s3",
+      "name": "Black Knight",
+      "description": "Thread Controller technique 3",
+      "type": "field",
+      "slot": 3,
+      "pose": "doffy_pose2",
+      "icon": "doffy_s3",
+      "reach": 220,
+      "startup": 0.28,
+      "active": 0.42,
+      "recovery": 0.4,
+      "dmg": 22,
+      "kbX": 260,
+      "kbY": -70,
+      "cost": 55,
+      "cooldown": 2.9,
+      "hits": 1,
+      "interval": 0,
+      "hitY": -68,
+      "tolerance": 42,
+      "hitstop": 0.05,
+      "guardDmg": 16,
+      "heavy": false,
+      "haki": 0.5,
+      "step": 250,
+      "vfx": {
+        "preset": "injection",
+        "callout": true
+      },
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 2187.5,
+            "f2": 1050.0,
+            "dur": 0.29500000000000004,
+            "vol": 0.1,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 4593.75,
+            "dur": 0.16225000000000003,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 351.5625,
+            "f2": 168.75,
+            "dur": 0.36,
+            "vol": 0.1,
+            "wave": "triangle"
+          },
+          {
+            "type": "noise",
+            "freq": 738.28125,
+            "dur": 0.198,
+            "vol": 0.065,
+            "q": 1.74
+          }
+        ]
+      },
+      "speed": 880,
+      "radius": 28,
+      "count": 3,
+      "spread": 0.13,
+      "fieldMode": "clone"
+    }
+  ],
+  "ult": {
+    "id": "doffy_ult",
+    "name": "Birdcage",
+    "description": "Thread Controller cinematic finisher.",
+    "type": "directed_strike",
+    "slot": 4,
+    "pose": "doffy_ult",
+    "icon": "doffy_ult",
+    "reach": 490,
+    "startup": 0.43,
+    "active": 1.55,
+    "recovery": 0.48,
+    "dmg": 265,
+    "kbX": 690,
+    "kbY": -335,
+    "cost": 80,
+    "cooldown": 5.0,
+    "hits": 1,
+    "interval": 0,
+    "hitY": -68,
+    "tolerance": 82,
+    "hitstop": 0.14,
+    "guardDmg": 50,
+    "heavy": true,
+    "haki": 1,
+    "duration": 0,
+    "vfx": {
+      "preset": "susanoo_sentinel",
+      "callout": false
+    },
+    "sfx": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 2375.0,
+          "f2": 1140.0,
+          "dur": 0.33,
+          "vol": 0.1,
+          "wave": "sine"
+        },
+        {
+          "type": "noise",
+          "freq": 4987.5,
+          "dur": 0.18150000000000002,
+          "vol": 0.065,
+          "q": 1.74
+        }
+      ]
+    },
+    "impact": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 327.0348837209302,
+          "f2": 156.9767441860465,
+          "dur": 0.4,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 686.7732558139535,
+          "dur": 0.22000000000000003,
+          "vol": 0.065,
+          "q": 1.74
+        }
+      ]
+    },
+    "cinematic": {
+      "style": "pirate",
+      "ticks": 86,
+      "release": 46,
+      "impact": 58,
+      "return": 72,
+      "windup": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 380,
+            "f2": 201.4,
+            "dur": 0.65,
+            "vol": 0.11,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 1140,
+            "dur": 0.39,
+            "vol": 0.065,
+            "q": 2.2
+          }
+        ]
+      },
+      "swing": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 1300,
+            "f2": 689.0,
+            "dur": 0.24,
+            "vol": 0.11,
+            "wave": "sine"
+          },
+          {
+            "type": "noise",
+            "freq": 3900,
+            "dur": 0.144,
+            "vol": 0.065,
+            "q": 2.2
+          }
+        ]
+      }
+    }
+  },
+  "sounds": {
+    "dash": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 812.5,
+          "f2": 390.0,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 1706.25,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.74
+        }
+      ]
+    },
+    "charge": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 812.5,
+          "f2": 390.0,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 1706.25,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.74
+        }
+      ]
+    },
+    "block": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 812.5,
+          "f2": 390.0,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 1706.25,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.74
+        }
+      ]
+    },
+    "victory": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 812.5,
+          "f2": 390.0,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 1706.25,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.74
+        }
+      ]
+    },
+    "ko": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 812.5,
+          "f2": 390.0,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 1706.25,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.74
+        }
+      ]
+    },
+    "pulse": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 812.5,
+          "f2": 390.0,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 1706.25,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.74
+        }
+      ]
+    },
+    "crackle": {
+      "status": "synthesized_recipe",
+      "recipe": [
+        {
+          "f1": 812.5,
+          "f2": 390.0,
+          "dur": 0.16,
+          "vol": 0.1,
+          "wave": "triangle"
+        },
+        {
+          "type": "noise",
+          "freq": 1706.25,
+          "dur": 0.08800000000000001,
+          "vol": 0.065,
+          "q": 1.74
+        }
+      ]
+    }
+  }
+}
