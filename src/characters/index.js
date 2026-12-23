@@ -170,5 +170,11 @@ window.GAME_DATA.CHARACTER_MANIFEST = [
     "path": "src/characters/emperor_luffy.js",
     "schemaVersion": 2,
     "status": "prototype"
+  },
+  {
+    "id": "king_of_hell_zoro",
+    "path": "src/characters/king_of_hell_zoro.js",
+    "schemaVersion": 2,
+    "status": "prototype"
   }
 ];

@@ -714,11 +714,12 @@ window.GameEngine = (() => {
       if (amaterasu) spawnParticles(f.x + f.facing * 92, f.y - 96, "#09090d", 12, 320, false);
       addShake(amaterasu ? 14 : 9);
     }
-    if (move.groundCrack && world.decals && f.def.rig === "lightning_blade" && f.stage === 2) {
+    if (move.groundCrack && world.decals && ((f.def.rig === "lightning_blade" && f.stage === 2) || (f.def.rig === "king_of_hell" && f.stage === 2))) {
+      const colCr = f.def.rig === "king_of_hell" ? "#4ade80" : "#9333ea";
       if (world.decals.length >= 8) world.decals.shift();
-      world.decals.push({ x: f.x + f.facing * 124, r: 68, color: "#9333ea", life: 5.0, maxLife: 5.0, crack: true });
+      world.decals.push({ x: f.x + f.facing * 124, r: 68, color: colCr, life: 5.0, maxLife: 5.0, crack: true });
       spawnDust(f.x + f.facing * 124, GROUND_Y, f.facing, 10);
-      spawnRing(f.x + f.facing * 124, GROUND_Y - 8, "#c084fc", 16, 128, 0.34, 8);
+      spawnRing(f.x + f.facing * 124, GROUND_Y - 8, colCr, 16, 128, 0.34, 8);
       addShake(15);
     }
   }
@@ -839,7 +840,7 @@ window.GameEngine = (() => {
         opp.vx = Math.sign(opp.x - f.x || f.facing) * (nextStage >= 2 ? 420 : 320);
         opp.vy = -190;
       }
-      if (nextEv.transformDuration && (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone" || f.def.rig === "lightning_blade") && nextStage >= 1) {
+      if (nextEv.transformDuration && (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone" || f.def.rig === "lightning_blade" || f.def.rig === "king_of_hell") && nextStage >= 1) {
         world.afterimages = world.afterimages.filter((img) => img.slot !== f.slot);
       }
       if (!world.demo) {
@@ -856,7 +857,7 @@ window.GameEngine = (() => {
       f.overdrive = false;
       f.beamRef = null;
       world.beams = world.beams.filter((b) => b.owner !== f.slot);
-      world.projectiles = world.projectiles.filter((p) => !(p.owner === f.slot && (p.style === "tail_rasengan" || p.style === "beast_bomb" || p.style === "tso_orb" || p.style === "amaterasu_arrow" || p.style === "susanoo_wave" || p.style === "amaterasu_wave" || p.style === "water_rasengan")));
+      world.projectiles = world.projectiles.filter((p) => !(p.owner === f.slot && (p.style === "tail_rasengan" || p.style === "beast_bomb" || p.style === "tso_orb" || p.style === "amaterasu_arrow" || p.style === "susanoo_wave" || p.style === "amaterasu_wave" || p.style === "water_rasengan" || p.style === "koh_wave_blue" || p.style === "koh_wave_green" || p.style === "koh_wave_purple")));
       if (f.def.rig === "wind_clone") window.NarutoRig?.resetOrbs?.(f);
       const col = getCols(f);
       enterState(f, "transform");
@@ -1368,8 +1369,8 @@ window.GameEngine = (() => {
 
     const active = world.phase === "fighting";
 
-    // Dash afterimages (disabled for Emperor Luffy Gear 4 & 5, Naruto Six Paths & Kurama Mode, and Sasuke CM2 & Susanoo)
-    const noAfterimage = (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone" || f.def.rig === "lightning_blade") && f.stage >= 1;
+    // Dash afterimages (disabled for Emperor Luffy Gear 4 & 5, Naruto Six Paths & Kurama, Sasuke CM2 & Susanoo, and King of Hell Zoro Form 2 & 3)
+    const noAfterimage = (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone" || f.def.rig === "lightning_blade" || f.def.rig === "king_of_hell") && f.stage >= 1;
     if (f.state === "speed" || (f.state === "dash" && f.invulnTimer > 0) ||
         (f.overdrive && Math.abs(f.vx) > 360 && Math.random() < 0.35)) {
       if (!noAfterimage) {
@@ -1459,12 +1460,16 @@ window.GameEngine = (() => {
           f.dashStrikeHit = true;
           queueHit(f, opp, sp.dmg, sp.kbX, sp.kbY, 0.07, sp.guardDmg || 18, !!sp.heavy);
         }
+      } else if (f.def.rig === "king_of_hell" && sp.type === "blade_arc" && sp.step > 0 && f.specialFired) {
+        // Real forward lunge velocity so Space / 3-sword attacks physically dash toward/through target!
+        f.vx *= Math.pow(0.42, dt);
       } else {
         f.vx *= Math.pow(0.05, dt);
       }
       if (!f.specialFired && f.stateTime >= sp.startup) {
         f.specialFired = true;
         if (sp.step) f.vx = f.facing * sp.step;
+        else if (f.def.rig === "king_of_hell" && sp.type === "blade_arc") f.vx = f.facing * 380;
         if (!["blade_arc","stretch"].includes(sp.type)) fireSpecial(f);
       }
       if (f.stateTime >= sp.startup + (["blade_arc","stretch"].includes(sp.type) ? sp.active : 0) + sp.recovery) {
@@ -1472,7 +1477,11 @@ window.GameEngine = (() => {
       }
     } else if (f.state === "ult") {
       const ult = f.activeUltDef || f.def.ult;
-      f.vx *= Math.pow(0.04, dt);
+      if (f.def.rig === "king_of_hell" && !world.shot && f.stateTime < (ult.startup || 0.48)) {
+        f.vx = f.facing * 420;
+      } else {
+        f.vx *= Math.pow(0.04, dt);
+      }
       if (!f.ultFired && f.stateTime >= ult.startup) {
         f.ultFired = true;
         fireUlt(f, opp);

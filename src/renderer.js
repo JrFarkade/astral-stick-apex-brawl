@@ -1441,6 +1441,28 @@ window.Renderer = (() => {
         ctx.restore();
         return;
       }
+      if (p.style === "koh_wave_blue" || p.style === "koh_wave_green" || p.style === "koh_wave_purple") {
+        const dir = Math.sign(p.vx) || 1;
+        const r = p.radius * (p.style === "koh_wave_purple" ? 1.55 : 1.28);
+        const outer = p.style === "koh_wave_purple" ? "#a855f7" : p.style === "koh_wave_green" ? "#22c55e" : "#38bdf8";
+        const mid = p.style === "koh_wave_purple" ? "#4ade80" : p.style === "koh_wave_green" ? "#86efac" : "#bae6fd";
+        ctx.save();
+        ctx.scale(dir, 1);
+        ctx.lineCap = "round";
+        if (p.style === "koh_wave_purple") {
+          ctx.strokeStyle = "#09090d"; ctx.lineWidth = r * 0.56;
+          ctx.beginPath(); ctx.arc(-r * 0.52, 0, r * 1.15, -Math.PI * 0.44, Math.PI * 0.44); ctx.stroke();
+        }
+        ctx.strokeStyle = outer; ctx.shadowColor = outer; ctx.shadowBlur = 22; ctx.lineWidth = r * 0.4;
+        ctx.beginPath(); ctx.arc(-r * 0.52, 0, r * 1.12, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
+        ctx.strokeStyle = mid; ctx.lineWidth = r * 0.22;
+        ctx.beginPath(); ctx.arc(-r * 0.48, 0, r * 1.08, -Math.PI * 0.38, Math.PI * 0.38); ctx.stroke();
+        ctx.strokeStyle = "#f0fdf4"; ctx.lineWidth = r * 0.09;
+        ctx.beginPath(); ctx.arc(-r * 0.45, 0, r * 1.05, -Math.PI * 0.34, Math.PI * 0.34); ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
       if (p.style === "fire_cone") {
         const dir = Math.sign(p.vx) || 1;
         ctx.scale(dir, 1);

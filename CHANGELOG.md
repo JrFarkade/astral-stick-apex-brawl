@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-23 · King of Hell Zoro (`king_of_hell_zoro`) — Independent 32nd Fighter
+
+Local review only. Preserved existing `Roronoa Zoro` (`id: "zoro"`, `src/sword-rig.js`, `src/characters/zoro.js`), `luffy`, `emperor_luffy`, `naruto`, and `sasuke` untouched. Zero-build classic `<script>` architecture and 1 Joystick + 7 Action Buttons layout preserved.
+
+- **New fighter spec, generated pack & custom rig**:
+  - Added `pipeline/specs/king_of_hell_zoro/character.spec.json`, generated `src/characters/king_of_hell_zoro.js`, and updated `src/characters/index.js` (`28` manifest entries / `32` fighters total).
+  - Added `src/king-of-hell-zoro-rig.js` (`KingOfHellZoroRig`) with `basePortrait()`, `kohPortrait()`, `drawBase()` (pre-timeskip white henley, green ribbed haramaki, 3 gold earrings on left ear, no eye scar, 3 sheathed hip katanas, bicep bandana moving to head ONLY in Ult, `1 → 2` swords), Stage 1 non-mutating reuse of `SwordRig` (forced `stage: 0` visual + subtle green aura & light black-red Haki sparks, `jawDraw`/`unsheathed` pinned so **exact 2 swords** draw normally and **3 swords** ONLY in Ult, plus empty-pose fallback guard for headless callers), `drawKingOfHell()` (shirtless chest scar, permanent head bandana w/ glowing crimson horizontal eye glint, dropped navy kimono over red sash & teal haramaki, 3 permanent hellfire blades: Wado Ichimonji mouth / Enma right / Sandai Kitetsu left, heavy black-crimson Conqueror's Haki arcs, purple/magenta aura bursts), and 3 dedicated cinematics (`koh_stage0` `180t`, `koh_stage1` `196t`, `koh_damn` `216t`).
+- **Engine, renderer, icons & wiring**:
+  - Wired `"king_of_hell"` into `src/rigs.js` (`portrait`, `pose`, `draw`, `advance`, `TIP_RIGS`), `src/techniques.js` (`koh_stage0`, `koh_stage1`, `koh_damn`), `index.html`, and `studio.html`.
+  - Added 7 SVG icons (`koh_blade`, `koh_wave_blue`, `koh_wave_green`, `koh_wave_purple`, `koh_dragon`, `koh_hellfire`, `koh_damn`) in `src/icons.js`.
+  - Added `koh_wave_blue`, `koh_wave_green`, and `koh_wave_purple` wave projectile renderers in `src/renderer.js`.
+  - In `src/engine.js`: fixed `Space` / `special3` forward movement (`Math.pow(0.42, dt)` velocity decay for `king_of_hell` `blade_arc` specials + `380` fallback + `420` `ult` rush when `!world.shot`), enabled green `#4ade80` `groundCrack` decal for `king_of_hell && stage === 2`, suppressed evolved afterimages for Stages 1 & 2, and cleared `koh_wave_*` projectiles on `↑ BASE` revert.
+- **Verification**:
+  - `validate_character.mjs`: `PASS: 0 errors`.
+  - `build_character_js.mjs`: built `src/characters/king_of_hell_zoro.js`, updated `src/characters/index.js` (`28` entries / `32` fighters).
+  - `node --check`: passed on all 8 modified/new JS files.
+  - `tests/king_of_hell_zoro_sim.cjs`: `11/11` passed (`Space/special3` forward dx: `s0=171.6`, `s1=179.8`, `s2=212.5`; all 3 stages × 15 states × 2 facings finite; exact bandana & blade-count rules; 3 cinematics hit once & bypass on miss; `Purgatory Slam` green `groundCrack`; zero evolved afterimages; `↑ BASE` revert cleanup).
+  - Regressions: `sasuke_susanoo_sim.cjs` (`13/13`), `sasuke_cm2_sim.cjs` (`11/11`), `naruto_kurama_sim.cjs` (`13/13`), `naruto_six_paths_sim.cjs` (`9/9`); updated `tests/emperor_luffy_sim.cjs` line 141 roster assertion (`=== 31` → `>= 31`) and re-ran.
+  - `http://127.0.0.1:8081/` returned HTTP `200`.
+- **Pending / honest status**: procedural rigs/icons, `synthesized_recipe` SFX, `spec_only` voice cues. Live Chrome visual inspection for `king_of_hell_zoro`, Playwright CLI tests (`playwright` missing), physical Android touch/perf testing, and recorded voice lines remain open.
+
 ## 2026-12-22 · Sasuke Uchiha — Base Form Visual & Lightning VFX Upgrade
 
 Local review only. Preserved Sasuke `Curse Mark Level 2` (`stage: 1`), `Complete Body Susanoo` (`stage: 2`), `naruto`, `luffy`, and `emperor_luffy` intact. No frame timing or hitbox changes to Base Sasuke.

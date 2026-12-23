@@ -1,0 +1,256 @@
+{
+  "id": "king_of_hell_zoro",
+  "schemaVersion": 2,
+  "name": "King of Hell Zoro",
+  "title": "Enma Sovereign",
+  "role": "Three-Blade Apex",
+  "summary": "Independent 3-stage Zoro: pre-timeskip Base (1 sword, bicep bandana toggled in Ult), Timeskip Nitoryu (2 swords), and King of Hell Santoryu (3 hellfire blades, crimson Haki, purple aura).",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "tags": ["guest", "blade", "haki"],
+  "inspiration": {
+    "archetype": "Owner-supplied King of Hell Zoro reference images (10 total). Local review only.",
+    "originalityTransformations": [
+      "Custom KingOfHellZoroRig with strict bicep-to-head bandana toggle and blade-count progression",
+      "Stage 1 non-mutating reuse of existing SwordRig with subtle green aura and light Haki arcs",
+      "Three distinct cinematics (Dai Shinkan, Sanzen Sekai, King of Hell Damnation)"
+    ]
+  },
+  "rig": "king_of_hell",
+  "normalIcon": "koh_blade",
+  "colors": {
+    "body": "#f2be92",
+    "outline": "#101520",
+    "primary": "#4ade80",
+    "secondary": "#dcfce7",
+    "accent": "#c026d3",
+    "aura": "rgba(74, 222, 128, 0.58)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": { "scale": 1.0, "headR": 17, "limbW": 10, "torsoW": 22 },
+    "outfit": { "shirt": "#f8fafc", "haramaki": "#38b34a", "kimono": "#131b2b" },
+    "aura": { "style": "wind", "streaks": 5 }
+  },
+  "stats": {
+    "hp": 1065, "speed": 388, "jumpVel": 706, "dashSpeed": 1200, "dashDuration": 0.15,
+    "attackMul": 1.02, "energyGainMul": 1.0, "guardMax": 110,
+    "display": { "power": 96, "speed": 84, "range": 86, "defense": 85 }
+  },
+  "traits": {},
+  "animations": { "status": "procedural", "stance": "sword progression" },
+  "voice": {
+    "status": "spec_only",
+    "lines": [
+      { "cue": "evolve1", "text": "Nitoryu!", "status": "spec_only" },
+      { "cue": "evolve2", "text": "King of Hell!", "status": "spec_only" },
+      { "cue": "ult", "text": "Dai Shinkan! / Sanzen Sekai! / King of Hell: Damnation!", "status": "spec_only" }
+    ]
+  },
+  "assetManifest": {
+    "generatedAt": "2026-12-23",
+    "items": [
+      { "type": "rig", "status": "procedural" },
+      { "type": "icons", "status": "procedural" },
+      { "type": "audio", "status": "synthesized_recipe" },
+      { "type": "voice", "status": "spec_only" }
+    ]
+  },
+  "normals": {
+    "heavyStep": 2,
+    "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+    "aiHeavy": 0.28,
+    "heavy": {
+      "id": "heavy", "name": "Ittoryu: 36 Pound Phoenix", "pose": "koh_wave", "icon": "koh_wave_blue",
+      "startup": 0.18, "active": 0.1, "recovery": 0.29, "dmg": 62, "reach": 146, "hitY": -68,
+      "kbX": 260, "kbY": -450, "guardDmg": 20, "hitstop": 0.075, "lunge": 160, "haki": 0.45,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2400, "dur": 0.16, "vol": 0.11, "q": 2.2 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 520, "f2": 160, "dur": 0.18, "vol": 0.13, "wave": "sawtooth" }] }
+    },
+    "contextual": {
+      "speedLight": {
+        "id": "koh_speed_l", "name": "Advancing Lunge Slash", "pose": "koh_dash", "icon": "koh_blade",
+        "startup": 0.1, "active": 0.11, "recovery": 0.22, "reach": 162, "dmg": 58,
+        "kbX": 340, "kbY": -130, "lunge": 290, "guardDmg": 16, "hitstop": 0.065, "haki": 0.55,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3100, "dur": 0.14, "vol": 0.11, "q": 2.4 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 190, "dur": 0.16, "vol": 0.13, "wave": "triangle" }] }
+      },
+      "speedHeavy": {
+        "id": "koh_speed_h", "name": "Rising Gap-Closing Launcher", "pose": "koh_twister", "icon": "koh_dragon",
+        "startup": 0.13, "active": 0.12, "recovery": 0.26, "reach": 172, "dmg": 78,
+        "kbX": 320, "kbY": -430, "lunge": 270, "guardDmg": 24, "hitstop": 0.08, "haki": 0.7,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2800, "dur": 0.18, "vol": 0.12, "q": 2.0 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 440, "f2": 130, "dur": 0.22, "vol": 0.15, "wave": "sawtooth" }] }
+      },
+      "singleHitHeavy": {
+        "id": "koh_cancel_h", "name": "Quick-Cancel Heavy Launcher", "pose": "koh_twister", "icon": "koh_blade",
+        "startup": 0.14, "active": 0.11, "recovery": 0.26, "reach": 164, "dmg": 74,
+        "kbX": 300, "kbY": -420, "lunge": 190, "guardDmg": 22, "hitstop": 0.075, "haki": 0.65,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3200, "dur": 0.16, "vol": 0.11, "q": 2.2 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 480, "f2": 150, "dur": 0.2, "vol": 0.14, "wave": "sawtooth" }] }
+      },
+      "comboHeavy": {
+        "id": "koh_finisher_h", "name": "Heavy Knockback Cleave", "pose": "koh_dash", "icon": "koh_dragon",
+        "startup": 0.16, "active": 0.12, "recovery": 0.29, "reach": 182, "dmg": 92,
+        "kbX": 520, "kbY": -240, "lunge": 220, "guardDmg": 28, "hitstop": 0.088, "haki": 0.8,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3400, "dur": 0.2, "vol": 0.12, "q": 1.8 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 95, "dur": 0.26, "vol": 0.16, "wave": "sawtooth" }] }
+      },
+      "dodgeHeavy": {
+        "id": "koh_counter_h", "name": "Instant Counter-Slash", "pose": "koh_dash", "icon": "koh_blade",
+        "startup": 0.11, "active": 0.11, "recovery": 0.24, "reach": 176, "dmg": 84,
+        "kbX": 460, "kbY": -220, "lunge": 240, "guardDmg": 26, "hitstop": 0.082, "haki": 0.78,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3900, "dur": 0.16, "vol": 0.12, "q": 2.4 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 420, "f2": 120, "dur": 0.22, "vol": 0.15, "wave": "sawtooth" }] }
+      }
+    }
+  },
+  "evolutions": [
+    {
+      "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0, "comboLength": 3,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+      "statMul": { "atk": 1, "speed": 1, "dash": 1, "energyGain": 1 },
+      "colorOverrides": {}, "auraOverride": { "style": "wind", "streaks": 4 }, "moveOverrides": {},
+      "transformFx": { "zoom": 1.15, "flash": 0.26 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1900, "dur": 0.22, "vol": 0.1, "q": 2.0 }] }
+    },
+    {
+      "name": "Timeskip / Haki Awakened", "stage": 1, "energyCost": 50, "drainRate": 6.5, "transformDuration": 0.52,
+      "comboLength": 3,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+      "statMul": { "atk": 1.15, "speed": 1.14, "dash": 1.14, "energyGain": 1.03 },
+      "colorOverrides": { "primary": "#4ade80", "secondary": "#dcfce7", "aura": "rgba(74, 222, 128, 0.52)" },
+      "auraOverride": { "style": "wind_vortex", "streaks": 8, "sparks": true },
+      "moveOverrides": {
+        "cut0": { "name": "Nitoryu: Twin Cut", "pose": "down", "blades": 2, "reach": 134, "dmg": 38 },
+        "cut1": { "name": "Nitoryu: Rising X", "pose": "up", "blades": 2, "reach": 144, "dmg": 46 },
+        "cut2": { "name": "720° Cross Cleave", "pose": "crosscut", "blades": 2, "reach": 158, "dmg": 58, "kbX": 430, "kbY": -220 },
+        "heavy": { "name": "Nitoryu: Tower Climb", "pose": "keel", "blades": 2, "reach": 152, "dmg": 72, "kbX": 290, "kbY": -495 },
+        "shishi": { "name": "Nitoryu: Taka Nami (Hawk Wave)", "description": "Gap-closing twin-blade cross counter.", "pose": "crosscut", "blades": 2, "step": 520, "reach": 176, "dmg": 78, "guardDmg": 20 },
+        "dragon": { "name": "Nitoryu: 72 Pound Phoenix", "description": "Launch a fast green-tinted crescent wave.", "icon": "koh_wave_green", "speed": 1020, "radius": 42, "dmg": 112, "vfx": { "preset": "koh_wave_green", "projStyle": "koh_wave_green", "callout": true } },
+        "parry": { "name": "Nitoryu: Nigiri / Toro", "description": "Forward-advancing 3-hit green cyclone sweep.", "blades": 2, "step": 440, "reach": 182, "dmg": 46, "hits": 3 },
+        "ult": {
+          "name": "Santoryu: Sanzen Sekai",
+          "description": "Draw the 3rd sword and rush forward through the target in a triple-cut storm.",
+          "pose": "eclipse", "icon": "koh_blade", "blades": 3, "reach": 540, "dmg": 302, "cost": 80,
+          "cinematic": {
+            "style": "koh_stage1", "ticks": 196, "release": 92, "impact": 124, "return": 158,
+            "windup": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2800, "dur": 0.62, "vol": 0.12, "q": 2.0 }] },
+            "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3600, "dur": 0.34, "vol": 0.16, "q": 1.6 }] }
+          }
+        }
+      },
+      "transformFx": { "zoom": 1.24, "flash": 0.4 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 240, "f2": 620, "dur": 0.38, "vol": 0.12 }] }
+    },
+    {
+      "name": "King of Hell", "stage": 2, "energyCost": 85, "drainRate": 9.5, "transformDuration": 0.56,
+      "comboLength": 3,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+      "statMul": { "atk": 1.28, "speed": 1.18, "dash": 1.18, "energyGain": 1.04 },
+      "colorOverrides": { "primary": "#4ade80", "secondary": "#f0fdf4", "aura": "rgba(192, 38, 211, 0.62)" },
+      "auraOverride": { "style": "apex_storm", "streaks": 12, "sparks": true },
+      "moveOverrides": {
+        "cut0": { "name": "Santoryu: Oni Cut", "pose": "koh_dash", "blades": 3, "reach": 168, "dmg": 46, "guardDmg": 14 },
+        "cut1": { "name": "Santoryu: Enma Cleave", "pose": "koh_wave", "blades": 3, "reach": 178, "dmg": 56, "guardDmg": 16 },
+        "cut2": { "name": "Purgatory Slam", "pose": "koh_dash", "blades": 3, "reach": 196, "dmg": 74, "kbX": 490, "kbY": -250, "guardDmg": 26, "heavy": true, "groundCrack": true },
+        "heavy": { "name": "Enma: Black Rope Dragon Twister", "pose": "koh_twister", "icon": "koh_dragon", "blades": 3, "reach": 192, "dmg": 96, "kbX": 340, "kbY": -520, "guardDmg": 30 },
+        "shishi": { "name": "Three-Sword: Bird Dance", "description": "Forward-dashing triple-slash engulfed in green hellfire.", "pose": "koh_dash", "icon": "koh_dragon", "blades": 3, "step": 620, "reach": 204, "dmg": 42, "hits": 3, "guardDmg": 14 },
+        "dragon": { "name": "1080 Pound Phoenix", "description": "Massive green-and-purple Conqueror's wave projectile.", "icon": "koh_wave_purple", "speed": 1120, "radius": 52, "dmg": 142, "guardDmg": 32, "vfx": { "preset": "koh_wave_purple", "projStyle": "koh_wave_purple", "callout": true } },
+        "parry": { "name": "Hellfire Cross", "description": "Vibrant purple aura burst crossing both hellfire blades for a 3-hit barrage.", "pose": "koh_hellfire", "icon": "koh_hellfire", "blades": 3, "step": 520, "reach": 208, "dmg": 58, "hits": 3, "guardDmg": 18 },
+        "ult": {
+          "name": "King of Hell: Three-Sword Serpent Dragon / Damnation",
+          "description": "Ignite green hellfire, crimson Haki lightning, and purple aura in a lethal rushing triple-blade finisher.",
+          "pose": "koh_dash", "icon": "koh_damn", "blades": 3, "reach": 620, "dmg": 346, "cost": 80,
+          "kbX": 820, "kbY": -420, "tolerance": 112, "groundCrack": true,
+          "cinematic": {
+            "style": "koh_damn", "ticks": 216, "release": 106, "impact": 138, "return": 176,
+            "windup": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 140, "f2": 48, "dur": 0.8, "vol": 0.16 }, { "type": "noise", "freq": 3200, "dur": 0.68, "vol": 0.12, "q": 1.6 }] },
+            "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 4200, "dur": 0.44, "vol": 0.18, "q": 1.4 }, { "wave": "sawtooth", "f1": 210, "f2": 44, "dur": 0.48, "vol": 0.18 }] }
+          }
+        }
+      },
+      "transformFx": { "zoom": 1.28, "flash": 0.55 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "wave": "sawtooth", "f1": 160, "f2": 52, "dur": 0.56, "vol": 0.17 }, { "f1": 880, "f2": 1320, "dur": 0.36, "vol": 0.09, "wave": "sine" }] }
+    }
+  ],
+  "combo": [
+    {
+      "id": "cut0", "name": "Ittoryu: Quick Slash", "pose": "koh_cut0", "icon": "koh_blade", "blades": 1,
+      "startup": 0.075, "active": 0.075, "recovery": 0.11, "dmg": 34, "reach": 122, "hitY": -68,
+      "hitstop": 0.034, "heavy": false, "kbX": 72, "kbY": -28, "lunge": 180, "guardDmg": 9, "energy": 5, "haki": 0.15,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2900, "dur": 0.1, "vol": 0.09, "q": 2.8 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 200, "dur": 0.12, "vol": 0.11, "wave": "triangle" }] }
+    },
+    {
+      "id": "cut1", "name": "Ittoryu: Return Cut", "pose": "koh_cut1", "icon": "koh_blade", "blades": 1,
+      "startup": 0.085, "active": 0.08, "recovery": 0.125, "dmg": 42, "reach": 132, "hitY": -68,
+      "hitstop": 0.04, "heavy": false, "kbX": 100, "kbY": -45, "lunge": 200, "guardDmg": 11, "energy": 6, "haki": 0.25,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3200, "dur": 0.11, "vol": 0.1, "q": 2.8 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 560, "f2": 180, "dur": 0.14, "vol": 0.12, "wave": "triangle" }] }
+    },
+    {
+      "id": "cut2", "name": "Ittoryu: Lion's Song Dash", "pose": "koh_dash", "icon": "koh_blade", "blades": 1,
+      "startup": 0.13, "active": 0.1, "recovery": 0.22, "dmg": 54, "reach": 152, "hitY": -68,
+      "hitstop": 0.06, "heavy": true, "kbX": 420, "kbY": -210, "lunge": 320, "guardDmg": 16, "energy": 8, "haki": 0.5,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3600, "dur": 0.18, "vol": 0.12, "q": 2.4 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 420, "f2": 120, "dur": 0.22, "vol": 0.14, "wave": "sawtooth" }] }
+    }
+  ],
+  "specials": [
+    {
+      "id": "shishi", "name": "Shishi Sonson (Lion's Song)", "description": "Rapid high-speed forward iaijutsu lunge cut.",
+      "type": "blade_arc", "slot": 1, "pose": "koh_dash", "icon": "koh_blade", "blades": 1,
+      "reach": 164, "startup": 0.11, "active": 0.12, "recovery": 0.22, "dmg": 68,
+      "kbX": 320, "kbY": -110, "cost": 20, "cooldown": 0.7, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 48, "hitstop": 0.06, "guardDmg": 16, "heavy": false, "haki": 0.5, "step": 520,
+      "vfx": { "preset": "koh_dash", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3600, "dur": 0.16, "vol": 0.12, "q": 2.4 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 640, "f2": 210, "dur": 0.16, "vol": 0.13, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "dragon", "name": "Ittoryu: Flying Dragon Blaze", "description": "Launch a fast rising blue-white wave projectile.",
+      "type": "wave", "slot": 2, "pose": "koh_wave", "icon": "koh_wave_blue", "blades": 1,
+      "reach": 1180, "speed": 960, "radius": 38, "startup": 0.22, "active": 0.12, "recovery": 0.3, "dmg": 96,
+      "kbX": 340, "kbY": -120, "cost": 35, "cooldown": 1.5, "hits": 1, "interval": 0,
+      "hitY": -68, "tolerance": 54, "hitstop": 0.07, "guardDmg": 22, "heavy": false, "haki": 0.55,
+      "vfx": { "preset": "koh_wave_blue", "projStyle": "koh_wave_blue", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2800, "dur": 0.24, "vol": 0.11, "q": 2.2 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 480, "f2": 140, "dur": 0.2, "vol": 0.13, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "parry", "name": "Ittoryu: Spinning Parry Cut", "description": "Forward-moving 3-hit close single-blade sweep.",
+      "type": "blade_arc", "slot": 3, "pose": "koh_dash", "icon": "koh_blade", "blades": 1,
+      "reach": 168, "startup": 0.22, "active": 0.34, "recovery": 0.28, "dmg": 42,
+      "kbX": 260, "kbY": -120, "cost": 55, "cooldown": 2.8, "hits": 3, "interval": 0.11,
+      "hitY": -68, "tolerance": 52, "hitstop": 0.055, "guardDmg": 12, "heavy": true, "haki": 0.65, "step": 420,
+      "vfx": { "preset": "koh_dash", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3200, "dur": 0.28, "vol": 0.12, "q": 2.2 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 520, "f2": 160, "dur": 0.18, "vol": 0.13, "wave": "triangle" }] }
+    }
+  ],
+  "ult": {
+    "id": "dai_shinkan", "name": "Nitoryu: Dai Shinkan / Sai Kuru", "description": "Tie the black bandana on head, draw 2nd sword, and dash through the opponent.",
+    "type": "directed_strike", "slot": 4, "pose": "koh_dash", "icon": "koh_blade", "blades": 2,
+    "reach": 490, "startup": 0.44, "active": 1.6, "recovery": 0.48, "dmg": 274,
+    "kbX": 680, "kbY": -340, "cost": 80, "cooldown": 5.0, "hits": 1, "interval": 0,
+    "hitY": -68, "tolerance": 92, "hitstop": 0.14, "guardDmg": 50, "heavy": true, "haki": 1, "duration": 0,
+    "vfx": { "preset": "dai_shinkan", "callout": false },
+    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 340, "f2": 110, "dur": 0.44, "vol": 0.14, "wave": "sawtooth" }] },
+    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 180, "f2": 48, "dur": 0.48, "vol": 0.18, "wave": "sawtooth" }] },
+    "cinematic": {
+      "style": "koh_stage0", "ticks": 180, "release": 88, "impact": 118, "return": 148,
+      "windup": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2400, "dur": 0.56, "vol": 0.11, "q": 2.2 }] },
+      "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3400, "dur": 0.3, "vol": 0.15, "q": 1.8 }] }
+    }
+  },
+  "sounds": {
+    "dash": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2600, "dur": 0.12, "vol": 0.09, "q": 2.6 }] },
+    "charge": { "status": "synthesized_recipe", "recipe": [{ "f1": 380, "f2": 580, "dur": 0.18, "vol": 0.08, "wave": "sine" }] },
+    "block": { "status": "synthesized_recipe", "recipe": [{ "f1": 1800, "f2": 900, "dur": 0.11, "vol": 0.08, "wave": "triangle" }] },
+    "victory": { "status": "synthesized_recipe", "recipe": [{ "f1": 480, "f2": 820, "dur": 0.28, "vol": 0.09, "wave": "triangle" }] },
+    "ko": { "status": "synthesized_recipe", "recipe": [{ "f1": 220, "f2": 60, "dur": 0.36, "vol": 0.11, "wave": "sawtooth" }] },
+    "pulse": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 3100, "dur": 0.12, "vol": 0.09, "q": 2.6 }] },
+    "crackle": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2800, "dur": 0.18, "vol": 0.11, "q": 2.2 }] }
+  }
+}

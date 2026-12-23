@@ -42,6 +42,9 @@ window.Techniques = (() => {
     if (track.style === "pirate") return PirateRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "spatial") return LawRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "meridian") return SaberRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "koh_stage0") return KingOfHellZoroRig.cinematicStage0(ctx,w,h,world,draw);
+    if (track.style === "koh_stage1") return KingOfHellZoroRig.cinematicStage1(ctx,w,h,world,draw);
+    if (track.style === "koh_damn") return KingOfHellZoroRig.cinematicStage2(ctx,w,h,world,draw);
     if (track.style === "eclipse") return SwordRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "kiln") return KickRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "bell") return BisentoRig.cinematic(ctx,w,h,world,draw);
