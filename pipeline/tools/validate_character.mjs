@@ -52,9 +52,10 @@ for (const key of ["hp", "speed", "jumpVel", "dashSpeed", "dashDuration", "attac
   }
 }
 
-// Evolutions
-if (!Array.isArray(spec.evolutions) || spec.evolutions.length !== 3) {
-  errors.push("evolutions must contain exactly 3 stages (Base, Awakened, Apex)");
+// Evolutions (3 stages normally; 2 when spec explicitly sets twoFormOnly: true)
+const expectedForms = spec.twoFormOnly ? 2 : 3;
+if (!Array.isArray(spec.evolutions) || spec.evolutions.length !== expectedForms) {
+  errors.push(`evolutions must contain exactly ${expectedForms} stages`);
 } else {
   let lastCost = -1;
   spec.evolutions.forEach((ev, idx) => {

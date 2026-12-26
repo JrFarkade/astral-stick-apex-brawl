@@ -298,9 +298,6 @@ window.SwordRig = (() => {
     const actorX=-91*(1-zoom)+198*pass;
     const actorY=67+zoom*33-(stage===2?32*Math.sin(drive*Math.PI):0);
     const hero={...actor,x:actorX,y:actorY,facing:1,unsheathed:1,jawDraw:true,shotPose:{drive}};
-    if(stage && drive>0 && drive<1){
-      for(let i=stage;i>0;i--) draw(ctx,{...hero,x:actorX-i*39},time,{afterimage:true,alpha:.34/i,noShadow:true});
-    }
     draw(ctx,hero,time,{noShadow:true});
     if(drive>0 && hit<1){
       ctx.save();ctx.translate(61,-7);ctx.globalAlpha*=1-hit;

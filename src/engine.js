@@ -351,6 +351,7 @@ window.GameEngine = (() => {
 
   function applyDamage(attacker, defender, amount, kbX, kbY, hitstop, guardDmg, heavy = false, normal = false) {
     if (defender.state === "ko") return false;
+    if (isChivalryBlocked(attacker, defender)) return false;
     if (defender.invulnTimer > 0) { avoided(defender); return false; }
     const held = guardPress[defender.slot ? "p2" : "p1"];
     if (held) held.used = true;
@@ -417,7 +418,9 @@ window.GameEngine = (() => {
     const hasArmor = !!(defender.def.traits && defender.def.traits.overdriveArmor);
     const armor = hasArmor && defender.overdrive && !heavy && defender.state === "attack";
     if (!armor) {
+      if (defender.state !== "stone") {
       enterState(defender, "hitstun");
+    }
       defender.stateTime = 0;
       // Guarantee an escape after sustained corner pressure, even against rapid restarts.
       if (normal) defender.normalPressure++;
@@ -523,9 +526,60 @@ window.GameEngine = (() => {
     return true;
   }
 
+  // Data-driven Code of Chivalry & Love Passives:
+  // - Sanji: neverHitWomen vs isFemale fighters (0 dmg/kb/stagger/energy, Option A/B refusal)
+  // - Boa Hancock: neverHitLuffy vs characterGroup === "luffy" (0 dmg/kb/stagger/stone, blush + floating hearts)
+  function isChivalryBlocked(attacker, opp) {
+    if (!attacker?.def?.traits || !opp?.def) return false;
+    if (attacker.def.traits.neverHitWomen && opp.def.isFemale) return true;
+    if (attacker.def.traits.neverHitLuffy && opp.def.characterGroup === "luffy") return true;
+    return false;
+  }
+  function triggerChivalryRefusal(f) {
+    if (f.def?.traits?.neverHitLuffy) {
+      if ((f.blushTimer || 0) > 0.12) return;
+      f.blushTimer = 0.62;
+      f.comboBuffer = null;
+      f.vx *= 0.25;
+      spawnText(f.x, f.y - 134, "♥ LUFFY...! ♥", "#f472b6", 17);
+      for (let i = 0; i < 2; i++) {
+        world.effects.push({ kind: "spark", x: f.x + (i ? 16 : -16), y: f.y - 112, vx: (i ? 22 : -22), vy: -78, len: 7, color: "#f472b6", life: 0.58, maxLife: 0.58 });
+      }
+      return;
+    }
+    if ((f.chivalryTimer || 0) > 0.12) return;
+    f.chivalryTimer = 0.62;
+    f.chivalryAlt = !f.chivalryAlt;
+    f.comboBuffer = null;
+    f.vx *= 0.25;
+    if (f.chivalryAlt) {
+      spawnText(f.x, f.y - 134, "♥ MY LADY! ♥", "#ff6eb4", 18);
+      for (let i = 0; i < 4; i++) {
+        world.effects.push({ kind: "spark", x: f.x + (Math.random() - 0.5) * 44, y: f.y - 108 - Math.random() * 24, vx: (Math.random() - 0.5) * 50, vy: -90 - Math.random() * 50, len: 8, color: "#ff6eb4", life: 0.6, maxLife: 0.6 });
+      }
+    } else {
+      spawnText(f.x, f.y - 134, "I CAN'T KICK A LADY", "#f8fafc", 15);
+    }
+  }
+  // Dedicated Petrification (STONE) status effect (exact seconds; Luffy variants are 100% immune!)
+  function applyStone(defender, seconds) {
+    if (!defender || !(seconds > 0) || defender.state === "ko") return false;
+    if (defender.def?.characterGroup === "luffy") return false; // Mero Mero immunity!
+    defender.stoneTimer = Math.max(defender.stoneTimer || 0, seconds);
+    defender.beamRef = null;
+    defender.vx = 0;
+    defender.vy = Math.min(0, defender.vy * 0.1);
+    defender.comboBuffer = null;
+    enterState(defender, "stone");
+    spawnRing(defender.x, defender.y - 68, "#94a3b8", 16, 92, 0.34, 8);
+    spawnText(defender.x, defender.y - 138, `PETRIFIED! ${seconds}s`, "#e2e8f0", 17);
+    return true;
+  }
+
   // Resolve both fighters' contacts after both have acted, including same-tick guards.
   const contacts = [];
   function queueHit(...args) {
+    if (isChivalryBlocked(args[0], args[1])) return;
     contacts.push(args);
   }
 
@@ -688,6 +742,38 @@ window.GameEngine = (() => {
       spawnSparks(f.x + f.facing * 52, f.y - 72, "#e0f7ff", 12, 460);
       addShake(11);
     }
+    if (move.spawnFireball && f.def.rig === "crimson_crow") {
+      world.projectiles.push({
+        owner: f.slot, kind: "orb", style: "itachi_fireball",
+        x: f.x + f.facing * 46, y: f.y - 72, vx: f.facing * 920, vy: 0,
+        radius: 32, dmg: move.dmg || 68, kbX: move.kbX || 430, kbY: move.kbY || -160,
+        guardDmg: move.guardDmg || 22, heavy: true, pierce: false,
+        colors: { primary: "#ea580c", secondary: "#fef08a" }, life: 1.35, hitIds: [],
+      });
+      spawnRing(f.x + f.facing * 46, f.y - 72, "#ea580c", 12, 64, 0.24, 6);
+    }
+    if (move.spawnHeartOrb && f.def.rig === "kuja_empress") {
+      world.projectiles.push({
+        owner: f.slot,
+        kind: "orb",
+        style: "pistol_kiss",
+        x: f.x + f.facing * 42,
+        y: f.y - 84,
+        vx: f.facing * 1020,
+        vy: 0,
+        radius: 22,
+        dmg: move.dmg || 62,
+        kbX: move.kbX || 300,
+        kbY: move.kbY || -110,
+        guardDmg: move.guardDmg || 20,
+        heavy: true,
+        pierce: false,
+        colors: { primary: "#ec4899", secondary: "#fbcfe8" },
+        life: 1.35,
+        hitIds: [],
+      });
+      spawnRing(f.x + f.facing * 42, f.y - 84, "#f472b6", 8, 52, 0.22, 5);
+    }
     if (move.spawnSusanooWave && f.def.rig === "lightning_blade" && f.stage === 2) {
       const amaterasu = !!move.amaterasu;
       const spd = move.waveSpeed || (amaterasu ? 980 : 920);
@@ -714,17 +800,22 @@ window.GameEngine = (() => {
       if (amaterasu) spawnParticles(f.x + f.facing * 92, f.y - 96, "#09090d", 12, 320, false);
       addShake(amaterasu ? 14 : 9);
     }
-    if (move.groundCrack && world.decals && ((f.def.rig === "lightning_blade" && f.stage === 2) || (f.def.rig === "king_of_hell" && f.stage === 2))) {
-      const colCr = f.def.rig === "king_of_hell" ? "#4ade80" : "#9333ea";
+    if (move.groundCrack && world.decals && ((f.def.rig === "lightning_blade" && f.stage === 2) || (f.def.rig === "king_of_hell" && f.stage === 2) || (f.def.rig === "black_leg" && f.stage === 2) || (f.def.rig === "hana_bloom" && f.stage === 1) || (f.def.rig === "crimson_crow" && f.stage === 1) || f.def.rig === "red_saber")) {
+      const colCr = f.def.rig === "king_of_hell" ? "#4ade80" : f.def.rig === "red_saber" ? "#ff2244" : f.def.rig === "black_leg" ? "#38bdf8" : f.def.rig === "hana_bloom" ? "#f472b6" : f.def.rig === "crimson_crow" ? "#ea580c" : "#9333ea";
+      const radCr = f.def.rig === "red_saber" ? 44 : 68;
       if (world.decals.length >= 8) world.decals.shift();
-      world.decals.push({ x: f.x + f.facing * 124, r: 68, color: colCr, life: 5.0, maxLife: 5.0, crack: true });
-      spawnDust(f.x + f.facing * 124, GROUND_Y, f.facing, 10);
-      spawnRing(f.x + f.facing * 124, GROUND_Y - 8, colCr, 16, 128, 0.34, 8);
-      addShake(15);
+      world.decals.push({ x: f.x + f.facing * (f.def.rig === "red_saber" ? 96 : 124), r: radCr, color: colCr, life: f.def.rig === "red_saber" ? 3.2 : 5.0, maxLife: f.def.rig === "red_saber" ? 3.2 : 5.0, crack: true });
+      spawnDust(f.x + f.facing * (f.def.rig === "red_saber" ? 96 : 124), GROUND_Y, f.facing, f.def.rig === "red_saber" ? 6 : 10);
+      spawnRing(f.x + f.facing * (f.def.rig === "red_saber" ? 96 : 124), GROUND_Y - 8, colCr, 14, f.def.rig === "red_saber" ? 84 : 128, 0.3, f.def.rig === "red_saber" ? 6 : 8);
+      addShake(f.def.rig === "red_saber" ? 9 : 15);
     }
   }
 
   function startAttack(f, opp, action) {
+    if (isChivalryBlocked(f, opp)) {
+      triggerChivalryRefusal(f);
+      return;
+    }
     if (f.state === "attack") {
       f.comboBuffer = action;
       return;
@@ -857,7 +948,7 @@ window.GameEngine = (() => {
       f.overdrive = false;
       f.beamRef = null;
       world.beams = world.beams.filter((b) => b.owner !== f.slot);
-      world.projectiles = world.projectiles.filter((p) => !(p.owner === f.slot && (p.style === "tail_rasengan" || p.style === "beast_bomb" || p.style === "tso_orb" || p.style === "amaterasu_arrow" || p.style === "susanoo_wave" || p.style === "amaterasu_wave" || p.style === "water_rasengan" || p.style === "koh_wave_blue" || p.style === "koh_wave_green" || p.style === "koh_wave_purple")));
+      world.projectiles = world.projectiles.filter((p) => !(p.owner === f.slot && (p.style === "tail_rasengan" || p.style === "beast_bomb" || p.style === "tso_orb" || p.style === "amaterasu_arrow" || p.style === "susanoo_wave" || p.style === "amaterasu_wave" || p.style === "water_rasengan" || p.style === "koh_wave_blue" || p.style === "koh_wave_green" || p.style === "koh_wave_purple" || p.style === "pistol_kiss" || p.style === "heart_arrow" || p.style === "mero_beam" || p.style === "itachi_fireball" || p.style === "amaterasu_flame" || p.style === "yasaka_bead" || p.style === "yata_wave")));
       if (f.def.rig === "wind_clone") window.NarutoRig?.resetOrbs?.(f);
       const col = getCols(f);
       enterState(f, "transform");
@@ -878,6 +969,10 @@ window.GameEngine = (() => {
   }
 
   function startSpecial(f, opp, slotIndex = 0) {
+    if (isChivalryBlocked(f, opp)) {
+      triggerChivalryRefusal(f);
+      return;
+    }
     const reg = getReg();
     const sp = reg ? reg.getSpecial(f.def, slotIndex, f.stage || 0) : (slotIndex === 0 ? f.def.special : null);
     faceOpponent(f, opp);
@@ -924,6 +1019,7 @@ window.GameEngine = (() => {
         world.projectiles.push({
           owner: f.slot,
           kind: "bolt",
+          style: sp.vfx?.projStyle || null,
           x: ox,
           y: oy,
           vx: Math.cos(ang) * sp.speed * f.facing,
@@ -1024,6 +1120,7 @@ window.GameEngine = (() => {
         kbX: sp.kbX,
         kbY: sp.kbY,
         guardDmg: sp.guardDmg || 18,
+        stoneDuration: sp.stoneDuration || 0,
         heavy: !!sp.heavy,
         pierce: !!sp.pierce,
         colors: col,
@@ -1087,6 +1184,10 @@ window.GameEngine = (() => {
   }
 
   function startUlt(f, opp) {
+    if (isChivalryBlocked(f, opp)) {
+      triggerChivalryRefusal(f);
+      return;
+    }
     const reg = getReg();
     const ult = reg ? reg.getUlt(f.def, f.stage || 0) : f.def.ult;
     faceOpponent(f, opp);
@@ -1350,6 +1451,20 @@ window.GameEngine = (() => {
       }
     }
 
+    if (f.chivalryTimer > 0) f.chivalryTimer = Math.max(0, f.chivalryTimer - dt);
+    if (f.blushTimer > 0) f.blushTimer = Math.max(0, f.blushTimer - dt);
+    // Petrification (STONE) state: completely freezes fighter until stone shatters into grey pebbles!
+    if (f.state === "stone") {
+      f.vx = 0;
+      f.vy = 0;
+      f.stoneTimer = Math.max(0, (f.stoneTimer || 0) - dt);
+      if (f.stoneTimer <= 0) {
+        spawnParticles(f.x, f.y - 68, "#94a3b8", 16, 260, false);
+        spawnRing(f.x, f.y - 68, "#cbd5e1", 12, 86, 0.28, 6);
+        enterState(f, f.y < GROUND_Y ? "fall" : "idle");
+      }
+      return;
+    }
     if (f.state === "block") {
       f.guard = Math.max(0, f.guard - dt * rules.guardDrain);
       if (!f.guard) guardBreak(f);
@@ -1369,25 +1484,13 @@ window.GameEngine = (() => {
 
     const active = world.phase === "fighting";
 
-    // Dash afterimages (disabled for Emperor Luffy Gear 4 & 5, Naruto Six Paths & Kurama, Sasuke CM2 & Susanoo, and King of Hell Zoro Form 2 & 3)
-    const noAfterimage = (f.def.rig === "emperor_straw" || f.def.rig === "wind_clone" || f.def.rig === "lightning_blade" || f.def.rig === "king_of_hell") && f.stage >= 1;
-    if (f.state === "speed" || (f.state === "dash" && f.invulnTimer > 0) ||
-        (f.overdrive && Math.abs(f.vx) > 360 && Math.random() < 0.35)) {
-      if (!noAfterimage) {
-        world.afterimages.push({
-          def: f.def, stage: f.stage, overdrive: f.overdrive, stateTime: f.stateTime, vx: f.vx,
-          slot: f.slot,
-          _afterimage: true,
-          x: f.x,
-          y: f.y,
-          facing: f.facing,
-          state: f.state,
-          pose: window.Renderer.getPose(f, world.time),
-          alpha: 0.42,
-        });
-      }
+    // Body afterimages globally disabled for ALL fighters and ALL forms (speed sparks & Sky Walk rings kept).
+    if (f.state === "speed" || (f.state === "dash" && f.invulnTimer > 0)) {
       if ((f.state === "dash" || f.state === "speed") && Math.random() < 0.65) {
         world.effects.push({ kind: "spark", x: f.x - f.facing * 20, y: f.y - 40 - Math.random() * 52, vx: -f.facing * 320, vy: 0, len: 26, color: f.def.colors.secondary, life: 0.14, maxLife: 0.14 });
+        if (f.def.rig === "black_leg" && f.state === "speed") {
+          spawnRing(f.x - f.facing * 18, f.y - 16, "#f8fafc", 8, 28, 0.2, 3);
+        }
       }
     }
 
@@ -1459,9 +1562,15 @@ window.GameEngine = (() => {
         if (!f.dashStrikeHit && Math.hypot(opp.x - f.x, opp.y - f.y) < (sp.reach || 104)) {
           f.dashStrikeHit = true;
           queueHit(f, opp, sp.dmg, sp.kbX, sp.kbY, 0.07, sp.guardDmg || 18, !!sp.heavy);
+          if (f.def.rig === "red_saber") {
+            spawnRing(opp.x, opp.y - 68, "#ff2244", 12, 86, 0.24, 6);
+            spawnParticles(opp.x, opp.y - 68, "#ff2244", 14, 340, false);
+            world.effects.push({ kind: "spark", x: opp.x - f.facing * 26, y: opp.y - 96, vx: f.facing * 140, vy: 210, len: 52, color: "#ff2244", life: 0.24, maxLife: 0.24 });
+            world.effects.push({ kind: "spark", x: opp.x - f.facing * 22, y: opp.y - 92, vx: f.facing * 140, vy: 210, len: 42, color: "#ffe08d", life: 0.18, maxLife: 0.18 });
+          }
         }
-      } else if (f.def.rig === "king_of_hell" && sp.type === "blade_arc" && sp.step > 0 && f.specialFired) {
-        // Real forward lunge velocity so Space / 3-sword attacks physically dash toward/through target!
+      } else if ((f.def.rig === "king_of_hell" || f.def.rig === "black_leg") && sp.type === "blade_arc" && sp.step > 0 && f.specialFired) {
+        // Real forward lunge velocity so forward-advancing strikes physically dash toward/through target!
         f.vx *= Math.pow(0.42, dt);
       } else {
         f.vx *= Math.pow(0.05, dt);
@@ -1469,7 +1578,7 @@ window.GameEngine = (() => {
       if (!f.specialFired && f.stateTime >= sp.startup) {
         f.specialFired = true;
         if (sp.step) f.vx = f.facing * sp.step;
-        else if (f.def.rig === "king_of_hell" && sp.type === "blade_arc") f.vx = f.facing * 380;
+        else if ((f.def.rig === "king_of_hell" || f.def.rig === "black_leg") && sp.type === "blade_arc") f.vx = f.facing * 380;
         if (!["blade_arc","stretch"].includes(sp.type)) fireSpecial(f);
       }
       if (f.stateTime >= sp.startup + (["blade_arc","stretch"].includes(sp.type) ? sp.active : 0) + sp.recovery) {
@@ -1477,7 +1586,7 @@ window.GameEngine = (() => {
       }
     } else if (f.state === "ult") {
       const ult = f.activeUltDef || f.def.ult;
-      if (f.def.rig === "king_of_hell" && !world.shot && f.stateTime < (ult.startup || 0.48)) {
+      if ((f.def.rig === "king_of_hell" || (f.def.rig === "black_leg" && f.stage >= 1)) && !world.shot && f.stateTime < (ult.startup || 0.48)) {
         f.vx = f.facing * 420;
       } else {
         f.vx *= Math.pow(0.04, dt);
@@ -1714,7 +1823,16 @@ window.GameEngine = (() => {
       const hitDist = Math.hypot(p.x - opp.x, p.y - (opp.y - 68));
       const alreadyHit = Array.isArray(p.hitIds) && p.hitIds.includes(opp.slot);
       if (hitDist < p.radius + 32 && (p.kind !== "boomerang" || p.hitTimer <= 0) && !alreadyHit) {
-        queueHit(world.fighters[p.owner], opp, p.dmg, p.kbX, p.kbY, p.heavy ? 0.08 : 0.045, p.guardDmg, !!p.heavy);
+        const attacker = world.fighters[p.owner];
+        if (isChivalryBlocked(attacker, opp)) {
+          if (p.pierce) {
+            p.hitIds = p.hitIds || [];
+            p.hitIds.push(opp.slot);
+          }
+          continue;
+        }
+        queueHit(attacker, opp, p.dmg, p.kbX, p.kbY, p.heavy ? 0.08 : 0.045, p.guardDmg, !!p.heavy);
+        if (p.stoneDuration > 0) applyStone(opp, p.stoneDuration);
         if (p.style === "wind_disc") {
           world.effects.push({ kind: "wind_vortex", x: p.x, y: p.y, radius: 112, color: "#38bdf8", life: 0.46, maxLife: 0.46 });
           spawnRing(p.x, p.y, "#e0f7ff", 14, 138, 0.34, 8);
@@ -1925,6 +2043,10 @@ window.GameEngine = (() => {
     const nikaActive = world.fighters.some((ft) => ft.def.rig === "emperor_straw" && ft.stage === 2);
     const nikaTarget = nikaActive ? 1 : 0;
     world.nikaAlpha = (world.nikaAlpha || 0) + (nikaTarget - (world.nikaAlpha || 0)) * Math.min(1, dt * 3.2);
+    // 15-second Tsukuyomi special environment timer & smooth fade!
+    if ((world.tsukuyomiTimer || 0) > 0) world.tsukuyomiTimer = Math.max(0, world.tsukuyomiTimer - dt);
+    const tsuTarget = (world.tsukuyomiTimer || 0) > 0 ? 1 : 0;
+    world.tsukuyomiAlpha = (world.tsukuyomiAlpha || 0) + (tsuTarget - (world.tsukuyomiAlpha || 0)) * Math.min(1, dt * 3.5);
 
     world.screenFlash = Math.max(0, world.screenFlash - dt * 2.4);
   }
@@ -1935,7 +2057,7 @@ window.GameEngine = (() => {
     const midY = Math.min(410, (p1.y + p2.y) * 0.5 - 110);
     const dist = Math.abs(p1.x - p2.x);
     const baseZoom = world.clash ? 1.18 : Math.max(0.95, Math.min(1.22, 1.24 - dist / 1650));
-    const kuramaActive = world.fighters.some((ft) => (ft.def.rig === "wind_clone" || ft.def.rig === "lightning_blade") && ft.stage === 2);
+    const kuramaActive = world.fighters.some((ft) => ((ft.def.rig === "wind_clone" || ft.def.rig === "lightning_blade") && ft.stage === 2) || (ft.def.rig === "crimson_crow" && ft.stage === 1));
     const targetZoom = world.clash ? baseZoom : (kuramaActive ? Math.min(baseZoom, 0.84) : baseZoom);
 
     world.cam.x += (Math.max(430, Math.min(850, midX)) - world.cam.x) * Math.min(1, dt * 6);
@@ -1970,7 +2092,10 @@ window.GameEngine = (() => {
   }
 
   function resolveShotImpact(actor, target, m) {
+    if (isChivalryBlocked(actor, target)) return;
     applyDamage(actor, target, m.dmg, m.kbX, m.kbY, m.hitstop, m.guardDmg, true);
+    if (m.stoneDuration > 0) applyStone(target, m.stoneDuration);
+    if (m.tsukuyomi) world.tsukuyomiTimer = 15.0; // Exact 15-second Tsukuyomi Sky arena override!
     if (m.groundCrack && world.decals) {
       if (world.decals.length >= 8) world.decals.shift();
       world.decals.push({ x: target.x, r: m.groundBounce ? 82 : 58, color: m.groundBounce ? "#ffffff" : "#ff2442", life: 5.5, maxLife: 5.5, crack: true });

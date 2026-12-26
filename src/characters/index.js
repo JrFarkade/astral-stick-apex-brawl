@@ -176,5 +176,23 @@ window.GAME_DATA.CHARACTER_MANIFEST = [
     "path": "src/characters/king_of_hell_zoro.js",
     "schemaVersion": 2,
     "status": "prototype"
+  },
+  {
+    "id": "boa_hancock",
+    "path": "src/characters/boa_hancock.js",
+    "schemaVersion": 2,
+    "status": "prototype"
+  },
+  {
+    "id": "nico_robin",
+    "path": "src/characters/nico_robin.js",
+    "schemaVersion": 2,
+    "status": "prototype"
+  },
+  {
+    "id": "itachi",
+    "path": "src/characters/itachi.js",
+    "schemaVersion": 2,
+    "status": "prototype"
   }
 ];

@@ -10,20 +10,21 @@
   "name": "Vinsmoke Sanji",
   "title": "Black Leg",
   "role": "Kick Striker",
-  "summary": "Fights exclusively with blistering kicks while keeping his hands cool and guarded.",
+  "summary": "Complete 3-form Black-Leg fighter: pure physical kicks (Base), continuous orange fire leg (Diable Jambe), and cyan-white flame leg (Ifrit Jambe) with Code of Chivalry.",
   "rarity": "guest",
   "productionStatus": "prototype",
+  "isFemale": false,
   "tags": [
     "guest",
     "kick",
     "fire"
   ],
   "inspiration": {
-    "archetype": "Owner-supplied Sanji reference image. Local review only.",
+    "archetype": "Owner-supplied 10 Sanji reference images (all 3 forms + unified face). Local review only.",
     "originalityTransformations": [
-      "Dedicated hip-knee-toe KickRig with non-striking relaxed/guard hands",
-      "Two-stage Ember Step and White Stove leg ignition progression",
-      "Original Midnight Kiln diving heel-slam cinematic and synthesized flame audio"
+      "Unified face geometry shared identically across Base, Diable Jambe, and Ifrit Jambe",
+      "Strict Stage 0 zero-fire rule, Stage 1 continuous fire leg + subtle body shimmer, Stage 2 maroon suit + cyan-blue Ifrit flame leg",
+      "Three distinct cinematics (Concassé, Flambage Drill, Ifrit Boeuf Burst) and data-driven neverHitWomen passive"
     ]
   },
   "rig": "black_leg",
@@ -33,8 +34,8 @@
     "outline": "#11101b",
     "primary": "#ff7a29",
     "secondary": "#ffd66b",
-    "accent": "#252645",
-    "aura": "rgba(255, 122, 41, 0.55)"
+    "accent": "#14151c",
+    "aura": "rgba(255, 122, 41, 0.35)"
   },
   "appearance": {
     "silhouette": "modular",
@@ -45,49 +46,66 @@
       "torsoW": 20
     },
     "outfit": {
-      "suit": "#16162e",
-      "shirt": "#c79d36",
-      "tie": "#36281c",
+      "suit": "#14151c",
+      "shirt": "#f29e2e",
+      "tie": "#121218",
       "buttons": "#f0cb48"
     },
     "aura": {
-      "style": "flame",
-      "streaks": 5
+      "style": "wind",
+      "streaks": 3
     }
   },
   "stats": {
-    "hp": 980,
-    "speed": 412,
-    "jumpVel": 718,
-    "dashSpeed": 1200,
+    "hp": 995,
+    "speed": 418,
+    "jumpVel": 722,
+    "dashSpeed": 1220,
     "dashDuration": 0.14,
     "attackMul": 1,
-    "energyGainMul": 1.02,
-    "guardMax": 96,
+    "energyGainMul": 1.03,
+    "guardMax": 98,
     "display": {
-      "power": 86,
-      "speed": 93,
-      "range": 74,
-      "defense": 74
+      "power": 92,
+      "speed": 95,
+      "range": 78,
+      "defense": 78
     }
   },
-  "traits": {},
+  "traits": {
+    "neverHitWomen": true
+  },
   "animations": {
     "status": "procedural",
-    "stance": "hands relaxed"
+    "stance": "Black-Leg kick-only, relaxed hands"
   },
   "voice": {
     "status": "spec_only",
     "lines": [
       {
+        "cue": "evolve1",
+        "text": "Diable Jambe!",
+        "status": "spec_only"
+      },
+      {
+        "cue": "evolve2",
+        "text": "Ifrit Jambe!",
+        "status": "spec_only"
+      },
+      {
         "cue": "ult",
-        "text": "Dinner is served.",
+        "text": "Concassé! / Hell Memories! / Boeuf Burst!",
+        "status": "spec_only"
+      },
+      {
+        "cue": "chivalry",
+        "text": "I can't kick a lady.",
         "status": "spec_only"
       }
     ]
   },
   "assetManifest": {
-    "generatedAt": "2026-12-21",
+    "generatedAt": "2026-12-23",
     "items": [
       {
         "type": "rig",
@@ -107,12 +125,288 @@
       }
     ]
   },
+  "normals": {
+    "heavyStep": 2,
+    "routes": [
+      [
+        "attack",
+        "heavy"
+      ],
+      [
+        "attack",
+        "heavy"
+      ],
+      []
+    ],
+    "aiHeavy": 0.28,
+    "heavy": {
+      "id": "mouton_shot",
+      "name": "Mouton Shot",
+      "pose": "mouton",
+      "icon": "black_heel",
+      "startup": 0.17,
+      "active": 0.1,
+      "recovery": 0.27,
+      "dmg": 62,
+      "reach": 144,
+      "hitY": -68,
+      "kbX": 430,
+      "kbY": -180,
+      "guardDmg": 22,
+      "hitstop": 0.075,
+      "lunge": 200,
+      "haki": 0.25,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "type": "noise",
+            "freq": 1900,
+            "dur": 0.16,
+            "vol": 0.11,
+            "q": 2
+          }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          {
+            "f1": 340,
+            "f2": 100,
+            "dur": 0.2,
+            "vol": 0.14,
+            "wave": "sawtooth"
+          }
+        ]
+      }
+    },
+    "contextual": {
+      "speedLight": {
+        "id": "sky_lunge",
+        "name": "Sky Walk Lunge Kick",
+        "pose": "drill",
+        "icon": "black_heel",
+        "startup": 0.085,
+        "active": 0.1,
+        "recovery": 0.2,
+        "reach": 154,
+        "dmg": 54,
+        "kbX": 320,
+        "kbY": -110,
+        "lunge": 290,
+        "guardDmg": 15,
+        "hitstop": 0.055,
+        "haki": 0.4,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "type": "noise",
+              "freq": 2600,
+              "dur": 0.13,
+              "vol": 0.1,
+              "q": 2.4
+            }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "f1": 520,
+              "f2": 170,
+              "dur": 0.16,
+              "vol": 0.12,
+              "wave": "triangle"
+            }
+          ]
+        }
+      },
+      "speedHeavy": {
+        "id": "sky_launch",
+        "name": "Sky Walk Launcher Kick",
+        "pose": "rise",
+        "icon": "stove_lift",
+        "startup": 0.12,
+        "active": 0.11,
+        "recovery": 0.25,
+        "reach": 164,
+        "dmg": 74,
+        "kbX": 260,
+        "kbY": -490,
+        "lunge": 250,
+        "guardDmg": 24,
+        "hitstop": 0.075,
+        "haki": 0.6,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "f1": 420,
+              "f2": 1120,
+              "dur": 0.18,
+              "vol": 0.11,
+              "wave": "sawtooth"
+            }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "f1": 360,
+              "f2": 110,
+              "dur": 0.22,
+              "vol": 0.14,
+              "wave": "sawtooth"
+            }
+          ]
+        }
+      },
+      "singleHitHeavy": {
+        "id": "kick_cancel_h",
+        "name": "Heavy Kick Cancel",
+        "pose": "mouton",
+        "icon": "black_heel",
+        "startup": 0.13,
+        "active": 0.1,
+        "recovery": 0.24,
+        "reach": 152,
+        "dmg": 68,
+        "kbX": 350,
+        "kbY": -160,
+        "lunge": 195,
+        "guardDmg": 26,
+        "hitstop": 0.072,
+        "haki": 0.55,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "type": "noise",
+              "freq": 2200,
+              "dur": 0.15,
+              "vol": 0.11,
+              "q": 2.1
+            }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "f1": 380,
+              "f2": 120,
+              "dur": 0.2,
+              "vol": 0.13,
+              "wave": "sawtooth"
+            }
+          ]
+        }
+      },
+      "comboHeavy": {
+        "id": "spin_finisher_h",
+        "name": "Spinning Finisher Kick",
+        "pose": "overhead",
+        "icon": "black_heel",
+        "startup": 0.15,
+        "active": 0.11,
+        "recovery": 0.28,
+        "reach": 168,
+        "dmg": 84,
+        "kbX": 510,
+        "kbY": -250,
+        "lunge": 220,
+        "guardDmg": 28,
+        "hitstop": 0.085,
+        "haki": 0.72,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "type": "noise",
+              "freq": 2400,
+              "dur": 0.18,
+              "vol": 0.12,
+              "q": 1.9
+            }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "f1": 310,
+              "f2": 90,
+              "dur": 0.25,
+              "vol": 0.15,
+              "wave": "sawtooth"
+            }
+          ]
+        }
+      },
+      "dodgeHeavy": {
+        "id": "counter_heel",
+        "name": "Counter Heel Strike",
+        "pose": "heel",
+        "icon": "brass_heel",
+        "startup": 0.09,
+        "active": 0.1,
+        "recovery": 0.22,
+        "reach": 160,
+        "dmg": 76,
+        "kbX": 430,
+        "kbY": -220,
+        "lunge": 240,
+        "guardDmg": 24,
+        "hitstop": 0.078,
+        "haki": 0.68,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "f1": 920,
+              "f2": 320,
+              "dur": 0.14,
+              "vol": 0.1,
+              "wave": "triangle"
+            }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            {
+              "f1": 460,
+              "f2": 140,
+              "dur": 0.2,
+              "vol": 0.14,
+              "wave": "sawtooth"
+            }
+          ]
+        }
+      }
+    }
+  },
   "evolutions": [
     {
       "name": "Base",
       "stage": 0,
       "energyCost": 0,
       "drainRate": 0,
+      "comboLength": 3,
+      "routes": [
+        [
+          "attack",
+          "heavy"
+        ],
+        [
+          "attack",
+          "heavy"
+        ],
+        []
+      ],
       "statMul": {
         "atk": 1,
         "speed": 1,
@@ -121,13 +415,14 @@
       },
       "colorOverrides": {},
       "auraOverride": {
-        "style": "flame",
-        "streaks": 4
+        "style": "wind",
+        "streaks": 2,
+        "sparks": false
       },
       "moveOverrides": {},
       "transformFx": {
         "zoom": 1.15,
-        "flash": 0.25
+        "flash": 0.22
       },
       "sfx": {
         "status": "synthesized_recipe",
@@ -135,7 +430,7 @@
           {
             "f1": 620,
             "f2": 320,
-            "dur": 0.28,
+            "dur": 0.24,
             "vol": 0.08,
             "wave": "triangle"
           }
@@ -143,31 +438,151 @@
       }
     },
     {
-      "name": "Ember Step",
+      "name": "Diable Jambe",
       "stage": 1,
       "energyCost": 50,
-      "drainRate": 6,
+      "drainRate": 6.5,
+      "transformDuration": 0.48,
+      "comboLength": 3,
+      "routes": [
+        [
+          "attack",
+          "heavy"
+        ],
+        [
+          "attack",
+          "heavy"
+        ],
+        []
+      ],
       "statMul": {
-        "atk": 1.12,
+        "atk": 1.14,
         "speed": 1.12,
-        "dash": 1.1,
-        "energyGain": 1
+        "dash": 1.12,
+        "energyGain": 1.02
       },
       "colorOverrides": {
         "primary": "#ff6a1a",
-        "aura": "rgba(255, 106, 26, 0.62)"
+        "secondary": "#ffd66b",
+        "aura": "rgba(255, 92, 26, 0.22)"
       },
       "auraOverride": {
         "style": "flame",
-        "streaks": 7
+        "streaks": 3,
+        "sparks": false
       },
       "moveOverrides": {
-        "stove_lift": {
-          "startup": 0.13
+        "collier": {
+          "name": "Flambage Kick",
+          "dmg": 38,
+          "reach": 128,
+          "haki": 0.45
+        },
+        "epaule": {
+          "name": "Sauté",
+          "dmg": 46,
+          "reach": 138,
+          "haki": 0.55
+        },
+        "gigot": {
+          "name": "Concassé",
+          "dmg": 58,
+          "reach": 148,
+          "kbX": 450,
+          "kbY": -240,
+          "haki": 0.7
+        },
+        "heavy": {
+          "name": "Grill Shot",
+          "pose": "grill",
+          "icon": "brass_heel",
+          "dmg": 74,
+          "reach": 162,
+          "guardDmg": 28,
+          "haki": 0.75
+        },
+        "party_table": {
+          "name": "Spectre",
+          "description": "Rapid aerial orange-fire kick flurry.",
+          "pose": "spectre",
+          "icon": "stove_lift",
+          "hits": 4,
+          "interval": 0.085,
+          "active": 0.36,
+          "dmg": 28,
+          "reach": 166,
+          "step": 280
+        },
+        "anti_manner": {
+          "name": "Bien Cuit: Grill Shot",
+          "description": "Flying diagonal orange-fire dash-kick.",
+          "pose": "grill",
+          "icon": "brass_heel",
+          "dmg": 108,
+          "reach": 178,
+          "step": 520,
+          "kbX": 460,
+          "kbY": -220
+        },
+        "brochette": {
+          "name": "Poêle à Frire: Spectre",
+          "description": "Wide flaming cone volley blasting forward.",
+          "pose": "spectre",
+          "icon": "flare_carousel",
+          "hits": 5,
+          "interval": 0.095,
+          "active": 0.5,
+          "dmg": 34,
+          "reach": 192,
+          "step": 380
+        },
+        "ult": {
+          "name": "Hell Memories: Flambage Drill",
+          "description": "Ignite into a full-body blazing orange silhouette and drill straight through the target.",
+          "pose": "flambage_drill",
+          "icon": "midnight_kiln",
+          "reach": 490,
+          "dmg": 304,
+          "cost": 80,
+          "kbX": 740,
+          "kbY": -260,
+          "guardDmg": 52,
+          "tolerance": 92,
+          "cinematic": {
+            "style": "sanji_flambage_drill",
+            "ticks": 196,
+            "release": 92,
+            "impact": 124,
+            "return": 158,
+            "windup": {
+              "status": "synthesized_recipe",
+              "recipe": [
+                {
+                  "f1": 240,
+                  "f2": 820,
+                  "dur": 0.65,
+                  "vol": 0.13,
+                  "wave": "sawtooth"
+                }
+              ]
+            },
+            "swing": {
+              "status": "synthesized_recipe",
+              "recipe": [
+                {
+                  "type": "noise",
+                  "freq": 2200,
+                  "dur": 0.36,
+                  "vol": 0.16,
+                  "q": 1.6
+                }
+              ]
+            }
+          }
         }
       },
       "transformFx": {
-        "zoom": 1.24,
+        "zoom": 1.22,
         "flash": 0.34
       },
       "sfx": {
@@ -175,15 +590,15 @@
         "recipe": [
           {
             "type": "noise",
-            "freq": 1320,
-            "dur": 0.3,
+            "freq": 1350,
+            "dur": 0.34,
             "vol": 0.11,
             "q": 1.8
           },
           {
-            "f1": 740,
-            "f2": 380,
-            "dur": 0.32,
+            "f1": 680,
+            "f2": 320,
+            "dur": 0.34,
             "vol": 0.09,
             "wave": "sawtooth"
           }
@@ -191,53 +606,176 @@
       }
     },
     {
-      "name": "White Stove",
+      "name": "Ifrit Jambe",
       "stage": 2,
       "energyCost": 85,
-      "drainRate": 9,
+      "drainRate": 9.5,
+      "transformDuration": 0.54,
+      "comboLength": 3,
+      "routes": [
+        [
+          "attack",
+          "heavy"
+        ],
+        [
+          "attack",
+          "heavy"
+        ],
+        []
+      ],
       "statMul": {
-        "atk": 1.24,
+        "atk": 1.26,
         "speed": 1.18,
-        "dash": 1.16,
-        "energyGain": 1
+        "dash": 1.18,
+        "energyGain": 1.04
       },
       "colorOverrides": {
         "primary": "#38bdf8",
-        "secondary": "#e0f7ff",
-        "aura": "rgba(56, 189, 248, 0.66)"
+        "secondary": "#e0faff",
+        "aura": "rgba(56, 189, 248, 0.28)"
       },
       "auraOverride": {
         "style": "electric",
-        "streaks": 9,
+        "streaks": 5,
         "sparks": true
       },
       "moveOverrides": {
-        "flare_carousel": {
-          "reach": 200
+        "collier": {
+          "name": "Collier Strike",
+          "dmg": 46,
+          "reach": 138,
+          "haki": 0.72
+        },
+        "epaule": {
+          "name": "Basse Côte",
+          "dmg": 54,
+          "reach": 148,
+          "haki": 0.78
+        },
+        "gigot": {
+          "name": "Boeuf Burst",
+          "dmg": 68,
+          "reach": 162,
+          "kbX": 510,
+          "kbY": -280,
+          "haki": 0.88,
+          "groundCrack": true
+        },
+        "heavy": {
+          "name": "Ifrit: Hell Memories Sweep",
+          "pose": "overhead",
+          "icon": "stove_lift",
+          "dmg": 88,
+          "reach": 176,
+          "kbX": 320,
+          "kbY": -520,
+          "guardDmg": 32,
+          "haki": 0.9
+        },
+        "party_table": {
+          "name": "Ifrit: Spectre",
+          "description": "Blinding cyan-white multi-kick barrage.",
+          "pose": "spectre",
+          "icon": "flare_carousel",
+          "hits": 5,
+          "interval": 0.075,
+          "active": 0.4,
+          "dmg": 34,
+          "reach": 178,
+          "step": 340
+        },
+        "anti_manner": {
+          "name": "Ifrit: Sky Walk Comet",
+          "description": "High-speed blue-flame diving meteor kick.",
+          "pose": "comet",
+          "icon": "stove_lift",
+          "dmg": 124,
+          "reach": 188,
+          "step": 560,
+          "kbX": 420,
+          "kbY": 240,
+          "groundCrack": true
+        },
+        "brochette": {
+          "name": "Ifrit: Jarret",
+          "description": "Instant high-speed gap-closing blue-lightning snap kick.",
+          "pose": "jarret",
+          "icon": "brass_heel",
+          "hits": 1,
+          "interval": 0,
+          "active": 0.14,
+          "dmg": 152,
+          "reach": 218,
+          "step": 680,
+          "guardDmg": 38,
+          "kbX": 620,
+          "kbY": -220
         },
         "ult": {
-          "reach": 395
+          "name": "Ifrit Jambe: Boeuf Burst",
+          "description": "Full-body blinding cyan-white flames blasting through the target in a blue-lightning drill finisher.",
+          "pose": "ifrit_drill",
+          "icon": "midnight_kiln",
+          "reach": 560,
+          "dmg": 342,
+          "cost": 80,
+          "kbX": 840,
+          "kbY": -320,
+          "guardDmg": 58,
+          "tolerance": 106,
+          "groundCrack": true,
+          "cinematic": {
+            "style": "sanji_ifrit_drill",
+            "ticks": 216,
+            "release": 102,
+            "impact": 134,
+            "return": 172,
+            "windup": {
+              "status": "synthesized_recipe",
+              "recipe": [
+                {
+                  "f1": 360,
+                  "f2": 1480,
+                  "dur": 0.72,
+                  "vol": 0.14,
+                  "wave": "sawtooth"
+                }
+              ]
+            },
+            "swing": {
+              "status": "synthesized_recipe",
+              "recipe": [
+                {
+                  "type": "noise",
+                  "freq": 3800,
+                  "dur": 0.4,
+                  "vol": 0.17,
+                  "q": 1.5
+                }
+              ]
+            }
+          }
         }
       },
       "transformFx": {
-        "zoom": 1.32,
-        "flash": 0.44
+        "zoom": 1.28,
+        "flash": 0.46
       },
       "sfx": {
         "status": "synthesized_recipe",
         "recipe": [
           {
             "type": "noise",
-            "freq": 2100,
-            "dur": 0.32,
-            "vol": 0.12,
-            "q": 2.1
+            "freq": 2600,
+            "dur": 0.42,
+            "vol": 0.14,
+            "q": 2
           },
           {
             "f1": 960,
-            "f2": 480,
-            "dur": 0.42,
-            "vol": 0.1,
+            "f2": 1680,
+            "dur": 0.44,
+            "vol": 0.11,
             "wave": "sawtooth"
           }
         ]
@@ -246,24 +784,24 @@
   ],
   "combo": [
     {
-      "id": "shin_check",
-      "name": "Shin Check",
+      "id": "collier",
+      "name": "Collier",
       "pose": "shin",
       "icon": "black_heel",
       "startup": 0.07,
       "active": 0.08,
       "recovery": 0.12,
-      "dmg": 30,
-      "reach": 116,
-      "hitY": -58,
+      "dmg": 32,
+      "reach": 118,
+      "hitY": -62,
       "hitstop": 0.032,
       "heavy": false,
       "kbX": 70,
-      "kbY": -25,
-      "lunge": 145,
+      "kbY": -24,
+      "lunge": 150,
       "guardDmg": 8,
       "energy": 5,
-      "haki": 0.15,
+      "haki": 0,
       "sfx": {
         "status": "synthesized_recipe",
         "recipe": [
@@ -290,24 +828,24 @@
       }
     },
     {
-      "id": "heel_hook",
-      "name": "Heel Hook",
+      "id": "epaule",
+      "name": "Épaule",
       "pose": "hook",
       "icon": "black_heel",
       "startup": 0.08,
       "active": 0.08,
       "recovery": 0.13,
-      "dmg": 37,
-      "reach": 124,
+      "dmg": 39,
+      "reach": 126,
       "hitY": -72,
       "hitstop": 0.038,
       "heavy": false,
       "kbX": 105,
-      "kbY": -60,
-      "lunge": 170,
+      "kbY": -58,
+      "lunge": 175,
       "guardDmg": 10,
       "energy": 6,
-      "haki": 0.25,
+      "haki": 0,
       "sfx": {
         "status": "synthesized_recipe",
         "recipe": [
@@ -334,24 +872,24 @@
       }
     },
     {
-      "id": "overhead_heel",
-      "name": "Overhead Heel",
+      "id": "gigot",
+      "name": "Gigot",
       "pose": "overhead",
       "icon": "black_heel",
       "startup": 0.13,
       "active": 0.09,
       "recovery": 0.22,
-      "dmg": 48,
-      "reach": 130,
+      "dmg": 50,
+      "reach": 134,
       "hitY": -74,
       "hitstop": 0.055,
       "heavy": true,
-      "kbX": 410,
-      "kbY": -240,
-      "lunge": 190,
+      "kbX": 420,
+      "kbY": -230,
+      "lunge": 195,
       "guardDmg": 15,
       "energy": 8,
-      "haki": 0.45,
+      "haki": 0,
       "sfx": {
         "status": "synthesized_recipe",
         "recipe": [
@@ -380,42 +918,42 @@
   ],
   "specials": [
     {
-      "id": "brass_heel",
-      "name": "Collier Strike",
-      "description": "Pivot and whip a snapping sole kick straight at the collar.",
+      "id": "party_table",
+      "name": "Party Table Kick Course",
+      "description": "Drop onto hands and spin both legs outward in a whirlwind.",
       "type": "blade_arc",
       "slot": 1,
-      "pose": "heel",
-      "icon": "brass_heel",
-      "reach": 138,
-      "startup": 0.09,
-      "active": 0.09,
-      "recovery": 0.16,
-      "dmg": 55,
-      "kbX": 250,
-      "kbY": -70,
+      "pose": "handstand",
+      "icon": "flare_carousel",
+      "reach": 152,
+      "startup": 0.1,
+      "active": 0.34,
+      "recovery": 0.2,
+      "dmg": 26,
+      "kbX": 220,
+      "kbY": -80,
       "cost": 20,
-      "cooldown": 0.65,
-      "hits": 1,
-      "interval": 0,
-      "hitY": -64,
-      "tolerance": 44,
-      "hitstop": 0.045,
-      "guardDmg": 14,
+      "cooldown": 0.7,
+      "hits": 3,
+      "interval": 0.1,
+      "hitY": -58,
+      "tolerance": 54,
+      "hitstop": 0.04,
+      "guardDmg": 9,
       "heavy": false,
-      "haki": 0.45,
+      "haki": 0,
       "step": 210,
       "vfx": {
-        "preset": "brass_heel",
+        "preset": "party_table",
         "callout": true
       },
       "sfx": {
         "status": "synthesized_recipe",
         "recipe": [
           {
-            "f1": 1120,
+            "f1": 920,
             "f2": 420,
-            "dur": 0.14,
+            "dur": 0.2,
             "vol": 0.09,
             "wave": "triangle"
           }
@@ -425,9 +963,9 @@
         "status": "synthesized_recipe",
         "recipe": [
           {
-            "f1": 620,
-            "f2": 190,
-            "dur": 0.16,
+            "f1": 580,
+            "f2": 180,
+            "dur": 0.14,
             "vol": 0.11,
             "wave": "triangle"
           }
@@ -435,41 +973,41 @@
       }
     },
     {
-      "id": "stove_lift",
-      "name": "Diable Jambe",
-      "description": "Ignite the right leg into a blazing rising heel kick with fiery trail.",
+      "id": "anti_manner",
+      "name": "Anti-Manner Kick Course",
+      "description": "Vertical rising kick launching the opponent skyward.",
       "type": "blade_arc",
       "slot": 2,
       "pose": "rise",
       "icon": "stove_lift",
-      "reach": 152,
-      "startup": 0.16,
-      "active": 0.22,
-      "recovery": 0.26,
-      "dmg": 94,
-      "kbX": 120,
-      "kbY": -510,
+      "reach": 156,
+      "startup": 0.15,
+      "active": 0.18,
+      "recovery": 0.25,
+      "dmg": 96,
+      "kbX": 140,
+      "kbY": -540,
       "cost": 35,
       "cooldown": 1.4,
       "hits": 1,
       "interval": 0,
-      "hitY": -82,
-      "tolerance": 58,
-      "hitstop": 0.06,
-      "guardDmg": 20,
+      "hitY": -86,
+      "tolerance": 62,
+      "hitstop": 0.062,
+      "guardDmg": 22,
       "heavy": false,
-      "haki": 0.65,
-      "step": 140,
+      "haki": 0,
+      "step": 180,
       "vfx": {
-        "preset": "stove_lift",
+        "preset": "anti_manner",
         "callout": true
       },
       "sfx": {
         "status": "synthesized_recipe",
         "recipe": [
           {
-            "f1": 380,
-            "f2": 1280,
+            "f1": 360,
+            "f2": 1180,
             "dur": 0.22,
             "vol": 0.1,
             "wave": "sawtooth"
@@ -490,33 +1028,33 @@
       }
     },
     {
-      "id": "flare_carousel",
-      "name": "Diable Jambe: Mouton Shot",
-      "description": "Spin through five rapid blazing heel arcs.",
+      "id": "brochette",
+      "name": "Brochette",
+      "description": "Forward-advancing spinning horizontal drill kick.",
       "type": "blade_arc",
       "slot": 3,
-      "pose": "carousel",
-      "icon": "flare_carousel",
-      "reach": 175,
-      "startup": 0.22,
-      "active": 0.56,
-      "recovery": 0.3,
-      "dmg": 29,
+      "pose": "drill",
+      "icon": "brass_heel",
+      "reach": 178,
+      "startup": 0.19,
+      "active": 0.42,
+      "recovery": 0.26,
+      "dmg": 34,
       "kbX": 360,
-      "kbY": -210,
+      "kbY": -160,
       "cost": 55,
-      "cooldown": 2.8,
-      "hits": 5,
-      "interval": 0.11,
-      "hitY": -72,
-      "tolerance": 52,
-      "hitstop": 0.04,
-      "guardDmg": 8,
+      "cooldown": 2.7,
+      "hits": 4,
+      "interval": 0.1,
+      "hitY": -68,
+      "tolerance": 54,
+      "hitstop": 0.042,
+      "guardDmg": 11,
       "heavy": true,
-      "haki": 0.85,
-      "step": 130,
+      "haki": 0,
+      "step": 460,
       "vfx": {
-        "preset": "flare_carousel",
+        "preset": "brochette",
         "callout": true
       },
       "sfx": {
@@ -524,10 +1062,10 @@
         "recipe": [
           {
             "type": "noise",
-            "freq": 1520,
-            "dur": 0.42,
+            "freq": 1680,
+            "dur": 0.36,
             "vol": 0.12,
-            "q": 1.8
+            "q": 1.9
           }
         ]
       },
@@ -535,10 +1073,10 @@
         "status": "synthesized_recipe",
         "recipe": [
           {
-            "f1": 520,
-            "f2": 180,
-            "dur": 0.13,
-            "vol": 0.1,
+            "f1": 480,
+            "f2": 160,
+            "dur": 0.14,
+            "vol": 0.11,
             "wave": "sawtooth"
           }
         ]
@@ -546,28 +1084,28 @@
     }
   ],
   "ult": {
-    "id": "midnight_kiln",
-    "name": "Diable Jambe: Concasser",
-    "description": "Vault upward and slam a blazing heel straight down through a fire column.",
+    "id": "diable_concasse",
+    "name": "Diable Jambe: Concassé",
+    "description": "Spin to ignite your kicking leg in orange-yellow fire, leap upward, and slam the blazing heel straight down.",
     "type": "directed_strike",
     "slot": 4,
     "pose": "kiln",
     "icon": "midnight_kiln",
-    "reach": 340,
-    "startup": 0.36,
-    "active": 1.32,
-    "recovery": 0.43,
-    "dmg": 262,
-    "kbX": 610,
-    "kbY": 340,
+    "reach": 390,
+    "startup": 0.38,
+    "active": 1.38,
+    "recovery": 0.44,
+    "dmg": 270,
+    "kbX": 640,
+    "kbY": 320,
     "cost": 80,
     "cooldown": 5,
     "hits": 1,
     "interval": 0,
     "hitY": -68,
-    "tolerance": 82,
+    "tolerance": 88,
     "hitstop": 0.13,
-    "guardDmg": 46,
+    "guardDmg": 48,
     "heavy": true,
     "haki": 1,
     "duration": 0,
@@ -608,18 +1146,18 @@
     },
     "cinematic": {
       "style": "kiln",
-      "ticks": 82,
-      "release": 44,
-      "impact": 56,
-      "return": 70,
+      "ticks": 176,
+      "release": 82,
+      "impact": 114,
+      "return": 144,
       "windup": {
         "status": "synthesized_recipe",
         "recipe": [
           {
             "f1": 280,
             "f2": 780,
-            "dur": 0.55,
-            "vol": 0.1,
+            "dur": 0.58,
+            "vol": 0.11,
             "wave": "sawtooth"
           }
         ]
@@ -630,9 +1168,9 @@
           {
             "type": "noise",
             "freq": 1950,
-            "dur": 0.24,
-            "vol": 0.12,
-            "q": 1.8
+            "dur": 0.28,
+            "vol": 0.14,
+            "q": 1.7
           }
         ]
       }
@@ -724,9 +1262,9 @@
       ]
     }
   },
-  "specialName": "Collier Strike",
-  "ultName": "Diable Jambe: Concasser",
-  "overdriveName": "Ember Step",
+  "specialName": "Party Table Kick Course",
+  "ultName": "Diable Jambe: Concassé",
+  "overdriveName": "Diable Jambe",
   "silhouette": "modular"
 });
 })();

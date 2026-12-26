@@ -70,6 +70,24 @@ window.ActionIcons = (() => {
     stove_lift: badge('<path d="M9 26L17 15L22 8L25 11L19 19L13 26Z" fill="#ff7828" stroke="#fff1b4" stroke-width="1.2"/><path d="M8 22Q14 12 20 6" stroke="#ffe484" stroke-width="1.8"/>'),
     flare_carousel: badge('<circle cx="16" cy="16" r="8" stroke="#ff822e" stroke-width="2" stroke-dasharray="4 3"/><path d="M16 5V11M16 21V27M5 16H11M21 16H27" stroke="#ffd66b" stroke-width="2"/>'),
     midnight_kiln: badge('<path d="M11 6L18 14L22 14L20 18L12 18Z" fill="#181c36" stroke="#ffd66b" stroke-width="1.3"/><path d="M16 17V28M9 25H23M11 22Q16 14 21 22" stroke="#ff5e1f" stroke-width="2.2"/>'),
+    // Boa Hancock (Kuja kicks, Pistol Kiss, Slave Arrow, Mero Mero Mellow, Perfume Femur)
+    kuja_kick: badge('<path d="M8 10L16 20L25 21L24 25L13 24L6 13Z" fill="#14131c" stroke="#f472b6" stroke-width="1.4"/><path d="M18 23Q24 20 26 14" stroke="#fbcfe8" stroke-width="2"/>'),
+    pistol_kiss: badge('<path d="M16 25C6 18 7 8 16 13C25 8 26 18 16 25Z" fill="#f472b6" stroke="#fff" stroke-width="1.6"/><circle cx="12.5" cy="14" r="1.8" fill="#fff"/>'),
+    slave_arrow: badge('<path d="M6 22L22 10" stroke="#fbcfe8" stroke-width="2.6"/><path d="M26 7C21 7 20 12 24 14C20 14 19 10 26 7Z" fill="#ec4899" stroke="#fff" stroke-width="1.2"/><circle cx="11" cy="19" r="3" fill="none" stroke="#ec4899" stroke-width="1.6"/>'),
+    mero_beam: badge('<rect x="4" y="12" width="24" height="8" rx="4" fill="#ec4899" stroke="#fbcfe8" stroke-width="1.6"/><path d="M16 20C10 15 11 9 16 13C21 9 22 15 16 20Z" fill="#fff"/>'),
+    perfume_femur: badge('<path d="M8 22L20 10" stroke="#94a3b8" stroke-width="4"/><path d="M16 20C10 15 11 9 16 13C21 9 22 15 16 20Z" fill="#ec4899" stroke="#fff" stroke-width="1.3"/><path d="M21 6L23 12M19 10L25 8" stroke="#fbcfe8" stroke-width="1.5"/>'),
+    // Nico Robin (Hana Hana petals, Clutch, giant palms, Giant Stomp, Half-Body Lotus)
+    robin_petal: badge('<ellipse cx="16" cy="11" rx="4" ry="7" fill="#f9a8d4" stroke="#fff" stroke-width="1.2"/><ellipse cx="11" cy="19" rx="4" ry="6" transform="rotate(-40 11 19)" fill="#f472b6" stroke="#fff" stroke-width="1.1"/><ellipse cx="21" cy="19" rx="4" ry="6" transform="rotate(40 21 19)" fill="#f472b6" stroke="#fff" stroke-width="1.1"/>'),
+    robin_clutch: badge('<path d="M7 22Q11 10 18 10M25 22Q21 10 14 10" stroke="#fce7f3" stroke-width="3.2"/><circle cx="16" cy="16" r="4" fill="#ec4899" stroke="#fff" stroke-width="1.2"/>'),
+    robin_palm: badge('<rect x="10" y="13" width="12" height="11" rx="3" fill="#fce7f3" stroke="#f472b6" stroke-width="1.5"/><path d="M11 13V8M14 12V6M18 12V6M21 13V8" stroke="#fce7f3" stroke-width="2.2"/>'),
+    robin_stomp: badge('<path d="M12 6H20V19H24V25H10V19H12Z" fill="#fce7f3" stroke="#f472b6" stroke-width="1.6"/><path d="M5 26H27" stroke="#f9a8d4" stroke-width="2"/>'),
+    robin_lotus: badge('<circle cx="16" cy="16" r="9.5" fill="#581c87" stroke="#fde047" stroke-width="1.8"/><path d="M16 7Q23 16 16 25Q9 16 16 7Z" fill="#f9a8d4" stroke="#fff" stroke-width="1.2"/><path d="M7 16Q16 9 25 16Q16 23 7 16Z" fill="#f472b6" stroke="#fff" stroke-width="1.1"/>'),
+    // Itachi Uchiha (Crows, Fireball, Sharingan, Totsuka Blade, Yata Mirror)
+    itachi_crow: badge('<path d="M5 17Q12 8 16 16Q20 8 27 17Q20 15 16 19Q12 15 5 17Z" fill="#09060b" stroke="#dc2626" stroke-width="1.4"/>'),
+    itachi_fireball: badge('<circle cx="16" cy="16" r="9" fill="#ea580c" stroke="#fef08a" stroke-width="1.8"/><circle cx="16" cy="16" r="4.5" fill="#fef08a"/>'),
+    itachi_sharingan: badge('<circle cx="16" cy="16" r="10" fill="#b91c1c" stroke="#090406" stroke-width="1.6"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="#090406" stroke-width="1.2"/><circle cx="16" cy="16" r="2.2" fill="#090406"/><circle cx="16" cy="10.5" r="1.4" fill="#090406"/><circle cx="21" cy="19" r="1.4" fill="#090406"/><circle cx="11" cy="19" r="1.4" fill="#090406"/>'),
+    totsuka_blade: badge('<path d="M8 26L22 6L25 9L13 26Z" fill="#fef9c3" stroke="#ea580c" stroke-width="1.6"/><circle cx="10" cy="24" r="3.4" fill="#f59e0b" stroke="#7c2d12" stroke-width="1"/>'),
+    yata_shield: badge('<ellipse cx="16" cy="16" rx="8.5" ry="11" fill="#991b1b" stroke="#fecaca" stroke-width="1.5"/><path d="M16 16A3 3 0 1 1 19 13A5.5 5.5 0 1 1 11 16" stroke="#fff" stroke-width="1.3"/>'),
     // Whitebeard (bisento polearm + quakes)
     bisento: badge('<path d="M6 26L20 12" stroke="#7d2228" stroke-width="2.8"/><path d="M19 13Q21 5 26 5Q28 11 20 15Z" fill="#e6f4ff" stroke="#15121d" stroke-width="1.2"/><path d="M16 16L20 12" stroke="#dfd595" stroke-width="2.4"/>'),
     keel_check: badge('<path d="M5 16H21" stroke="#7d2228" stroke-width="3"/><circle cx="24" cy="16" r="4" fill="#d8f4ff" stroke="#7dd3fc" stroke-width="1.6"/>'),

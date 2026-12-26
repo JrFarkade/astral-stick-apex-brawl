@@ -6,3 +6,5 @@
 *.jks
 *.keystore
 __pycache__/
+android/build/
+*.idsig

@@ -260,18 +260,32 @@ window.SaberRig = (() => {
         cutting = drive > 0.08 && drive < 0.98;
         pulseAmount = Math.max(pull * 0.65, drive * 1.1);
       } else {
-        // Normal combo (draw / thrust / sweep) & Quiet Point
+        // Normal combo (draw / thrust / sweep), heavy (fang / launcher) & Gryphon Flash (point)
         const swing = Techniques.sample(m, t, f.strikeLimit ?? m.reach);
         const ext = shot ? shot.drive : swing.extension;
         const thrust = m.pose === "thrust" || m.pose === "point";
+        const fang = m.pose === "fang";
+        const launcher = m.pose === "launcher";
         p.shoulderX = -4 + ext * 22;
         p.headX = p.shoulderX + 3;
-        handX = mix(hx - 2, sx + (thrust ? 40 : 34), ext);
-        handY = mix(hy - 6, thrust ? sy + 8 : sy + 14 - ext * 8, ext);
-        if (m.pose === "draw") bladeAngle = mix(restHiltAngle, 0.18, ext);
-        else if (thrust) bladeAngle = mix(-0.18, 0.02, ext);
-        else if (m.pose === "sweep") bladeAngle = mix(1.25, -1.65, ext);
-        else bladeAngle = mix(-0.9, 0.35, ext);
+        if (fang) {
+          // Gryphon Fang: raise overhead during windup, snap straight down in a crisp cleave
+          handX = mix(sx + 8, sx + 42, ext);
+          handY = mix(sy - 46, sy + 26, ext);
+          bladeAngle = mix(-1.82, 0.72, ext);
+        } else if (launcher) {
+          // Sovereign Launcher: sweeping upward saber flick
+          handX = mix(sx + 8, sx + 40, ext);
+          handY = mix(sy + 26, sy - 34, ext);
+          bladeAngle = mix(0.88, -1.32, ext);
+        } else {
+          handX = mix(hx - 2, sx + (thrust ? 40 : 34), ext);
+          handY = mix(hy - 6, thrust ? sy + 8 : sy + 14 - ext * 8, ext);
+          if (m.pose === "draw") bladeAngle = mix(restHiltAngle, 0.18, ext);
+          else if (thrust) bladeAngle = mix(-0.18, 0.02, ext);
+          else if (m.pose === "sweep") bladeAngle = mix(1.25, -1.65, ext);
+          else bladeAngle = mix(-0.9, 0.35, ext);
+        }
         cutting = swing.live || ext > 0.55;
         pulseAmount = ext * (m.haki || 0);
       }
@@ -360,17 +374,49 @@ window.SaberRig = (() => {
 
       // Dynamic slash smear & crimson pressure
       if (cutting && s.drawn > 0.65) {
-        const arcFill = s.move?.pose === "sweep"
+        const poseId = s.move?.pose;
+        const arcFill = poseId === "sweep"
           ? "M8 0 Q52 -16 84 -10 Q74 -58 22 -64 Q52 -32 8 0Z"
-          : s.move?.pose === "point" || s.move?.pose === "thrust"
-            ? "M8 -6 L96 0 L8 6 Q24 0 8 -6Z"
-            : "M8 0 Q52 -8 82 -4 Q70 -36 28 -44 Q52 -20 8 0Z";
-        ctx.fillStyle = stage >= 1 || force > 0.3 ? "rgba(255,34,62,0.42)" : "rgba(255,232,190,0.48)";
-        ctx.strokeStyle = stage >= 1 || force > 0.3 ? "#ff2e4f" : "#fff5da";
-        ctx.lineWidth = 1.25;
+          : poseId === "fang"
+            ? "M10 -58 Q68 -48 92 14 Q70 2 8 -6 Q46 -18 10 -58Z"
+            : poseId === "launcher"
+              ? "M8 14 Q58 2 88 -54 Q66 -44 10 0 Q42 -12 8 14Z"
+              : poseId === "point" || poseId === "thrust"
+                ? "M8 -6 L96 0 L8 6 Q24 0 8 -6Z"
+                : "M8 0 Q52 -8 82 -4 Q70 -36 28 -44 Q52 -20 8 0Z";
+        const crimson = stage >= 1 || force > 0.3 || poseId === "fang" || poseId === "launcher";
+        ctx.fillStyle = crimson ? "rgba(255,34,62,0.42)" : "rgba(255,232,190,0.48)";
+        ctx.strokeStyle = crimson ? "#ff2e4f" : "#fff5da";
+        ctx.lineWidth = poseId === "fang" ? 1.9 : 1.25;
         const arc = new Path2D(arcFill);
         ctx.fill(arc);
         ctx.stroke(arc);
+        // Gryphon Quick Draw: crisp white-red steel trail
+        if (poseId === "draw") {
+          ctx.beginPath(); ctx.moveTo(12, -2); ctx.quadraticCurveTo(54, -10, 88, -3);
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.stroke();
+        }
+        // Gryphon Fang: crisp black-crimson overhead cleave edge
+        if (poseId === "fang") {
+          ctx.beginPath(); ctx.moveTo(16, -50); ctx.quadraticCurveTo(64, -36, 90, 12);
+          ctx.strokeStyle = "#190814"; ctx.lineWidth = 4.2; ctx.stroke();
+          ctx.strokeStyle = "#ff2244"; ctx.lineWidth = 2; ctx.stroke();
+        }
+        // Conqueror's Piercing Thrust: golden-crimson tip spark
+        if (poseId === "thrust") {
+          ctx.fillStyle = "#ff2244";
+          ctx.beginPath(); ctx.arc(len + 12, -1, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffe08d";
+          ctx.beginPath(); ctx.arc(len + 12, -1, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+        // Gryphon Flash / Future Sight Counter: sharp crimson-black lightning streak along thrust path
+        if (poseId === "point") {
+          ctx.beginPath();
+          ctx.moveTo(8, 0); ctx.lineTo(34, -4); ctx.lineTo(58, 3); ctx.lineTo(84, -3); ctx.lineTo(108, 0);
+          ctx.strokeStyle = "#1c0b21"; ctx.lineWidth = 4.4; ctx.stroke();
+          ctx.strokeStyle = "#ff2244"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#ffe08d"; ctx.fillRect(106, -1.6, 3.2, 3.2);
+        }
         if (force > 0.45 && window.FighterRigs?.pressure) {
           window.FighterRigs.pressure(ctx, len * 0.68, -2, 34 + force * 18, Math.min(1, force), time, "#ff2244");
         }
@@ -544,16 +590,26 @@ window.SaberRig = (() => {
       if (s.move?.pose === "edict" && s.pulse > 0.35) {
         ctx.save();
         const r = 45 + s.pulse * 175;
-        ctx.globalAlpha = clamp(1 - s.pulse * 0.55, 0.15, 0.85);
+        ctx.globalAlpha = clamp(1 - s.pulse * 0.52, 0.18, 0.9);
+        ctx.strokeStyle = "#190814";
+        ctx.lineWidth = 6.2;
+        ctx.beginPath();
+        ctx.ellipse(hx, hy - 16, r * 1.18, r * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.strokeStyle = "#ff1f40";
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 4.2;
         ctx.beginPath();
         ctx.ellipse(hx, hy - 16, r, r * 0.36, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = "#190814";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.ellipse(hx, hy - 16, r * 0.72, r * 0.25, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "#ff6b81";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(hx, hy - 16, r * 1.18, r * 0.42, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }

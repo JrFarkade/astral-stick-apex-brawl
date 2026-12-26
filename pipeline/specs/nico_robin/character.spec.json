@@ -1,0 +1,231 @@
+{
+  "id": "nico_robin",
+  "schemaVersion": 2,
+  "name": "Nico Robin",
+  "title": "Devil Child",
+  "role": "Petal Controller",
+  "summary": "2-form Hana Hana no Mi fighter: open-hair Base (sunglasses, navy zip top, coral-pink wrap skirt) and Onigashima Raid (tied hair, crimson bow, white/purple lily kimono, black/gold shoulder coat, Half-Body Lotus).",
+  "rarity": "guest",
+  "productionStatus": "prototype",
+  "isFemale": true,
+  "twoFormOnly": true,
+  "tags": ["guest", "petal", "female", "trap"],
+  "inspiration": {
+    "archetype": "Owner-supplied 9 Nico Robin reference images (2 forms only). Local review only.",
+    "originalityTransformations": [
+      "Dual-form rig switching loose hair + sunglasses + navy/coral outfit to tied hair + crimson bow + floral kimono + gold-sakura haori",
+      "X-arm Hana Hana sprouting visuals strictly decoupled from core damage hurtbox",
+      "Gigantesco Mano (192t) and Half-Body Lotus (216t) petal-storm cinematics"
+    ]
+  },
+  "rig": "hana_bloom",
+  "normalIcon": "robin_petal",
+  "colors": {
+    "body": "#fbeee8",
+    "outline": "#16111c",
+    "primary": "#f472b6",
+    "secondary": "#fce7f3",
+    "accent": "#581c87",
+    "aura": "rgba(244, 114, 182, 0.28)"
+  },
+  "appearance": {
+    "silhouette": "modular",
+    "proportions": { "scale": 1.0, "headR": 16.5, "limbW": 8.5, "torsoW": 18 },
+    "outfit": { "top": "#172554", "skirt": "#fb7185", "kimono": "#f8fafc", "obi": "#4c0519", "haori": "#121018" },
+    "aura": { "style": "wind", "streaks": 2 },
+    "customDrawNotes": "Base: long glossy open black hair with two face-framing strands, orange forehead sunglasses, refined teal eyes and navy zip top with pale-blue flower; coral-pink flowing wrap with green floral panel and coral pumps. Onigashima Raid: high tied hair with red side bows, crossed white kimono with purple lilies and green stems, plum obi, flowing black haori with broad red lining and repeated gold flowers, purple heels. Calm open stance; garment hems and hair trail from movement. Half-Body Lotus is a fully clothed translucent giant upper-body manifestation surrounded by eight expressive sprouted arms and petals."
+  },
+  "stats": {
+    "hp": 1000, "speed": 392, "jumpVel": 710, "dashSpeed": 1190, "dashDuration": 0.14,
+    "attackMul": 1, "energyGainMul": 1.03, "guardMax": 102,
+    "display": { "power": 91, "speed": 86, "range": 96, "defense": 84 }
+  },
+  "traits": {},
+  "animations": { "status": "procedural", "stance": "Relaxed, elegant neutral stance; bloom poses open the arms only when attacking or guarding" },
+  "voice": {
+    "status": "spec_only",
+    "lines": [
+      { "cue": "evolve1", "text": "Mil Fleur!", "status": "spec_only" },
+      { "cue": "ult", "text": "Gigantesco Mano! / Gigante Fleur!", "status": "spec_only" }
+    ]
+  },
+  "assetManifest": {
+    "generatedAt": "2026-12-23",
+    "items": [
+      { "type": "rig", "status": "procedural" },
+      { "type": "icons", "status": "procedural" },
+      { "type": "audio", "status": "synthesized_recipe" },
+      { "type": "voice", "status": "spec_only" }
+    ]
+  },
+  "normals": {
+    "heavyStep": 2,
+    "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+    "aiHeavy": 0.3,
+    "heavy": {
+      "id": "delphinium", "name": "Cien Fleur: Delphinium", "pose": "delphinium", "icon": "robin_palm",
+      "startup": 0.17, "active": 0.12, "recovery": 0.27, "dmg": 64, "reach": 182, "hitY": -68,
+      "kbX": 430, "kbY": -180, "guardDmg": 22, "hitstop": 0.068, "lunge": 40, "haki": 0.45,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 280, "dur": 0.18, "vol": 0.1, "wave": "triangle" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 420, "f2": 140, "dur": 0.2, "vol": 0.13, "wave": "sawtooth" }] }
+    },
+    "contextual": {
+      "speedLight": {
+        "id": "petal_glide", "name": "Petal Glide Slap", "pose": "slap", "icon": "robin_petal",
+        "startup": 0.085, "active": 0.1, "recovery": 0.2, "reach": 168, "dmg": 52,
+        "kbX": 300, "kbY": -110, "lunge": 250, "guardDmg": 14, "hitstop": 0.052, "haki": 0.4,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2400, "dur": 0.12, "vol": 0.09, "q": 2.4 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 560, "f2": 190, "dur": 0.15, "vol": 0.11, "wave": "triangle" }] }
+      },
+      "speedHeavy": {
+        "id": "bloom_drop", "name": "Bloom Drop Slam", "pose": "stomp", "icon": "robin_stomp",
+        "startup": 0.14, "active": 0.11, "recovery": 0.25, "reach": 186, "dmg": 74,
+        "kbX": 260, "kbY": 240, "lunge": 180, "guardDmg": 26, "hitstop": 0.075, "haki": 0.6, "groundCrack": true,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 340, "f2": 110, "dur": 0.22, "vol": 0.11, "wave": "sawtooth" }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 220, "f2": 68, "dur": 0.24, "vol": 0.14, "wave": "sawtooth" }] }
+      },
+      "singleHitHeavy": {
+        "id": "seis_cancel", "name": "Seis Cancel Slam", "pose": "delphinium", "icon": "robin_palm",
+        "startup": 0.14, "active": 0.1, "recovery": 0.24, "reach": 176, "dmg": 68,
+        "kbX": 340, "kbY": -160, "lunge": 110, "guardDmg": 24, "hitstop": 0.07, "haki": 0.55,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2100, "dur": 0.14, "vol": 0.1, "q": 2.2 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 380, "f2": 120, "dur": 0.2, "vol": 0.13, "wave": "sawtooth" }] }
+      },
+      "comboHeavy": {
+        "id": "diez_finisher", "name": "Diez Finisher Bloom", "pose": "sweep", "icon": "robin_palm",
+        "startup": 0.15, "active": 0.12, "recovery": 0.27, "reach": 192, "dmg": 82,
+        "kbX": 480, "kbY": -250, "lunge": 100, "guardDmg": 28, "hitstop": 0.082, "haki": 0.7,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2300, "dur": 0.17, "vol": 0.11, "q": 2.0 }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 320, "f2": 95, "dur": 0.24, "vol": 0.15, "wave": "sawtooth" }] }
+      },
+      "dodgeHeavy": {
+        "id": "clutch_counter", "name": "Clutch Counter", "pose": "clutch", "icon": "robin_clutch",
+        "startup": 0.1, "active": 0.1, "recovery": 0.23, "reach": 196, "dmg": 76,
+        "kbX": 380, "kbY": -180, "lunge": 60, "guardDmg": 24, "hitstop": 0.078, "haki": 0.65,
+        "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 940, "f2": 320, "dur": 0.14, "vol": 0.1, "wave": "triangle" }] },
+        "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 460, "f2": 130, "dur": 0.22, "vol": 0.14, "wave": "sawtooth" }] }
+      }
+    }
+  },
+  "evolutions": [
+    {
+      "name": "Base", "stage": 0, "energyCost": 0, "drainRate": 0, "comboLength": 3,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+      "statMul": { "atk": 1, "speed": 1, "dash": 1, "energyGain": 1 },
+      "colorOverrides": {},
+      "auraOverride": { "style": "wind", "streaks": 2, "sparks": false },
+      "moveOverrides": {},
+      "transformFx": { "zoom": 1.15, "flash": 0.22 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 640, "f2": 980, "dur": 0.24, "vol": 0.08, "wave": "sine" }] }
+    },
+    {
+      "name": "Onigashima Raid", "stage": 1, "energyCost": 50, "drainRate": 6.0, "transformDuration": 0.5,
+      "comboLength": 3,
+      "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+      "statMul": { "atk": 1.19, "speed": 1.13, "dash": 1.12, "energyGain": 1.03 },
+      "colorOverrides": { "primary": "#f472b6", "secondary": "#fde68a", "aura": "rgba(168, 85, 247, 0.28)" },
+      "auraOverride": { "style": "wind", "streaks": 4, "sparks": false },
+      "moveOverrides": {
+        "tres": { "name": "Mil Fleur: Palm Snap", "dmg": 38, "reach": 168, "haki": 0.5 },
+        "seis": { "name": "Mil Fleur: Petal Sweep", "dmg": 46, "reach": 182, "haki": 0.6 },
+        "diez": { "name": "Mil Fleur: Bloom Burst", "dmg": 58, "reach": 198, "kbX": 460, "kbY": -250, "haki": 0.72 },
+        "heavy": { "name": "Gigante Fleur: Giant Stomp", "pose": "stomp", "icon": "robin_stomp", "dmg": 88, "reach": 210, "kbX": 320, "kbY": 280, "guardDmg": 36, "haki": 0.85, "groundCrack": true },
+        "clutch": { "name": "Gigante Fleur: Palm Crush", "description": "Two colossal palms clap horizontally from both sides.", "pose": "crush", "icon": "robin_palm", "dmg": 78, "reach": 220, "guardDmg": 24, "hits": 1 },
+        "petal_launch": { "name": "Gigante Fleur: Wing Lift", "description": "Pink-petal lift followed by a rapid downward slam.", "pose": "stomp", "icon": "robin_stomp", "dmg": 112, "reach": 218, "kbX": 220, "kbY": 320, "groundCrack": true },
+        "defense_bloom": { "name": "Mil Fleur: Giant Arm Sweep", "description": "Wide horizontal sweep of colossal pink intertwining arms.", "pose": "sweep", "icon": "robin_lotus", "radial": true, "reach": 258, "dmg": 154, "guardDmg": 44 },
+        "ult": {
+          "name": "Gigante Fleur: Half-Body Lotus",
+          "description": "Summon a colossal translucent half-body imitation of Robin ringed by 8 intertwining lotus arms in a purple-gold petal storm.",
+          "pose": "lotus", "icon": "robin_lotus", "reach": 540, "dmg": 322, "cost": 80,
+          "kbX": 780, "kbY": -280, "guardDmg": 56, "tolerance": 106, "groundCrack": true,
+          "cinematic": {
+            "style": "robin_lotus", "ticks": 216, "release": 100, "impact": 136, "return": 174,
+            "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 380, "f2": 1180, "dur": 0.72, "vol": 0.12, "wave": "sine" }] },
+            "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2200, "dur": 0.42, "vol": 0.14, "q": 1.6 }] }
+          }
+        }
+      },
+      "transformFx": { "zoom": 1.22, "flash": 0.32 },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 540, "f2": 1120, "dur": 0.36, "vol": 0.1, "wave": "sine" }] }
+    }
+  ],
+  "combo": [
+    {
+      "id": "tres", "name": "Tres Fleur", "pose": "slap", "icon": "robin_petal",
+      "startup": 0.075, "active": 0.08, "recovery": 0.12, "dmg": 31, "reach": 152, "hitY": -68,
+      "hitstop": 0.032, "heavy": false, "kbX": 72, "kbY": -24, "lunge": 45, "guardDmg": 8, "energy": 5, "haki": 0.15,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2100, "dur": 0.09, "vol": 0.09, "q": 2.4 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 540, "f2": 190, "dur": 0.12, "vol": 0.1, "wave": "triangle" }] }
+    },
+    {
+      "id": "seis", "name": "Seis Fleur", "pose": "slap", "icon": "robin_petal",
+      "startup": 0.085, "active": 0.085, "recovery": 0.13, "dmg": 38, "reach": 168, "hitY": -72,
+      "hitstop": 0.038, "heavy": false, "kbX": 100, "kbY": -56, "lunge": 55, "guardDmg": 10, "energy": 6, "haki": 0.25,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2400, "dur": 0.11, "vol": 0.1, "q": 2.3 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 580, "f2": 200, "dur": 0.14, "vol": 0.11, "wave": "triangle" }] }
+    },
+    {
+      "id": "diez", "name": "Diez Fleur", "pose": "upper", "icon": "robin_palm",
+      "startup": 0.13, "active": 0.095, "recovery": 0.22, "dmg": 50, "reach": 178, "hitY": -74,
+      "hitstop": 0.055, "heavy": true, "kbX": 420, "kbY": -220, "lunge": 60, "guardDmg": 16, "energy": 8, "haki": 0.4,
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1750, "dur": 0.16, "vol": 0.11, "q": 2.0 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 115, "dur": 0.19, "vol": 0.13, "wave": "sawtooth" }] }
+    }
+  ],
+  "specials": [
+    {
+      "id": "clutch", "name": "Seis Fleur: Clutch", "description": "Sprout arms behind the target at mid-range to snap and stagger.",
+      "type": "blade_arc", "slot": 1, "pose": "clutch", "icon": "robin_clutch",
+      "reach": 196, "startup": 0.1, "active": 0.12, "recovery": 0.22, "dmg": 62,
+      "kbX": 220, "kbY": -160, "cost": 20, "cooldown": 0.72, "hits": 1, "interval": 0,
+      "hitY": -70, "tolerance": 54, "hitstop": 0.06, "guardDmg": 18, "heavy": false, "haki": 0.45, "step": 40,
+      "vfx": { "preset": "clutch", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 880, "f2": 260, "dur": 0.14, "vol": 0.1, "wave": "triangle" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 520, "f2": 150, "dur": 0.18, "vol": 0.12, "wave": "sawtooth" }] }
+    },
+    {
+      "id": "petal_launch", "name": "Dos Fleur: Petal Launch", "description": "Sprout twin lifting arms beneath the opponent to launch them skyward.",
+      "type": "blade_arc", "slot": 2, "pose": "upper", "icon": "robin_palm",
+      "reach": 204, "startup": 0.16, "active": 0.16, "recovery": 0.26, "dmg": 96,
+      "kbX": 140, "kbY": -520, "cost": 35, "cooldown": 1.45, "hits": 1, "interval": 0,
+      "hitY": -76, "tolerance": 62, "hitstop": 0.065, "guardDmg": 22, "heavy": false, "haki": 0.55, "step": 60,
+      "vfx": { "preset": "petal_launch", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 420, "f2": 1160, "dur": 0.2, "vol": 0.1, "wave": "triangle" }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1200, "dur": 0.16, "vol": 0.12, "q": 1.8 }] }
+    },
+    {
+      "id": "defense_bloom", "name": "Cien Fleur: Defense Bloom", "description": "Erupt a wide ring of sweeping petal-arms protecting both sides.",
+      "type": "blade_arc", "slot": 3, "pose": "sweep", "icon": "robin_lotus",
+      "radial": true, "reach": 224, "startup": 0.22, "active": 0.22, "recovery": 0.3, "dmg": 134,
+      "kbX": 520, "kbY": -160, "cost": 55, "cooldown": 2.8, "hits": 1, "interval": 0,
+      "hitY": -70, "tolerance": 88, "hitstop": 0.08, "guardDmg": 34, "heavy": true, "haki": 0.75,
+      "vfx": { "preset": "defense_bloom", "callout": true },
+      "sfx": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1800, "dur": 0.28, "vol": 0.11, "q": 1.8 }] },
+      "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 280, "f2": 82, "dur": 0.28, "vol": 0.14, "wave": "sawtooth" }] }
+    }
+  ],
+  "ult": {
+    "id": "gigantesco_mano", "name": "Cien Fleur: Gigantesco Mano", "description": "Sprout two colossal pale-pink giant hands from the sky and slam them straight down.",
+    "type": "directed_strike", "slot": 4, "pose": "gigantesco", "icon": "robin_palm",
+    "reach": 470, "startup": 0.4, "active": 1.4, "recovery": 0.44, "dmg": 274,
+    "kbX": 660, "kbY": 260, "cost": 80, "cooldown": 5, "hits": 1, "interval": 0,
+    "hitY": -68, "tolerance": 94, "hitstop": 0.135, "guardDmg": 50, "heavy": true, "haki": 1, "duration": 0,
+    "vfx": { "preset": "gigantesco", "callout": false },
+    "sfx": { "status": "synthesized_recipe", "recipe": [{ "f1": 460, "f2": 180, "dur": 0.42, "vol": 0.12, "wave": "triangle" }] },
+    "impact": { "status": "synthesized_recipe", "recipe": [{ "f1": 160, "f2": 48, "dur": 0.5, "vol": 0.16, "wave": "sawtooth" }] },
+    "cinematic": {
+      "style": "robin_gigantesco", "ticks": 192, "release": 86, "impact": 118, "return": 154,
+      "windup": { "status": "synthesized_recipe", "recipe": [{ "f1": 360, "f2": 980, "dur": 0.62, "vol": 0.11, "wave": "sine" }] },
+      "swing": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 1950, "dur": 0.36, "vol": 0.14, "q": 1.6 }] }
+    }
+  },
+  "sounds": {
+    "dash": { "status": "synthesized_recipe", "recipe": [{ "type": "noise", "freq": 2300, "dur": 0.12, "vol": 0.08, "q": 2.4 }] },
+    "charge": { "status": "synthesized_recipe", "recipe": [{ "f1": 480, "f2": 760, "dur": 0.18, "vol": 0.07, "wave": "sine" }] },
+    "block": { "status": "synthesized_recipe", "recipe": [{ "f1": 1480, "f2": 860, "dur": 0.1, "vol": 0.08, "wave": "triangle" }] },
+    "victory": { "status": "synthesized_recipe", "recipe": [{ "f1": 620, "f2": 1080, "dur": 0.28, "vol": 0.08, "wave": "sine" }] },
+    "ko": { "status": "synthesized_recipe", "recipe": [{ "f1": 260, "f2": 78, "dur": 0.36, "vol": 0.1, "wave": "sawtooth" }] },
+    "pulse": { "status": "synthesized_recipe", "recipe": [{ "f1": 880, "f2": 480, "dur": 0.12, "vol": 0.08, "wave": "sine" }] },
+    "crackle": { "status": "synthesized_recipe", "recipe": [{ "f1": 740, "f2": 210, "dur": 0.18, "vol": 0.1, "wave": "triangle" }] }
+  }
+}

@@ -24,6 +24,9 @@ window.FighterRigs = (() => {
     if (def.rig === "king_of_hell") return KingOfHellZoroRig.portrait(def,stage);
     if (def.rig === "three_blade") return SwordRig.portrait(def,stage);
     if (def.rig === "black_leg") return KickRig.portrait(def,stage);
+    if (def.rig === "kuja_empress") return BoaHancockRig.portrait(def,stage);
+    if (def.rig === "hana_bloom") return NicoRobinRig.portrait(def,stage);
+    if (def.rig === "crimson_crow") return ItachiRig.portrait(def,stage);
     if (def.rig === "quake_bisento") return BisentoRig.portrait(def,stage);
     if (def.rig === "king_saber") return RogerRig.portrait(def,stage);
     if (def.rig === "wind_clone") return NarutoRig.portrait(def,stage);
@@ -45,6 +48,9 @@ window.FighterRigs = (() => {
     if (f.def.rig === "king_of_hell") return KingOfHellZoroRig.pose(f,p,time);
     if (f.def.rig === "three_blade") return SwordRig.pose(f,p,time);
     if (f.def.rig === "black_leg") return KickRig.pose(f,p,time);
+    if (f.def.rig === "kuja_empress") return BoaHancockRig.pose(f,p,time);
+    if (f.def.rig === "hana_bloom") return NicoRobinRig.pose(f,p,time);
+    if (f.def.rig === "crimson_crow") return ItachiRig.pose(f,p,time);
     if (f.def.rig === "quake_bisento") return BisentoRig.pose(f,p,time);
     if (f.def.rig === "king_saber") return RogerRig.pose(f,p,time);
     if (f.def.rig === "wind_clone") return NarutoRig.pose(f,p,time);
@@ -148,6 +154,9 @@ window.FighterRigs = (() => {
     if (f.def.rig === "king_of_hell") return KingOfHellZoroRig.draw(ctx,f,p,time,scale);
     if (f.def.rig === "three_blade") return SwordRig.draw(ctx,f,p,time,scale);
     if (f.def.rig === "black_leg") return KickRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "kuja_empress") return BoaHancockRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "hana_bloom") return NicoRobinRig.draw(ctx,f,p,time,scale);
+    if (f.def.rig === "crimson_crow") return ItachiRig.draw(ctx,f,p,time,scale);
     if (f.def.rig === "quake_bisento") return BisentoRig.draw(ctx,f,p,time,scale);
     if (f.def.rig === "king_saber") return RogerRig.draw(ctx,f,p,time,scale);
     if (f.def.rig === "wind_clone") return NarutoRig.draw(ctx,f,p,time,scale);
@@ -295,7 +304,7 @@ window.FighterRigs = (() => {
     if (r === "armor_titan") return MadaraRig.advance(f, dt);
     if (r === "spiral_mask") return TobiRig.advance(f, dt);
   }
-  const TIP_RIGS = new Set(["emperor_straw","king_of_hell","pirate_profile","spatial_surgeon","three_blade", "red_saber", "black_leg", "quake_bisento", "king_saber", "wind_clone", "lightning_blade", "armor_titan", "spiral_mask"]);
+  const TIP_RIGS = new Set(["emperor_straw","king_of_hell","kuja_empress","hana_bloom","crimson_crow","pirate_profile","spatial_surgeon","three_blade", "red_saber", "black_leg", "quake_bisento", "king_saber", "wind_clone", "lightning_blade", "armor_titan", "spiral_mask"]);
   function usesTipSampling(def) {
     return !!(def.elastic || TIP_RIGS.has(def.rig));
   }

@@ -79,23 +79,25 @@ window.KingOfHellZoroRig = (() => {
     ctx.restore();
   }
 
-  // Helper: jagged black-and-crimson Conqueror's Haki lightning arc
-  function drawHakiArc(ctx, x, y, r, bolts, heavy, time) {
-    const seed = Math.floor(time * (heavy ? 24 : 16));
+  // Shanks-inspired Conqueror's Haki lightning (6 crisp golden-angle segments, #1c0b21 dark outer + thin #ff2244 core + #ffe08d tip sparks).
+  // Slightly longer and slightly wilder than Shanks' controlled pressure, without frantic spinning or thick blunt elbows.
+  function drawHakiArc(ctx, x, y, length, amount, time, color = "#ff2244", rate = 15) {
+    if (amount < 0.15) return;
+    const seed = Math.floor(time * rate);
+    const count = Math.ceil(amount * 6);
     ctx.save();
     ctx.translate(x, y);
-    ctx.lineCap = "round";
-    for (let i = 0; i < bolts; i++) {
-      const a = (i / bolts) * Math.PI * 2 + Math.sin(seed * 1.3 + i * 2.2) * 0.35;
-      const len = r * (0.85 + ((seed + i * 3) % 3) * 0.25);
-      const midX = Math.cos(a) * len * 0.5 - Math.sin(a) * Math.sin(seed + i) * 14;
-      const midY = Math.sin(a) * len * 0.5 + Math.cos(a) * Math.sin(seed + i) * 14;
-      const endX = Math.cos(a) * len;
-      const endY = Math.sin(a) * len;
-      ctx.strokeStyle = "#09090d"; ctx.lineWidth = heavy ? 5.2 : 2.8;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(midX, midY); ctx.lineTo(endX, endY); ctx.stroke();
-      ctx.strokeStyle = HAKI_RED; ctx.lineWidth = heavy ? 2.4 : 1.3;
-      ctx.stroke();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (let i = 0; i < count; i++) {
+      ctx.rotate(2.39996); // golden-angle distribution (matches Shanks' FighterRigs.pressure)
+      const jitterLen = length * (0.94 + Math.sin(seed * 0.7 + i * 2.1) * 0.12);
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      for (let j = 1; j <= 6; j++) {
+        ctx.lineTo((jitterLen * j) / 6, Math.sin(seed + i * 31 + j * 14) * jitterLen * 0.16);
+      }
+      ctx.strokeStyle = "#1c0b21"; ctx.lineWidth = 3.4 * amount; ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.5 * amount; ctx.stroke();
+      ctx.fillStyle = "#ffe08d"; ctx.fillRect(jitterLen + 2, -1, 2.2, 2.2);
     }
     ctx.restore();
   }
@@ -293,16 +295,6 @@ window.KingOfHellZoroRig = (() => {
     ctx.scale(scale, scale);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
 
-    // Three sheathed katanas resting cleanly on right hip (Wado white, Sandai red, black scabbard)
-    if (!fallen) {
-      for (const [ang, col, dy] of [[2.52, "#181822", 0], [2.62, "#991b1b", 4], [2.42, "#f8fafc", -4]]) {
-        ctx.save(); ctx.translate(hx - 4, hy + dy); ctx.rotate(ang);
-        ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 1.1;
-        ctx.fillRect(-10, -2.2, 54, 4.4); ctx.strokeRect(-10, -2.2, 54, 4.4);
-        ctx.restore();
-      }
-    }
-
     const drawLeg = (side) => {
       const kx = p[side + "KneeX"], ky = p[side + "KneeY"];
       const fx = p[side + "FootX"], fy = p[side + "FootY"];
@@ -353,6 +345,42 @@ window.KingOfHellZoroRig = (() => {
     ctx.strokeStyle = "#166534"; ctx.lineWidth = 1.0;
     for (const rx of [-7, 0, 7]) { ctx.beginPath(); ctx.moveTo(rx, -14); ctx.lineTo(rx, 1); ctx.stroke(); }
     ctx.restore();
+
+    // Three fanned waist scabbards clearly visible at hip:
+    // Normally holding 1 sword (Wado): white scabbard shows EMPTY open mouth cap, while red & black show FULL sheathed hilts!
+    // During Final Move (2 swords drawn): white & red show empty open caps, black stays sheathed.
+    if (!fallen) {
+      const scabbards = [
+        { dy: -9, ang: -0.18, scabbard: "#261936", hilt: "#18181f", empty: false },
+        { dy: -2, ang: -0.25, scabbard: "#ce314b", hilt: "#7f1d1d", empty: p.kohBlades >= 2 },
+        { dy: 5, ang: -0.32, scabbard: "#fff7da", hilt: "#f8fafc", empty: true },
+      ];
+      for (const sc of scabbards) {
+        ctx.save();
+        ctx.translate(hx - 2, hy + sc.dy);
+        ctx.rotate(sc.ang);
+        // Scabbard body extending behind hip with gold end cap (kojiri)
+        ctx.fillStyle = sc.scabbard; ctx.strokeStyle = INK; ctx.lineWidth = 1.35;
+        ctx.beginPath(); ctx.roundRect(-58, -2.5, 56, 5, 1.5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = GOLD; ctx.fillRect(-58, -2.5, 4.5, 5);
+        // Gold mouth collar (koiguchi)
+        ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 1.0;
+        ctx.fillRect(-4, -3, 4.5, 6); ctx.strokeRect(-4, -3, 4.5, 6);
+        if (sc.empty) {
+          // Dark hollow open scabbard cap (sword is currently drawn!)
+          ctx.fillStyle = "#0b0d14";
+          ctx.beginPath(); ctx.ellipse(0.6, 0, 1.6, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Gold handguard (tsuba) + protruding wrapped hilt + pommel
+          ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 1.0;
+          ctx.beginPath(); ctx.ellipse(1.5, 0, 2.1, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = sc.hilt; ctx.strokeStyle = INK; ctx.lineWidth = 1.1;
+          ctx.fillRect(3, -2.2, 16, 4.4); ctx.strokeRect(3, -2.2, 16, 4.4);
+          ctx.fillStyle = GOLD; ctx.fillRect(17.5, -2.2, 2.8, 4.4);
+        }
+        ctx.restore();
+      }
+    }
 
     // Head: NO eye scar pre-timeskip, 3 gold earrings on left ear, bandana ONLY in Final Move!
     line(sx, sy, p.headX, p.headY, 8.6, skinTone, 1.1);
@@ -429,8 +457,8 @@ window.KingOfHellZoroRig = (() => {
       gg.addColorStop(1, "rgba(34,197,94,0)");
       ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(sx, hy - 18, 86, 0, Math.PI * 2); ctx.fill();
 
-      // Heavy jagged black-and-crimson Conqueror's Haki lightning arcs!
-      drawHakiArc(ctx, sx, hy - 22, 68, 5, true, time);
+      // Shanks-inspired Conqueror's Haki lightning: crisp golden-angle bolts, slightly longer (~92px) & slightly brisker
+      drawHakiArc(ctx, sx, hy - 22, 92, 0.64, time, "#ff2244", 15);
     }
 
     const drawLeg = (side) => {
@@ -523,22 +551,25 @@ window.KingOfHellZoroRig = (() => {
     return true;
   }
 
+  const ORIG_ZORO_OUTFIT = { sash: "#149451", robe: "#faf8ee", cloak: "#14543a" };
+
   function draw(ctx, f, p, time, scale) {
     const st = f.stage || 0;
     if (st === 1 && window.SwordRig?.draw) {
-      // Reuse exact original Roronoa Zoro Base appearance + subtle green aura & light black-red Haki sparks!
+      // Exact visual replacement with existing Roronoa Zoro (white robe, green sash, dark green cloak) — zero idle Haki!
+      const zoroView = {
+        ...f,
+        stage: 0,
+        def: {
+          ...f.def,
+          appearance: {
+            ...f.def.appearance,
+            outfit: ORIG_ZORO_OUTFIT,
+          },
+        },
+      };
       ctx.save();
-      if (!f._afterimage && f.state !== "ko") {
-        const g = ctx.createRadialGradient(p.shoulderX * scale, (p.hipY - 12) * scale, 10, p.shoulderX * scale, (p.hipY - 12) * scale, 72 * scale);
-        g.addColorStop(0, "rgba(74,222,128,0.28)");
-        g.addColorStop(1, "rgba(34,197,94,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(p.shoulderX * scale, (p.hipY - 12) * scale, 72 * scale, 0, Math.PI * 2); ctx.fill();
-      }
-      SwordRig.draw(ctx, { ...f, stage: 0 }, p, time, scale);
-      if (!f._afterimage && f.state !== "ko") {
-        drawHakiArc(ctx, p.shoulderX * scale, (p.hipY - 16) * scale, 48 * scale, 3, false, time);
-      }
+      SwordRig.draw(ctx, zoroView, p, time, scale);
       ctx.restore();
       return true;
     }
@@ -605,7 +636,7 @@ window.KingOfHellZoroRig = (() => {
         ctx.beginPath(); ctx.moveTo(-220, dy + 16); ctx.lineTo(ax + 40, dy - 16); ctx.stroke();
         ctx.strokeStyle = "#f0fdf4"; ctx.lineWidth = 3; ctx.stroke();
       }
-      if (phase > 0) drawHakiArc(ctx, 110, 12, 92, 6, false, time);
+      if (phase > 0) drawHakiArc(ctx, 110, 12, 92, 0.6, time, "#ff2244", 15);
     }
     ctx.scale(actor.facing, 1);
     ctx.font = "italic 950 26px system-ui"; ctx.textAlign = "center";
@@ -653,7 +684,7 @@ window.KingOfHellZoroRig = (() => {
       ctx.beginPath(); ctx.moveTo(-250, 18); ctx.quadraticCurveTo(0, -56, ax + 65, 26); ctx.stroke();
       ctx.strokeStyle = NEON; ctx.lineWidth = 14; ctx.stroke();
       ctx.strokeStyle = NEON_CORE; ctx.lineWidth = 4.5; ctx.stroke();
-      drawHakiArc(ctx, 112, 16, 138, 9, true, time);
+      drawHakiArc(ctx, 112, 16, 124, 0.9, time, "#ff2244", 16);
     }
     if (phase > 0) {
       ctx.strokeStyle = NEON; ctx.lineWidth = 12 * phase;

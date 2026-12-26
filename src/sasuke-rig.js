@@ -149,7 +149,7 @@ window.SasukeRig = (() => {
 
   function portrait(def, stage = 0) {
     if (stage === 1) return cm2Portrait();
-    if (stage === 2) return susanooPortrait();
+    if (stage === 2) return window.SusanooArt && !SusanooArt.isLegacy() ? SusanooArt.portrait() : susanooPortrait();
     const layers = headLayers(SKIN)
       .map(([d, f, s, w]) => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`)
       .join("");
@@ -732,6 +732,7 @@ window.SasukeRig = (() => {
         p.rHandX = mix(60, 6, p.bowDraw); p.rHandY = -174;
       }
     }
+    if (window.SusanooArt) SusanooArt.refinePose(p, f, m);
     p.sasuke = { gx: 0, gy: 0, ang: 0, drawn: 0, chidori: false, violet: true };
   }
 
@@ -1044,7 +1045,7 @@ window.SasukeRig = (() => {
   }
 
   // Dedicated Complete Body Susanoo (Perfect Susanoo, stage === 2) towering armored samurai renderer
-  function drawSusanoo(ctx, f, p, time, scale) {
+  function drawSusanooLegacy(ctx, f, p, time, scale) {
     const { hipX: hx, hipY: hy, shoulderX: sx, shoulderY: sy } = p;
     const isAfterimage = !!f._afterimage;
     const fallen = f.state === "ko";
@@ -1419,7 +1420,9 @@ window.SasukeRig = (() => {
 
   function draw(ctx, f, p, time, scale) {
     if ((f.stage || 0) === 1) return drawCM2(ctx, f, p, time, scale);
-    if ((f.stage || 0) === 2) return drawSusanoo(ctx, f, p, time, scale);
+    if ((f.stage || 0) === 2) return window.SusanooArt && !SusanooArt.isLegacy()
+      ? SusanooArt.draw(ctx, f, p, time, scale)
+      : drawSusanooLegacy(ctx, f, p, time, scale);
     const stage = f.stage || 0;
     const isAfterimage = !!f._afterimage;
     const skinTone = f.flashTimer > 0 ? "#fff4cf" : SKIN;
@@ -1787,6 +1790,9 @@ window.SasukeRig = (() => {
     if (t >= track.release) {
       const ax = mix(-80, 258, drive);
       const ay = mix(-28, 36, drive);
+      if (window.SusanooArt && !SusanooArt.isLegacy()) {
+        SusanooArt.flightArrow(ctx, ax, ay, time);
+      } else {
       ctx.strokeStyle = "rgba(168,85,247,0.85)"; ctx.lineWidth = 44;
       ctx.beginPath(); ctx.moveTo(-110, -34); ctx.lineTo(ax, ay); ctx.stroke();
       ctx.strokeStyle = "#f5f3ff"; ctx.lineWidth = 14; ctx.stroke();
@@ -1797,6 +1803,7 @@ window.SasukeRig = (() => {
       ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#9333ea"; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(ax + 44, ay + 6); ctx.lineTo(ax - 18, ay - 24); ctx.lineTo(ax - 4, ay); ctx.lineTo(ax - 22, ay + 22); ctx.closePath();
       ctx.fill(); ctx.stroke();
+      }
     }
 
     // Phase 4: Massive violet-white detonation & shattering rock debris

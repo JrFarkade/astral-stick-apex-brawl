@@ -1,5 +1,155 @@
 # Changelog
 
+## 2026-12-24 - Sasuke Complete Body Susanoo art
+
+- Added a separate procedural samurai renderer with broad curved wings, interlocking chakra patterns, a shorter vented mask, layered shoulder plates, shaded robes and two detailed katana.
+- Refined sword anticipation, elbow motion, blade trails, crescent waves and the Indra's Arrow flight effect. Existing combat values and timing remain unchanged.
+- Fighter Studio now offers Samurai design and Original design under Susanoo appearance. The selection is saved locally and shared with the game on the same origin. The original renderer remains available.
+- Syntax and spec validation passed, along with 13 Susanoo and 11 Curse Mark Level 2 simulation checks. Reviewed the new and original designs, attack previews and Final in Studio, and Base and Complete Body Susanoo in localhost Training. Physical Android review remains open.
+
+## 2026-12-24 - Itachi Susanoo full body refinement
+
+- Replaced the flat Susanoo silhouette and visible Base figure with an articulated red-orange body, flowing engraved armor, flame crest, one yellow Totsuka sword and a dark crimson spiral Yata Mirror.
+- The sword follows the existing attack extension, with different sweep and thrust angles. Guard and shield attacks bring the shield forward. The existing Amaterasu slot gains a brief black flame accent during its evolved cast.
+- Preserved the Base drawing and all move definitions, including the existing evolved Yasaka Magatama and Base Amaterasu. Updated the Susanoo portrait and character description.
+- Verified rig syntax, character validation and the eight Itachi simulation checks. In localhost Fighter Studio, reviewed Base, Susanoo, guard and Normal 1. In Quick Battle, charged energy and evolved Itachi in the arena. Physical Android touch and performance remain unverified.
+
+## 2026-12-24 - Boa Hancock Final heart projectile correction
+
+- Reworked both Base and Pirate Empress Final previews so Boa remains at her starting position while a formed heart travels toward the opponent; removed the old beam/rush presentation. The heart arrival is synchronized with the existing confirmed-impact tick, where the target's petrification presentation begins. Combat timing, range, costs, damage and hit resolution remain unchanged.
+- Updated generated character descriptions and the Boa spec, and extended `tests/boa_hancock_sim.cjs` to assert projectile travel and stationary actor position in both forms.
+- Verified rig/character/test syntax, spec validation (0 errors), and Boa simulation (9/9). Local Training loaded in Chrome; the browser interaction could not charge the 80 EN Final, so its live cinematic was not visually verified. No Android or physical touch check was performed.
+
+## 2026-12-24 - Nico Robin size matched to Boa Hancock
+
+- Set Nico Robin's rig scale to the same `1.10` multiplier used by Boa Hancock, removing the prior oversizing while keeping Robin's updated details and form clothing intact.
+- Verified the Base and evolved previews against Boa's matching forms in localhost Fighter Studio. `node --check src/nico-robin-rig.js`, Robin simulation (8/8), and Boa simulation (9/9) passed.
+
+## 2026-12-24 - Nico Robin visual refinement
+
+- Refined `src/nico-robin-rig.js` with longer glossy Base hair, face-framing locks, orange forehead glasses, more legible teal eyes, a relaxed neutral stance, a detailed coral wrap and floral side panel, plus a tied Wano updo, red bows, repeated gold haori blossoms, kimono lilies and moving coat lining.
+- Rebuilt the `Half-Body Lotus` preview around a clearly dressed translucent giant upper body, readable face and eight articulated blooming arms with petals. Kept the existing move names, timings, damage, costs and two-form progression.
+- Updated Robin's visual notes and stance in `pipeline/specs/nico_robin/character.spec.json`. Studio now hides unimplemented form slots, so Robin presents exactly Base and Onigashima Raid.
+- Verified `node --check` on the rig and character pack, Nico Robin spec validation (0 errors), and `tests/nico_robin_sim.cjs` (8/8). In localhost Chrome, reviewed the Wano idle and Half-Body Lotus preview and confirmed only two form chips are visible; then selected Robin in Quick Battle, observed her in the arena and triggered her evolution input. No browser console errors were reported. Physical Android review remains open.
+
+## 2026-12-24 - Boa Hancock visual polish
+
+- Refined `src/boa-hancock-rig.js` and documented the look in `pipeline/specs/boa_hancock/character.spec.json`. Added a slightly larger readable silhouette, longer glossy hair, detailed blue eyes and face, visible gold serpent earrings, tailored black-and-white Kuja dress with red V trim, gold shoulder fringe, expanded pink-lined cape, and a clearer skirt crest.
+- Added a stronger Pirate Empress visual accent and pose-specific kick trails with fading heart/petal sparks. Existing move identities, timing, hitboxes, costs, cooldowns, and damage values were preserved.
+- Verified `node --check src/boa-hancock-rig.js`, the Boa character validator (0 errors), and `node tests/boa_hancock_sim.cjs` (9/9). Opened the local game in Chrome Fighter Studio, reviewed Base, Pirate Empress, and Signature preview, and observed no browser console errors.
+- Evidence is code/simulation plus a live Studio visual check. Physical Android and mobile touch appearance remain unverified.
+
+
+## 2026-12-23 · Android APK Build (`AstralStick-ApexBrawl.apk`, v1.0.0)
+
+Created a clean, zero-dependency, offline Android WebView wrapper in `android/` and built a signed, installable APK (`AstralStick-ApexBrawl.apk`, **0.54 MB**, all 35 current fighters included) with owner approval.
+
+- **Wrapper (`android/AndroidManifest.xml`, `android/src/com/astralstick/apexbrawl/MainActivity.java`, `android/res/`, `android/build_apk.ps1`)**:
+  - Targets Android **7.0+ through 16** (`minSdkVersion=24`, `targetSdkVersion=36`), no native `.so` restrictions (ARM64/ARMv7/x86/x86_64), zero permissions, offline `file:///android_asset/index.html`.
+  - `sensorLandscape`, immersive fullscreen (legacy + `WindowInsetsController`), notch `SHORT_EDGES`, keep-screen-on, hardware WebView, disabled long-press popup, `onPause` blur reset, Android Back → Pause/Esc.
+  - Adaptive vector icon (Android 8+) + Pillow-rendered crisp PNG icons (`mdpi`–`xxxhdpi`).
+  - Added `android/build/` to `.gitignore` (`*.apk` and `*.keystore` already ignored).
+- **Bug caught & fixed during verification**: Windows `aapt2` wrote backslash ZIP asset paths (`assets/src\ui.js`) that would fail to load on Android; updated `build_apk.ps1` to normalize all ZIP entries to forward slashes (`/`) while preserving `resources.arsc` uncompressed.
+- **Verification**: `apksigner verify` passed (**v2 + v3**), `zipalign -c -v 4` passed, `aapt2 dump badging` clean, `82` entries, `60/60` `<script>` tags matched (`0` missing), `0` backslashes, `0` dev/test/`reference-review` leaks. `adb devices` showed no connected device, so real Android install/touch playtesting remains pending.
+
+## 2026-12-23 · Itachi Uchiha (Crow Sovereign) — 35th Fighter (2 Forms, Susanoo & 15s Tsukuyomi)
+
+Local review only. Added `itachi` (`rig: "crimson_crow"`) as the 35th playable fighter with **strictly 2 forms** (`twoFormOnly: true`) and `isFemale: false`. Zero impact on other fighters; preserved 1 Joystick + 7 Action Buttons layout and global zero body afterimages policy.
+
+- **Spec, pack & rig (`pipeline/specs/itachi/character.spec.json`, `src/characters/itachi.js`, `src/itachi-rig.js`, `src/icons.js`, `src/rigs.js`, `src/techniques.js`, `index.html`, `studio.html`)**:
+  - Updated `src/characters/index.js` (`31` entries / `35` fighters). Added 5 SVG icons (`itachi_crow`, `itachi_fireball`, `itachi_sharingan`, `totsuka_blade`, `yata_shield`).
+  - Dual-form rig: Stage 0 Akatsuki cloak w/ white-outlined crimson clouds, scratched Konoha headband & tear-trough lines; Stage 1 towering `~2.25×` red-orange Susanoo w/ Tengu mask, diamond jewel, Totsuka flame blade + sake gourd, Yata Mirror spiral shield & Base Itachi visible inside.
+  - Both Ultimates (`itachi_tsukuyomi` `196t`, `itachi_totsuka` `216t`) reuse a Shanks-style circular cut-in window displaying a **smoothly rotating red-and-black Sharingan emblem** (`drawRotatingSharingan`).
+- **Engine & renderer (`src/engine.js`, `src/renderer.js`)**:
+  - Added 4 projectile styles (`itachi_fireball`, `amaterasu_flame`, `yasaka_bead`, `yata_wave`), `spawnFireball`, orange `#ea580c` `groundCrack`, Susanoo camera zoom-out (`<= 0.86`), and revert projectile cleanup.
+  - Added reusable **15-second Tsukuyomi sky override** (`world.tsukuyomiTimer` / `world.tsukuyomiAlpha`, triggered by `m.tsukuyomi: true`): crimson sky, drifting dark-red clouds, huge white full moon, solid black ground, silhouetted utility poles/power lines & flying black crows; fades back smoothly when expired.
+- **Verification**: `validate_character.mjs` (`0` errors), `build_character_js.mjs` (`31` entries / `35` fighters), `node --check` (8 files), new `tests/itachi_sim.cjs` (`8/8`), updated `tests/nico_robin_sim.cjs` roster assertion (`=== 34` → `>= 34`), and **all 11/11 fighter Node simulation suites passed (`FAILED_COUNT=0`)**. Not yet pushed; pending live Chrome visual check.
+
+## 2026-12-23 · Global Afterimage Removal (All 34 Fighters, All Forms)
+
+Completely removed character body afterimage spawning and rendering across every fighter and every form (Base, Awakened, Apex, and cinematics). Directional speed sparks, Sanji `Sky Walk` wind rings, and `Red Hair's Blitz` crimson target slash sparks are preserved.
+
+- `src/engine.js`: removed both `world.afterimages.push(...)` spawners (main dash/speed/overdrive trail and `Red Hair's Blitz` dash-strike trail).
+- `src/renderer.js`: disabled rendering loop over `state.afterimages`.
+- `src/sword-rig.js`: removed `Eclipse` cinematic body afterimage loop.
+- Updated `tests/shanks_sim.cjs` to assert `w.afterimages.length === 0`.
+- Verified: `node --check` (3 files), `Select-String` confirmed `0` remaining `afterimages.push` / `afterimage: true` sites, and all 8 fighter Node simulation suites passed.
+
+## 2026-12-23 · Boa Hancock STONE Duration Balance Patch
+
+Updated Boa Hancock's final petrification (`STONE`) durations in `pipeline/specs/boa_hancock/character.spec.json`, rebuilt `src/characters/boa_hancock.js`, synced `src/boa-hancock-rig.js` cinematic preview timers, and updated `tests/boa_hancock_sim.cjs`:
+
+- Stage 0 Final (`Mero Mero Mellow: Empress Gaze`): `4.0s` → **`2.0s`**
+- Stage 1 Sig 3 (`Mero Mero Mellow (Stone Beam)`): `3.0s` → **`1.2s`**
+- Stage 1 Final (`Perfume Femur: Empress Petrifaction`): `6.0s` → **`3.2s`**
+- Luffy immunity (`characterGroup: "luffy"`), `isFemale: true`, visuals, animations, and rare 10s heart cycle remain unchanged.
+- Verified: `validate_character.mjs` (`0` errors), `build_character_js.mjs`, `node --check`, `tests/boa_hancock_sim.cjs` (`9/9`).
+
+## 2026-12-23 · Nico Robin (Devil Child) — 34th Fighter (2 Forms, Half-Body Lotus)
+
+Local review only. Added `nico_robin` (`rig: "hana_bloom"`) as the 34th playable fighter with **strictly 2 forms** (`twoFormOnly: true`) and `isFemale: true`. Zero impact on other fighters; preserved 1 Joystick + 7 Action Buttons layout.
+
+- **Spec, pack & rig (`pipeline/specs/nico_robin/character.spec.json`, `src/characters/nico_robin.js`, `src/nico-robin-rig.js`, `src/icons.js`, `src/rigs.js`, `src/techniques.js`, `src/engine.js`, `index.html`, `studio.html`)**:
+  - Updated `src/characters/index.js` (`30` entries / `34` fighters). Added 5 SVG icons (`robin_petal`, `robin_clutch`, `robin_palm`, `robin_stomp`, `robin_lotus`).
+  - Dual-form rig: Stage 0 loose hair + orange sunglasses + navy zip top w/ left-chest blue lotus + coral-pink wrap skirt; Stage 1 tied hair + deep crimson bow (no sunglasses) + white/purple lily kimono + maroon/lavender obi + jet-black gold-sakura draped shoulder coat.
+  - X-arm bloom stance & sprouted-limb attacks (decoupled from core hurtbox), pink `#f472b6` `groundCrack` decal for `hana_bloom && stage === 1`, and 2 cinematics: `robin_gigantesco` (`192t`) and `robin_lotus` (`216t`, towering translucent half-body Robin w/ closed eyes & 8 lotus-halo arms in magenta-purple & gold petal storm).
+- **Verification**: `validate_character.mjs` (`0` errors), `build_character_js.mjs` (`30` entries / `34` fighters), `node --check` (7 files), new `tests/nico_robin_sim.cjs` (`8/8` passed incl. Sanji refusal & Boa Stone interaction), plus full regressions. Not yet pushed; pending live Chrome visual check.
+
+## 2026-12-23 · Boa Hancock (Pirate Empress) — 33rd Fighter (2 Forms, STONE Status & Never Hit Luffy)
+
+Local review only. Added `boa_hancock` (`rig: "kuja_empress"`) as the 33rd playable fighter with **strictly 2 forms** (`twoFormOnly: true`), `isFemale: true`, engine-wide `STONE` petrification (`3s / 4s / 6s`), and `neverHitLuffy` passive. Zero impact on other fighters; preserved 1 Joystick + 7 Action Buttons layout.
+
+- **Spec, pack & rig (`pipeline/specs/boa_hancock/character.spec.json`, `src/characters/boa_hancock.js`, `src/boa-hancock-rig.js`, `src/icons.js`, `src/rigs.js`, `src/techniques.js`, `index.html`, `studio.html`)**:
+  - Updated `src/characters/index.js` (`29` entries / `33` fighters). Added 5 SVG icons (`kuja_kick`, `pistol_kiss`, `slave_arrow`, `mero_beam`, `perfume_femur`).
+  - Picture-accurate Kuja Empress rig: glossy jet-black hime-cut hair, gold serpent U-hoop earrings, asymmetric black/white high-slit dress w/ red scalloped trim & gold Kuja sunburst-skull emblems, violet-purple waist dupatta w/ 2 flowing ends, floor-sweeping black shoulder coat w/ pale-pink lining & gold fringed epaulettes.
+  - Stage 1 subtle pink aura + **~10-second quiet rare heart cycle** (`cyc < 1.35s` visible, ~8.65s blank). Two cinematics: `boa_empress_gaze` (`192t`, `4s` Stone) and `boa_petrifaction` (`204t`, `6s` Stone).
+- **Engine, renderer, schema & validator (`src/engine.js`, `src/renderer.js`, `src/registry.js`, `pipeline/tools/validate_character.mjs`)**:
+  - Added `STONE` status (`applyStone`, frozen state, cracked matte-grey overlay in `drawFighter()`, grey pebble shatter on expiry, Luffy immunity).
+  - Added `pistol_kiss`, `heart_arrow`, and `mero_beam` projectile renderers & hooks (`spawnHeartOrb`, `fan` `projStyle`, `wave` `stoneDuration`).
+  - Added `characterGroup: "luffy"` auto-tag and unified `isChivalryBlocked()` supporting `neverHitLuffy` (0 dmg/kb/stagger/stone/cinematic + flustered blush & floating pink hearts, movement/defense preserved).
+  - Added `twoFormOnly: true` support to `validate_character.mjs`.
+- **Verification**: `validate_character.mjs` (`0` errors), `build_character_js.mjs` (`29` entries / `33` fighters), `node --check` (9 files), new `tests/boa_hancock_sim.cjs` (`9/9` passed incl. cross-character Sanji refusal via `isFemale: true`), plus full regressions. Not yet pushed; pending live Chrome visual check.
+
+## 2026-12-23 · Vinsmoke Sanji Complete 3-Form Rebuild & Code of Chivalry
+
+Local review only. Completely replaced the existing `sanji` (`rig: "black_leg"`) implementation using all 10 owner-supplied reference images. Zero impact on other fighters; preserved 1 Joystick + 7 Action Buttons layout and zero-build `<script>` architecture.
+
+- **Spec & generated pack (`pipeline/specs/sanji/character.spec.json`, rebuilt `src/characters/sanji.js`)**:
+  - 3 complete forms: `Base` (`0 EN`), `Diable Jambe` (`50 EN`, `6.5 EN/s`), `Ifrit Jambe` (`85 EN`, `9.5 EN/s`) with full stage-specific moveset table, 5 contextual combos (`Sky Walk Lunge Kick`, `Sky Walk Launcher Kick`, `Heavy Kick Cancel`, `Spinning Finisher Kick`, `Counter Heel Strike`), `isFemale: false`, and `traits: { neverHitWomen: true }`.
+- **Rebuilt Black-Leg rig (`src/kick-rig.js`, `src/techniques.js`, `src/fighter-polish.js`)**:
+  - Unified exact face geometry across all 3 forms (golden-yellow swept hair covering right eye, sharp left eye, spiraled black eyebrow, lit cigarette w/ rising smoke wisp, stubble, black chin goatee).
+  - Double-breasted suit w/ 6 gold buttons + gold cuffs (Stage 0/1: black suit, amber shirt, black tie; Stage 2: wine-red/maroon suit `#6b1028`, black shirt, white tie).
+  - Strict flame progression: Stage 0 **ZERO fire** outside Ult (`FighterPolish` also suppresses Stage 0 heat sparks); Stage 1 **1 continuous orange-red/gold fire leg** + very subtle body shimmer; Stage 2 **continuous cyan-blue/white-hot flame leg w/ cobalt edges** + blue sparks (`FighterPolish` switched to `#38bdf8`/`#e0faff`).
+  - Added handstand spinning `Party Table Kick Course` pose, drill/comet/jarret kick poses, Option A/B chivalry refusal poses (pink heart-eyes + floating hearts), and 3 dedicated cinematics (`kiln` `176t`, `sanji_flambage_drill` `196t`, `sanji_ifrit_drill` `216t`).
+- **Engine & registry (`src/registry.js`, `src/engine.js`)**:
+  - Added `def.isFemale = Boolean(def.isFemale)` default and data-driven `isChivalryBlocked()` + `triggerChivalryRefusal()` guards in `queueHit`, `startAttack`, `startSpecial`, and `startUlt`.
+  - Enabled forward movement decay (`Math.pow(0.42, dt)`) on `black_leg` `blade_arc` specials + `ult` drill rush (`!world.shot`), `Sky Walk` white wind rings on `speed`, and blue `#38bdf8` `groundCrack` decal for Stage 2 finishers.
+- **Verification**: `validate_character.mjs` (`0` errors), `build_character_js.mjs` (`28` entries / `32` fighters), `node --check` (6 files), new `tests/sanji_sim.cjs` (`8/8` passed: forward translation `Brochette=192.9`, `BienCuit=203.4`, `Jarret=250.4`, strict flame rules, 3 cinematics hit once & miss bypass, chivalry blocking ALL 6 offensive inputs with Option A/B reactions), plus regressions. Not yet pushed; pending live Chrome visual check.
+
+## 2026-12-23 · Red-Haired Shanks Attack Upgrade & Contextual Combos
+
+Local review only. Strictly preserved Shanks' appearance (`SaberRig`), base stats, aura styles (`wind` / `wind_vortex` / `apex_storm`), all 3 evolution stages (`Base`, `Still Edge`, `King Tide`), and the `84`-tick `meridian` cinematic (`release: 46, impact: 58, return: 72`, `dmg: 278`, `reach: 450/510`, `guardDmg: 52`, `kbX: 740, kbY: -230`).
+
+- **Final Move rename (`pipeline/specs/shanks/character.spec.json`, rebuilt `src/characters/shanks.js`)**: `Red Meridian` → **`Divine Departure`** (display name, HUD label, move cards, and cinematic banner updated automatically; `id: "red_meridian"` and `cinematic.style: "meridian"` untouched).
+- **Normal 1 & Custom Normal 2 (`pipeline/specs/shanks/character.spec.json`, `src/saber-rig.js`, `src/engine.js`)**:
+  - Refined 3-hit chain names & VFX: **`Gryphon Quick Draw`** (white-red steel trail) → **`Conqueror's Piercing Thrust`** (golden-crimson `#ff2244`/`#ffe08d` tip spark) → **`Crimson Horizon Sweep`**.
+  - Added custom Heavy **`Gryphon Fang`** (`fang` overhead downward cleave pose, black-crimson edge, `guardDmg: 28`, small crimson `#ff2244` `groundCrack` decal).
+- **Signatures (`Slots 1–3`)**:
+  - **`Gryphon Flash`** (`quiet_point`, `step: 220`, Stage 1/2 startup scaling preserved, `hitstop: 0.068`, sharp crimson-black blade-path lightning streak).
+  - **`Red Hair's Blitz`** (`scarlet_passage`, `speed: 1120` dash-through i-frames, crisp cape afterimages + diagonal crimson/gold target slash sparks).
+  - **`Conqueror's Haki Burst`** (`stillwater`, `reach: 245/280`, `guardDmg: 42/56`, enhanced concentric red-black radial shockwave rings).
+- **5 Contextual Combos**: `Speed → N1` **`Gryphon Lunge Cut`**, `Speed → N2` **`Falling Crimson Fang`**, `N1 → N2` **`Haki Guard-Break`**, `N1×2 → N2` **`Sovereign Launcher`**, `Dodge → N2` **`Future Sight Counter`**.
+- **Verification**: `validate_character.mjs` (`0` errors), `build_character_js.mjs` (`28` entries / `32` fighters), `node --check` (3 files), new `tests/shanks_sim.cjs` (`7/7` passed), plus `king_of_hell_zoro_sim.cjs` (`11/11`) and `sasuke_susanoo_sim.cjs` (`13/13`). Not yet pushed; pending live Chrome visual check.
+
+## 2026-12-23 · King of Hell Zoro Visual Polish (Scabbards, Exact Stage 1 Outfit, Shanks-Style Stage 2 Haki)
+
+Refined `king_of_hell_zoro` based on owner screenshots. Zero changes to Shanks (`src/saber-rig.js`, `src/characters/shanks.js`, `src/rigs.js`) or original `Roronoa Zoro` (`src/sword-rig.js`, `src/characters/zoro.js`).
+
+- **Base Form (`Stage 0`) waist scabbards (`src/king-of-hell-zoro-rig.js`)**: moved 3 fanned scabbards (`#261936`, `#ce314b`, `#fff7da`) in front of the black pants/sash at the waist. Holding 1 sword shows **2 full sheathed swords** (gold guards + wrapped hilts + pommels) and **1 empty white open scabbard cap**; during Final Move (2 swords drawn), white & red show empty caps while black remains sheathed.
+- **Stage 1 (`Timeskip / Haki Awakened`) exact Roronoa Zoro match (`src/king-of-hell-zoro-rig.js`, `pipeline/specs/king_of_hell_zoro/character.spec.json`, rebuilt `src/characters/king_of_hell_zoro.js`)**: fixed missing `{ sash, robe, cloak }` keys that caused `SwordRig` to render solid black instead of white robe (`#faf8ee`), emerald sash (`#149451`), and dark green cloak (`#14543a`). Switched `auraOverride` to clean `wind` / `4` streaks (`sparks: false`) and removed idle radial glow & Haki arcs — Haki only flashes during `cinematicStage1`.
+- **Stage 2 (`King of Hell`) Shanks-style Haki (`src/king-of-hell-zoro-rig.js`)**: kept purple aura & green hellfire flames intact; replaced thick blunt `drawHakiArc()` elbows with 6-segment golden-angle razor bolts modeled directly on Shanks' `FighterRigs.pressure` (`#1c0b21` outer + thin `#ff2244` inner + `#ffe08d` tip spark), slightly longer (`92px` idle / `124px` Ult vs Shanks' `~69px`) and calmer (`rate = 15`).
+- **Verification**: `validate_character.mjs` (`0` errors), `build_character_js.mjs` (`28` entries), `node --check`, `tests/king_of_hell_zoro_sim.cjs` (`11/11`). Not yet pushed; pending owner visual check at `http://127.0.0.1:8081/`.
+
 ## 2026-12-23 · King of Hell Zoro (`king_of_hell_zoro`) — Independent 32nd Fighter
 
 Local review only. Preserved existing `Roronoa Zoro` (`id: "zoro"`, `src/sword-rig.js`, `src/characters/zoro.js`), `luffy`, `emperor_luffy`, `naruto`, and `sasuke` untouched. Zero-build classic `<script>` architecture and 1 Joystick + 7 Action Buttons layout preserved.
@@ -540,3 +690,9 @@ Windows, Chrome via Playwright, http://127.0.0.1:8081/. Run `node tests/phase4.c
 - No runtime, character, asset, launcher or pipeline changes. Browser testing and Stage 1 implementation await approval.
 
 For future entries include the date, approved scope, changed behavior, decisions, test environment and results, unresolved issues and next step. Keep newest entries first.
+
+
+- Refined `src/boa-hancock-rig.js` with a larger readable silhouette, longer glossy hair, detailed blue eyes and face, visible gold serpent earrings, tailored black-and-white Kuja dress with red V trim, gold shoulder fringe, expanded pink-lined cape, and a clearer skirt crest.
+- Added a stronger Pirate Empress visual accent and pose-specific kick trails with fading heart/petal sparks. Existing move identities, timing, hitboxes, costs, cooldowns, and damage values were preserved.
+- Verified `node --check src/boa-hancock-rig.js`, the Boa character validator (0 errors), and `node tests/boa_hancock_sim.cjs` (9/9). Opened the local game’s Fighter Studio in Chrome, reviewed Base, Pirate Empress, and Signature preview, and observed no browser console errors.
+- Evidence is code/simulation plus a live Studio visual check. Physical Android and mobile touch appearance remain unverified.

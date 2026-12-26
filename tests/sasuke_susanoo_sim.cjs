@@ -113,6 +113,13 @@ advance(env, 0.8);
 assert.ok(w.cam.zoom <= 0.86, `Camera zoom must settle <= 0.86 (got ${w.cam.zoom.toFixed(3)})`);
 const svg = FighterRigs.portrait(sasuke, 2);
 assert.ok(svg.includes("svg") && svg.includes("susBg"), "Susanoo portrait SVG missing");
+assert.equal(sandbox.SusanooArt.isLegacy(), false);
+sandbox.SusanooArt.setLegacy(true);
+assert.equal(sandbox.SusanooArt.isLegacy(), true);
+assert.ok(FighterRigs.portrait(sasuke, 2).includes("susBg"));
+FighterRigs.draw(ctx2d, p1, Renderer.getPose(p1, 0.5), 0.5, 1);
+sandbox.SusanooArt.setLegacy(false);
+assert.equal(sandbox.SusanooArt.isLegacy(), false);
 for (const facing of [1, -1]) {
   for (const st of ["idle", "run", "jump", "fall", "charge", "dash", "block", "speed", "transform", "attack", "special", "ult", "hitstun", "victory", "ko"]) {
     const f = {

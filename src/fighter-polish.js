@@ -13,6 +13,10 @@ window.FighterPolish = (() => {
   function draw(ctx,f,p,time,scale) {
     const cfg=profiles[f.def.id];
     if(!cfg || f.state==="ko" || f.state==="hitstun") return;
+    // Strict Base Sanji rule: ZERO fire/heat accents in Stage 0 except during Final Move (Ult)!
+    if(f.def.id==="sanji" && (f.stage||0)===0 && f.state!=="ult") return;
+    const strokeCol = (f.def.id==="sanji" && f.stage===2) ? "#38bdf8" : cfg.color;
+    const fillCol = (f.def.id==="sanji" && f.stage===2) ? "#e0faff" : cfg.light;
     const m=f.state==="attack"?f.activeMove:f.state==="special"?f.activeSpecialDef:f.state==="ult"?f.activeUltDef:null;
     const dash=f.state==="dash";
     if(!m && !dash) return;
@@ -24,7 +28,7 @@ window.FighterPolish = (() => {
     ctx.scale(scale,scale);
     ctx.globalAlpha*=strength*.8;
     ctx.lineCap="round";ctx.lineJoin="round";
-    ctx.strokeStyle=cfg.color;ctx.fillStyle=cfg.light;ctx.lineWidth=2;
+    ctx.strokeStyle=strokeCol;ctx.fillStyle=fillCol;ctx.lineWidth=2;
     const x=dash?p.hipX-20:p[cfg.joint+"X"], y=dash?p.hipY:p[cfg.joint+"Y"];
     const line=(points)=>{ctx.beginPath();points.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();};
     const arc=(a,b,r,start,end)=>{ctx.beginPath();ctx.arc(a,b,r,start,end);ctx.stroke();};

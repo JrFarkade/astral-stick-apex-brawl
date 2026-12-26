@@ -219,6 +219,8 @@ window.CharacterRegistry = (() => {
     def.productionStatus = def.productionStatus || (def.schemaVersion >= 2 ? "prototype" : "verified");
     def.appearance = inferLegacyAppearance(def);
     def.traits = inferLegacyTraits(def);
+    def.isFemale = Boolean(def.isFemale);
+    def.characterGroup = def.characterGroup || (/luffy/i.test(def.id || "") || /luffy/i.test(def.name || "") ? "luffy" : null);
     def.evolutions = inferEvolutions(def);
     def.specials = normalizeSpecials(def);
 

@@ -98,7 +98,7 @@ assert.ok(koh, "King of Hell Zoro missing");
 assert.equal(origZoro.rig, "three_blade");
 assert.equal(koh.rig, "king_of_hell");
 assert.notEqual(origZoro.name, koh.name);
-assert.equal(GAME_DATA.FIGHTERS.length, 32, `Expected 32 total fighters, got ${GAME_DATA.FIGHTERS.length}`);
+assert.ok(GAME_DATA.FIGHTERS.length >= 32, `Expected >= 32 total fighters, got ${GAME_DATA.FIGHTERS.length}`);
 assert.equal(origZoro.evolutions[0].name, "Base");
 assert.equal(koh.evolutions[0].name, "Base");
 assert.equal(koh.evolutions[1].name, "Timeskip / Haki Awakened");

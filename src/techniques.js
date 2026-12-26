@@ -47,6 +47,14 @@ window.Techniques = (() => {
     if (track.style === "koh_damn") return KingOfHellZoroRig.cinematicStage2(ctx,w,h,world,draw);
     if (track.style === "eclipse") return SwordRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "kiln") return KickRig.cinematic(ctx,w,h,world,draw);
+    if (track.style === "sanji_flambage_drill") return KickRig.cinematicFlambage(ctx,w,h,world,draw);
+    if (track.style === "sanji_ifrit_drill") return KickRig.cinematicIfrit(ctx,w,h,world,draw);
+    if (track.style === "boa_empress_gaze") return BoaHancockRig.cinematicEmpressGaze(ctx,w,h,world,draw);
+    if (track.style === "boa_petrifaction") return BoaHancockRig.cinematicPetrifaction(ctx,w,h,world,draw);
+    if (track.style === "robin_gigantesco") return NicoRobinRig.cinematicGigantesco(ctx,w,h,world,draw);
+    if (track.style === "robin_lotus") return NicoRobinRig.cinematicLotus(ctx,w,h,world,draw);
+    if (track.style === "itachi_tsukuyomi") return ItachiRig.cinematicTsukuyomi(ctx,w,h,world,draw);
+    if (track.style === "itachi_totsuka") return ItachiRig.cinematicTotsuka(ctx,w,h,world,draw);
     if (track.style === "bell") return BisentoRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "longitude") return RogerRig.cinematic(ctx,w,h,world,draw);
     if (track.style === "kurama_beam") return NarutoRig.cinematicKurama(ctx,w,h,world,draw);

@@ -548,6 +548,24 @@ window.Renderer = (() => {
 
     if (!isAfterimage && window.FighterPolish) FighterPolish.draw(ctx, f, pose, time, scale);
     if (f.def.rig && window.FighterRigs.draw(ctx, f, pose, time, scale)) {
+      // Petrification (STONE) cracked matte-grey overlay across ANY character rig!
+      if ((f.stoneTimer || 0) > 0 && !isAfterimage) {
+        ctx.save();
+        ctx.fillStyle = "rgba(128, 134, 144, 0.72)";
+        ctx.strokeStyle = "#374151";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(-24 * scale, -124 * scale, 48 * scale, 126 * scale, 12 * scale);
+        ctx.fill(); ctx.stroke();
+        // Jagged stone fracture cracks
+        ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-12 * scale, -104 * scale); ctx.lineTo(2 * scale, -78 * scale); ctx.lineTo(-8 * scale, -52 * scale);
+        ctx.moveTo(2 * scale, -78 * scale); ctx.lineTo(14 * scale, -66 * scale);
+        ctx.moveTo(-14 * scale, -34 * scale); ctx.lineTo(8 * scale, -22 * scale); ctx.lineTo(4 * scale, -4 * scale);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.restore();
       return;
     }
@@ -1383,6 +1401,12 @@ window.Renderer = (() => {
         ctx.save();
         ctx.scale(dir, 1);
         const r = p.radius * 1.45;
+        if (window.SusanooArt && !SusanooArt.isLegacy()) {
+          SusanooArt.wave(ctx, p.radius, amaterasu, time);
+          ctx.restore();
+          ctx.restore();
+          return;
+        }
         if (amaterasu) {
           // Outer writhing jet-black Amaterasu flame halo
           ctx.strokeStyle = "#09090d";
@@ -1438,6 +1462,70 @@ window.Renderer = (() => {
         }
         ctx.fillStyle = "#ffffff";
         ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "itachi_fireball") {
+        const r = p.radius || 32;
+        const fg = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.2);
+        fg.addColorStop(0, "#fef08a"); fg.addColorStop(0.55, "#ea580c"); fg.addColorStop(1, "rgba(185,28,28,0)");
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, r * 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore(); return;
+      }
+      if (p.style === "amaterasu_flame") {
+        const r = p.radius || 30;
+        ctx.fillStyle = "#09060b"; ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore(); return;
+      }
+      if (p.style === "yasaka_bead") {
+        const r = p.radius || 20;
+        ctx.fillStyle = "#ea580c"; ctx.strokeStyle = "#fef9c3"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore(); return;
+      }
+      if (p.style === "yata_wave") {
+        const dir = Math.sign(p.vx) || 1;
+        const r = p.radius || 44;
+        ctx.scale(dir, 1);
+        ctx.strokeStyle = "#991b1b"; ctx.lineWidth = r * 0.45;
+        ctx.beginPath(); ctx.arc(-r * 0.5, 0, r * 1.1, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
+        ctx.strokeStyle = "#fecaca"; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.restore(); return;
+      }
+      if (p.style === "pistol_kiss") {
+        const r = p.radius || 22;
+        ctx.fillStyle = "rgba(244,114,182,0.88)"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, r * 0.85);
+        ctx.bezierCurveTo(-r * 1.4, r * 0.05, -r * 1.1, -r * 0.95, 0, -r * 0.35);
+        ctx.bezierCurveTo(r * 1.1, -r * 0.95, r * 1.4, r * 0.05, 0, r * 0.85);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.25, r * 0.22, r * 0.14, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "heart_arrow") {
+        const dir = Math.sign(p.vx) || 1;
+        ctx.scale(dir, 1);
+        ctx.strokeStyle = "#fce7f3"; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(6, 0); ctx.stroke();
+        ctx.fillStyle = "#ec4899"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(4, -8); ctx.lineTo(7, 0); ctx.lineTo(4, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      if (p.style === "mero_beam") {
+        const dir = Math.sign(p.vx) || 1;
+        const r = p.radius || 42;
+        ctx.scale(dir, 1);
+        ctx.fillStyle = "rgba(236,72,153,0.48)";
+        ctx.beginPath(); ctx.roundRect(-r * 2.2, -r * 0.72, r * 3.1, r * 1.44, r * 0.6); ctx.fill();
+        ctx.strokeStyle = "#fbcfe8"; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.68)";
+        ctx.beginPath(); ctx.roundRect(-r * 1.8, -r * 0.34, r * 2.4, r * 0.68, r * 0.32); ctx.fill();
         ctx.restore();
         return;
       }
@@ -1773,6 +1861,50 @@ window.Renderer = (() => {
     ctx.translate(-state.cam.x, -state.cam.y);
 
     drawArena(ctx, state.arena, state.time, state.cam.x);
+    // 15-Second Tsukuyomi Sky Override (deep crimson sky, luminous white full moon, black ground, utility poles & wires, flying crows!)
+    if (state.tsukuyomiAlpha > 0.02) {
+      const ta = Math.min(1, state.tsukuyomiAlpha);
+      ctx.save(); ctx.globalAlpha = ta;
+      const tSky = ctx.createLinearGradient(0, -160, 0, GROUND_Y);
+      tSky.addColorStop(0, "#5e0808"); tSky.addColorStop(0.55, "#8b1111"); tSky.addColorStop(1, "#2a0404");
+      ctx.fillStyle = tSky; ctx.fillRect(-260, -160, WORLD_WIDTH + 520, GROUND_Y + 160);
+      // Faint dark-red drifting cloud wisps
+      const cd = (state.time * 18) % 520;
+      ctx.fillStyle = "rgba(69,10,10,0.45)";
+      for (let i = -1; i < 5; i++) {
+        ctx.beginPath(); ctx.ellipse(i * 340 + cd - 120, 180 + (i % 2) * 70, 150, 26, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // Huge luminous white full moon centered high in background
+      const mx = 640 - (state.cam.x - 640) * 0.06, my = 235;
+      const mg = ctx.createRadialGradient(mx, my, 40, mx, my, 240);
+      mg.addColorStop(0, "rgba(255,255,255,0.98)"); mg.addColorStop(0.55, "rgba(254,226,226,0.35)"); mg.addColorStop(1, "rgba(127,29,29,0)");
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 240, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(mx, my, 128, 0, Math.PI * 2); ctx.fill();
+      // Solid black silhouette ground plane + tall utility poles & drooping power lines crossing the moon!
+      ctx.fillStyle = "#060406";
+      ctx.fillRect(-260, GROUND_Y, WORLD_WIDTH + 520, 220);
+      for (const pxPole of [220, 640, 1060]) {
+        ctx.fillRect(pxPole - 6, 120, 12, GROUND_Y - 120);
+        ctx.fillRect(pxPole - 56, 195, 112, 8);
+        ctx.fillRect(pxPole - 42, 238, 84, 6);
+      }
+      ctx.strokeStyle = "#060406"; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-260, 210); ctx.quadraticCurveTo(0, 260, 220, 198);
+      ctx.quadraticCurveTo(430, 275, 640, 198);
+      ctx.quadraticCurveTo(850, 268, 1060, 198);
+      ctx.quadraticCurveTo(1300, 255, 1540, 210);
+      ctx.stroke();
+      // Continuous flock of silhouetted black crows flying across the moon/arena
+      if (window.ItachiRig?.drawCrow) {
+        for (let i = 0; i < 8; i++) {
+          const cx = ((state.time * (85 + (i % 3) * 28) + i * 210) % (WORLD_WIDTH + 260)) - 130;
+          const cy = 120 + (i % 4) * 62 + Math.sin(state.time * 2.5 + i) * 18;
+          window.ItachiRig.drawCrow(ctx, cx, cy, 0.85 + (i % 2) * 0.25, Math.sin(state.time * 10 + i * 1.4));
+        }
+      }
+      ctx.restore();
+    }
     // Lightweight Gear 5 Onigashima night-battle sky, glowing moon/sun & drifting violet-blue clouds
     if (state.nikaAlpha > 0.02) {
       const na = Math.min(1, state.nikaAlpha);
@@ -1895,10 +2027,7 @@ window.Renderer = (() => {
       ctx.restore();
     }
 
-    // Afterimages
-    for (const img of state.afterimages) {
-      drawFighter(ctx, img, state.time, { afterimage: true, pose: img.pose, alpha: img.alpha, noShadow: true });
-    }
+    // Body afterimages globally disabled across all fighters and all forms.
 
     // Temporary string doubles share their owner’s articulated presentation.
     for(const z of state.fields||[]){

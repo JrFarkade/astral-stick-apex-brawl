@@ -247,10 +247,207 @@
       }
     }
   ],
+  "normals": {
+    "heavyStep": 2,
+    "routes": [["attack", "heavy"], ["attack", "heavy"], []],
+    "aiHeavy": 0.28,
+    "heavy": {
+      "id": "gryphon_fang",
+      "name": "Gryphon Fang",
+      "pose": "fang",
+      "icon": "saber",
+      "startup": 0.19,
+      "active": 0.095,
+      "recovery": 0.29,
+      "dmg": 64,
+      "reach": 152,
+      "hitY": -68,
+      "kbX": 250,
+      "kbY": -180,
+      "guardDmg": 28,
+      "hitstop": 0.08,
+      "lunge": 170,
+      "haki": 0.65,
+      "groundCrack": true,
+      "sfx": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          { "type": "noise", "freq": 2100, "dur": 0.18, "vol": 0.11, "q": 2.0 },
+          { "f1": 1180, "f2": 320, "dur": 0.22, "vol": 0.1, "wave": "sawtooth" }
+        ]
+      },
+      "impact": {
+        "status": "synthesized_recipe",
+        "recipe": [
+          { "type": "noise", "freq": 640, "dur": 0.18, "vol": 0.13, "q": 1.6 },
+          { "f1": 280, "f2": 82, "dur": 0.26, "vol": 0.14, "wave": "sawtooth" }
+        ]
+      }
+    },
+    "contextual": {
+      "speedLight": {
+        "id": "gryphon_lunge_cut",
+        "name": "Gryphon Lunge Cut",
+        "pose": "draw",
+        "icon": "saber",
+        "startup": 0.085,
+        "active": 0.09,
+        "recovery": 0.2,
+        "dmg": 52,
+        "reach": 156,
+        "kbX": 310,
+        "kbY": -90,
+        "lunge": 270,
+        "guardDmg": 15,
+        "hitstop": 0.055,
+        "haki": 0.45,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "type": "noise", "freq": 3400, "dur": 0.13, "vol": 0.1, "q": 2.8 },
+            { "f1": 1950, "f2": 920, "dur": 0.16, "vol": 0.08, "wave": "triangle" }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "type": "noise", "freq": 1050, "dur": 0.13, "vol": 0.11, "q": 2.0 },
+            { "f1": 520, "f2": 180, "dur": 0.18, "vol": 0.1, "wave": "triangle" }
+          ]
+        }
+      },
+      "speedHeavy": {
+        "id": "falling_crimson_fang",
+        "name": "Falling Crimson Fang",
+        "pose": "fang",
+        "icon": "saber",
+        "startup": 0.14,
+        "active": 0.1,
+        "recovery": 0.26,
+        "dmg": 76,
+        "reach": 168,
+        "kbX": 310,
+        "kbY": -170,
+        "lunge": 260,
+        "guardDmg": 30,
+        "hitstop": 0.082,
+        "haki": 0.72,
+        "groundCrack": true,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "type": "noise", "freq": 2400, "dur": 0.18, "vol": 0.12, "q": 2.0 },
+            { "f1": 1080, "f2": 260, "dur": 0.24, "vol": 0.11, "wave": "sawtooth" }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "type": "noise", "freq": 580, "dur": 0.18, "vol": 0.14, "q": 1.5 },
+            { "f1": 240, "f2": 72, "dur": 0.28, "vol": 0.15, "wave": "sawtooth" }
+          ]
+        }
+      },
+      "singleHitHeavy": {
+        "id": "haki_guard_break",
+        "name": "Haki Guard-Break",
+        "pose": "fang",
+        "icon": "saber",
+        "startup": 0.13,
+        "active": 0.095,
+        "recovery": 0.26,
+        "dmg": 70,
+        "reach": 158,
+        "kbX": 280,
+        "kbY": -120,
+        "lunge": 180,
+        "guardDmg": 36,
+        "hitstop": 0.08,
+        "haki": 0.78,
+        "groundCrack": true,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "type": "noise", "freq": 1900, "dur": 0.18, "vol": 0.12, "q": 1.8 },
+            { "f1": 940, "f2": 210, "dur": 0.24, "vol": 0.12, "wave": "sawtooth" }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "type": "noise", "freq": 520, "dur": 0.2, "vol": 0.14, "q": 1.4 },
+            { "f1": 210, "f2": 64, "dur": 0.28, "vol": 0.15, "wave": "sawtooth" }
+          ]
+        }
+      },
+      "comboHeavy": {
+        "id": "sovereign_launcher",
+        "name": "Sovereign Launcher",
+        "pose": "launcher",
+        "icon": "saber",
+        "startup": 0.14,
+        "active": 0.1,
+        "recovery": 0.27,
+        "dmg": 74,
+        "reach": 162,
+        "kbX": 220,
+        "kbY": -510,
+        "lunge": 170,
+        "guardDmg": 22,
+        "hitstop": 0.075,
+        "haki": 0.65,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "type": "noise", "freq": 2800, "dur": 0.16, "vol": 0.11, "q": 2.4 },
+            { "f1": 620, "f2": 1480, "dur": 0.2, "vol": 0.1, "wave": "triangle" }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "type": "noise", "freq": 880, "dur": 0.16, "vol": 0.12, "q": 1.8 },
+            { "f1": 360, "f2": 140, "dur": 0.22, "vol": 0.12, "wave": "sawtooth" }
+          ]
+        }
+      },
+      "dodgeHeavy": {
+        "id": "future_sight_counter",
+        "name": "Future Sight Counter",
+        "pose": "point",
+        "icon": "quiet_point",
+        "startup": 0.08,
+        "active": 0.095,
+        "recovery": 0.22,
+        "dmg": 78,
+        "reach": 178,
+        "kbX": 430,
+        "kbY": -160,
+        "lunge": 240,
+        "guardDmg": 26,
+        "hitstop": 0.085,
+        "haki": 0.8,
+        "sfx": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "f1": 3100, "f2": 1900, "dur": 0.15, "vol": 0.1, "wave": "sine" },
+            { "type": "noise", "freq": 4200, "dur": 0.11, "vol": 0.09, "q": 3.8 }
+          ]
+        },
+        "impact": {
+          "status": "synthesized_recipe",
+          "recipe": [
+            { "f1": 1520, "f2": 360, "dur": 0.18, "vol": 0.12, "wave": "triangle" },
+            { "type": "noise", "freq": 1150, "dur": 0.13, "vol": 0.12, "q": 2.2 }
+          ]
+        }
+      }
+    }
+  },
   "combo": [
     {
       "id": "draw_feint",
-      "name": "Quick Draw",
+      "name": "Gryphon Quick Draw",
       "pose": "draw",
       "icon": "saber",
       "startup": 0.08,
@@ -284,7 +481,7 @@
     },
     {
       "id": "right_thrust",
-      "name": "Crimson Thrust",
+      "name": "Conqueror's Piercing Thrust",
       "pose": "thrust",
       "icon": "saber",
       "startup": 0.09,
@@ -318,7 +515,7 @@
     },
     {
       "id": "reverse_wrist",
-      "name": "Sovereign Sweep",
+      "name": "Crimson Horizon Sweep",
       "pose": "sweep",
       "icon": "saber",
       "startup": 0.14,
@@ -354,8 +551,8 @@
   "specials": [
     {
       "id": "quiet_point",
-      "name": "Quiet Point",
-      "description": "Step in and snap a needle thrust with scarlet pinpoint reach.",
+      "name": "Gryphon Flash",
+      "description": "Step in and snap a needle thrust with scarlet pinpoint reach and Conqueror's flash.",
       "type": "blade_arc",
       "slot": 1,
       "pose": "point",
@@ -373,7 +570,7 @@
       "interval": 0,
       "hitY": -72,
       "tolerance": 44,
-      "hitstop": 0.05,
+      "hitstop": 0.068,
       "guardDmg": 16,
       "heavy": false,
       "haki": 0.35,
@@ -399,8 +596,8 @@
     },
     {
       "id": "scarlet_passage",
-      "name": "Scarlet Passage",
-      "description": "Dash past with brief i-frames and a single trailing crimson cut.",
+      "name": "Red Hair's Blitz",
+      "description": "High-speed dash past with brief i-frames, crimson cape afterimages, and a delayed slash flash.",
       "type": "dash_strike",
       "slot": 2,
       "pose": "passage",
@@ -444,8 +641,8 @@
     },
     {
       "id": "stillwater",
-      "name": "Stillwater Edict",
-      "description": "Plant your feet and release radial crimson pressure that crushes guard on both sides.",
+      "name": "Conqueror's Haki Burst",
+      "description": "Plant your feet and release radial crimson Conqueror's Haki shockwaves crushing guard on both sides.",
       "type": "blade_arc",
       "slot": 3,
       "pose": "edict",
@@ -491,7 +688,7 @@
   ],
   "ult": {
     "id": "red_meridian",
-    "name": "Red Meridian",
+    "name": "Divine Departure",
     "description": "One decisive right-handed draw slices across a luminous crimson horizon.",
     "type": "directed_strike",
     "slot": 4,

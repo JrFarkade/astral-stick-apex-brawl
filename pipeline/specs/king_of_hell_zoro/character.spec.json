@@ -29,7 +29,7 @@
   "appearance": {
     "silhouette": "modular",
     "proportions": { "scale": 1.0, "headR": 17, "limbW": 10, "torsoW": 22 },
-    "outfit": { "shirt": "#f8fafc", "haramaki": "#38b34a", "kimono": "#131b2b" },
+    "outfit": { "sash": "#149451", "robe": "#faf8ee", "cloak": "#14543a", "shirt": "#f8fafc", "haramaki": "#38b34a", "kimono": "#131b2b" },
     "aura": { "style": "wind", "streaks": 5 }
   },
   "stats": {
@@ -119,8 +119,8 @@
       "comboLength": 3,
       "routes": [["attack", "heavy"], ["attack", "heavy"], []],
       "statMul": { "atk": 1.15, "speed": 1.14, "dash": 1.14, "energyGain": 1.03 },
-      "colorOverrides": { "primary": "#4ade80", "secondary": "#dcfce7", "aura": "rgba(74, 222, 128, 0.52)" },
-      "auraOverride": { "style": "wind_vortex", "streaks": 8, "sparks": true },
+      "colorOverrides": { "primary": "#53efa0", "secondary": "#fff2a1", "aura": "rgba(41, 240, 154, 0.28)" },
+      "auraOverride": { "style": "wind", "streaks": 4, "sparks": false },
       "moveOverrides": {
         "cut0": { "name": "Nitoryu: Twin Cut", "pose": "down", "blades": 2, "reach": 134, "dmg": 38 },
         "cut1": { "name": "Nitoryu: Rising X", "pose": "up", "blades": 2, "reach": 144, "dmg": 46 },

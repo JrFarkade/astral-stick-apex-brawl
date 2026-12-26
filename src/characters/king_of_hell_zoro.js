@@ -45,6 +45,9 @@
       "torsoW": 22
     },
     "outfit": {
+      "sash": "#149451",
+      "robe": "#faf8ee",
+      "cloak": "#14543a",
       "shirt": "#f8fafc",
       "haramaki": "#38b34a",
       "kimono": "#131b2b"
@@ -452,14 +455,14 @@
         "energyGain": 1.03
       },
       "colorOverrides": {
-        "primary": "#4ade80",
-        "secondary": "#dcfce7",
-        "aura": "rgba(74, 222, 128, 0.52)"
+        "primary": "#53efa0",
+        "secondary": "#fff2a1",
+        "aura": "rgba(41, 240, 154, 0.28)"
       },
       "auraOverride": {
-        "style": "wind_vortex",
-        "streaks": 8,
-        "sparks": true
+        "style": "wind",
+        "streaks": 4,
+        "sparks": false
       },
       "moveOverrides": {
         "cut0": {

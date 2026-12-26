@@ -68,6 +68,13 @@
         <button class="chip" data-stage="1">Awakened</button>
         <button class="chip" data-stage="2">Apex</button>
       </div>
+      <label id="susanoo-art-control" hidden style="font-size:12px;color:var(--muted)">
+        Susanoo appearance
+        <select id="susanoo-art-select" class="btn">
+          <option value="samurai">Samurai design</option>
+          <option value="legacy">Original design</option>
+        </select>
+      </label>
 
       <div class="chip-row" id="pose-chips">
         <button class="chip active" data-pose="idle">Idle</button>
@@ -118,6 +125,9 @@
   <script src="src/characters/king_of_hell_zoro.js"></script>
   <script src="src/characters/shanks.js"></script>
   <script src="src/characters/sanji.js"></script>
+<script src="src/characters/boa_hancock.js"></script>
+<script src="src/characters/nico_robin.js"></script>
+<script src="src/characters/itachi.js"></script>
   <script src="src/characters/whitebeard.js"></script>
   <script src="src/characters/roger.js"></script>
   <script src="src/characters/naruto.js"></script>
@@ -138,9 +148,13 @@
   <script src="src/sword-rig.js"></script>
   <script src="src/saber-rig.js"></script>
   <script src="src/kick-rig.js"></script>
+<script src="src/boa-hancock-rig.js"></script>
+<script src="src/nico-robin-rig.js"></script>
+<script src="src/itachi-rig.js"></script>
   <script src="src/bisento-rig.js"></script>
   <script src="src/roger-rig.js"></script>
   <script src="src/naruto-rig.js"></script>
+  <script src="src/susanoo-art.js"></script>
   <script src="src/sasuke-rig.js"></script>
   <script src="src/madara-rig.js"></script>
   <script src="src/tobi-rig.js"></script>
@@ -208,6 +222,7 @@
         document.querySelectorAll("#stage-chips .chip").forEach((c) => {
           const stg = Number(c.dataset.stage);
           const ev = def.evolutions?.[stg];
+          c.hidden = !ev;
           const locked = stg > 0 && window.Combat?.isEvolutionLocked(ev);
           c.disabled = !!locked;
           c.style.opacity = locked ? "0.45" : "";
@@ -232,6 +247,7 @@
 
       function syncInspector() {
         const def = currentDef();
+        document.getElementById("susanoo-art-control").hidden = def.id !== "sasuke";
         const ev = REG.getEvolution(def, activeStage);
         document.getElementById("hero-name").textContent = activeStage > 0 ? `${def.name} · ${ev.name}` : def.name;
         document.getElementById("hero-role").textContent = def.role;
@@ -367,6 +383,9 @@
         }
       });
 
+      const artSelect = document.getElementById("susanoo-art-select");
+      artSelect.value = window.SusanooArt.isLegacy() ? "legacy" : "samurai";
+      artSelect.addEventListener("change", () => window.SusanooArt.setLegacy(artSelect.value === "legacy"));
       let last = 0;
       function loop(ts) {
         const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
